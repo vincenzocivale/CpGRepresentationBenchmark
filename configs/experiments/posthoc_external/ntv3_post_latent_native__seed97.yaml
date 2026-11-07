@@ -1,0 +1,79 @@
+experiment:
+  task: masking
+  name: posthoc_external_ntv3_post_latent_native__seed97
+  output_root: outputs/external_reconstruction_posthoc_foundation/benchmark
+  locus_split:
+    heldout_fraction: 0.0
+    seed: 17001
+    protocol_path: data/derived/external_gse40279_v1/loci_seen_external_gse40279_v1.npz
+dataset:
+  name: external_gse40279_v1
+  methylation_h5: data/derived/external_gse40279_v1/methylation.h5
+  cpg_registry: data/cpg/registries/array_cpg_map.parquet
+  patient_split:
+  - 0.8
+  - 0.1
+  - 0.1
+  patient_protocol: data/derived/external_gse40279_v1/patients_external_gse40279_v1.npz
+  patient_split_seed: 20260925
+representation:
+  component: locus_only
+  family: genomic_fm
+  mode: precomputed
+  name: ntv3_post_latent_native
+  provenance:
+    dim: 1536
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    role: posthoc
+    sha256: aee5a8ff865802819d95b4f0715d1397a64e167e8d49856fb1a05cdc85444544
+    supervision: supervised on experimental functional-genomics tracks (not methylation-specific);
+      reference-sequence-only input, species=human
+  source: NTv3_650M_post (hg38 human) final deconv-tower embedding (1536-d, pre-head)
+    at the CpG cytosine, 1 bp, 65,536 bp window
+  store_h5: data/cache/representations/ntv3_post_latent_native.h5
+  track: native_frozen
+model:
+  locus_latent_dim: 256
+  token_dim: 256
+  patient_dim: 256
+  hidden_dim: 512
+training:
+  seed: 97
+  device: cuda
+  epochs: 120
+  batch_size: 8
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  mixed_precision: true
+  num_workers: 8
+  panel_size: 2048
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  beta_epsilon: 0.0001
+  early_stopping: false
+  save_epoch_checkpoints: false
+  save_last_checkpoint: false
+  record_update_counts: true
+evaluation:
+  panel_size: 2048
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  selection_mask_fraction: 0.5
+  batch_size: 8
+  num_workers: 0
+  save_predictions: true
+  mask_seed: 17001
+  patient_view: validation
+  panel_repeats: 1
+  require_patient_view: validation
+  output_layout: split_dirs
+  allow_overwrite_split_dir: false

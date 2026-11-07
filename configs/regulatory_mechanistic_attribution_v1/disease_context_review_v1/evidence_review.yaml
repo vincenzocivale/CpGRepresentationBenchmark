@@ -1,0 +1,733 @@
+analysis_status: exploratory_posthoc
+can_change_primary_claim: false
+can_change_representation: false
+can_change_ewas_panel: false
+sources:
+- source_id: RA_enhancers
+  title: Integrative genomic deconvolution of rheumatoid arthritis GWAS loci into
+    gene and cell type associations
+  PMID: '27140173'
+  DOI: 10.1186/s13059-016-0948-6
+  PMCID: PMC4853861
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4853861/
+  source_type: primary_genetic_epigenomic_integration
+  species: human
+  independence: Independent RA eQTL/GWAS evidence; Roadmap/ENCODE epigenomes reused,
+    potentially shared with candidate tracks.
+  verified_finding: Immune H3K4me1/H3K27ac enhancers linked to RA genetic risk and
+    expression; not a validation of our EWAS CpGs or OOF classifier.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC4853861/unicode
+  retrieved_document_sha256: b9f41034051ee67bf88863a2a41dc51259d35b445c6130b79531326b6eead2c8
+- source_id: RA_patient_chromatin
+  title: The impact of cell type and context-dependent regulatory variants on human
+    immune traits
+  PMID: '33926512'
+  DOI: 10.1186/s13059-021-02334-x
+  PMCID: PMC8082814
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8082814/
+  source_type: primary_genetics_and_patient_chromatin
+  species: human
+  independence: New RA/control CUT&Tag samples; genetic and expression resources also
+    reused.
+  verified_finding: RA/control immune-cell H3K27ac differences; Crohn immune eQTL/sQTL
+    colocalizations. Neither establishes H3K4me1 changes in Crohn cases.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC8082814/unicode
+  retrieved_document_sha256: 04b92d7ca7be678b05772e1eba948e9c2231ba3912f7885275aa3d5b3252bdbc
+- source_id: IHD_LIPA
+  title: 'LIPA, a risk locus for coronary artery disease: decoding the variant-to-function
+    relationship'
+  PMID: '40827730'
+  DOI: 10.1093/eurheartj/ehaf581
+  PMCID: PMC12461605
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12461605/
+  source_type: primary_functional_genetics
+  species: human_and_mouse
+  independence: Independent genetic/functional study; reference H3K4me1/H3K27ac annotations
+    may reuse public epigenomes.
+  verified_finding: CAD-associated LIPA enhancer has monocyte/macrophage H3K4me1/H3K27ac
+    annotation and functional validation. Support concerns a myeloid regulatory program,
+    not our individual CpGs.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC12461605/unicode
+  retrieved_document_sha256: b26c249c65e835914a6d0cda335b5a4e51071a6789b610cbdfbc7803a534231a
+- source_id: Crohn_H3K27me3
+  title: 'Histone H3K27 demethylation drives Crohn’s disease inflammation: GSK-J4
+    as a potential epigenetic therapy'
+  PMID: '42169165'
+  DOI: 10.1186/s13148-026-02165-2
+  PMCID: PMC13371444
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13371444/
+  source_type: primary_patient_and_cell_experiments
+  species: human
+  independence: Independent Crohn patient tissue and monocyte-derived macrophages;
+    distinct from frozen EWAS source.
+  verified_finding: Reduced H3K27me3 in Crohn-derived macrophages and inflamed bowel.
+    This does not support an increased disease-state H3K27me3 narrative; measured
+    global levels differ from our reference-track overlap endpoint.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC13371444/unicode
+  retrieved_document_sha256: 5c5cb569f379684c7aaf069b4b2353c1f00a1e37455ec5fc33e17c8193dbe2a7
+- source_id: BMI_monocyte_enhancers
+  title: Palmitic acid alters enhancers/super-enhancers near inflammatory and efferocytosis-associated
+    genes in human monocytes
+  PMID: '40068774'
+  DOI: 10.1016/j.jlr.2025.100774
+  PMCID: PMC12002881
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12002881/
+  source_type: primary_cell_exposure_and_genetic_annotation
+  species: human_and_mouse
+  independence: New palmitate-exposure monocyte ChIP-seq; public genetic/chromatin
+    resources also used.
+  verified_finding: Human monocyte enhancer changes measured with H3K27ac and annotated
+    metabolic-trait variants. Supports cardiometabolic immune regulation, not exact
+    H3K4me1 direction.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC12002881/unicode
+  retrieved_document_sha256: fdc43d6ba7056565d1846697bc8546aefcec7c0c842eeafe9bf88fae5e15aaa8
+- source_id: BMI_embryonic_brain
+  title: Maternal obesity alters histone modifications mediated by the interaction
+    between EZH2 and AMPK, impairing neural differentiation in the developing embryonic
+    brain cortex
+  PMID: '39798880'
+  DOI: 10.1016/j.jbc.2025.108173
+  PMCID: PMC11847741
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11847741/
+  source_type: primary_animal_exposure
+  species: rat
+  independence: Independent maternal high-fat-diet experiment.
+  verified_finding: Maternal obesity reduced embryonic cortex H3K27me3. Prenatal rat
+    exposure is not adult human BMI, and the reported direction is not positive.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC11847741/unicode
+  retrieved_document_sha256: b2b76345e35fa2631cafe8289212a7760c875e9b1120465ace6c408eb90f9474
+- source_id: T2D_monocytes
+  title: lncRNA DRAIR is downregulated in diabetic monocytes and modulates the inflammatory
+    phenotype via epigenetic mechanisms
+  PMID: '33945509'
+  DOI: 10.1172/jci.insight.143289
+  PMCID: PMC8262346
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8262346/
+  source_type: primary_patient_and_cell_experiments
+  species: human_and_mouse
+  independence: Independent T2D/control monocyte study.
+  verified_finding: Diabetic monocyte inflammatory phenotype linked to DRAIR and H3K9me2.
+    Selected family and disease match; selected H3K4me1 was not the tested mark.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC8262346/unicode
+  retrieved_document_sha256: 03f156ae8b598f92dd95250ccff3b0eb1195c029c3cf46dead6d4b9cc07aebb4
+- source_id: HDL_macrophages
+  title: High density lipoprotein mediates anti-inflammatory transcriptional reprogramming
+    of macrophages via the transcriptional repressor ATF3
+  PMID: '24317040'
+  DOI: 10.1038/ni.2784
+  PMCID: PMC4009731
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4009731/
+  source_type: primary_cell_exposure
+  species: human_and_mouse
+  independence: Independent HDL-exposure macrophage experiments.
+  verified_finding: HDL-dependent ATF3 transcriptional reprogramming supports macrophage
+    context; H3K4me1 and the blood-HDL EWAS CpGs are not validated.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC4009731/unicode
+  retrieved_document_sha256: 0c219dea88f57250d42ded6e1408bf67eed1839025579191b3462fc00c927875
+- source_id: Lung_regulatory_genetics
+  title: Functional annotation of lung cancer‒associated genetic variants by cell
+    type‒specific epigenome and long-range chromatin interactome
+  PMID: '33840167'
+  DOI: 10.5808/gi.20073
+  PMCID: PMC8042303
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8042303/
+  source_type: primary_genetic_epigenomic_integration
+  species: human
+  independence: Independent disease-genetic analysis; ENCODE/GEO/DBTSS epigenomes
+    reused.
+  verified_finding: Lung cancer risk variants annotated to immune and nonimmune H3K27ac
+    regulatory elements; exact immune H3K4me1 effect is not demonstrated.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC8042303/unicode
+  retrieved_document_sha256: 91e242dc7b72157652c790619115bf79d4ef48f8b68dca030d198aad419379fa
+- source_id: CRC_Tcells
+  title: Distinct epigenetic features of tumor-reactive CD8+ T cells in colorectal
+    cancer patients revealed by genome-wide DNA methylation analysis
+  PMID: '31892342'
+  DOI: 10.1186/s13059-019-1921-y
+  PMCID: PMC6937914
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6937914/
+  source_type: primary_patient_methylome
+  species: human
+  independence: Independent CRC patient CD8 T-cell study.
+  verified_finding: Tumor-reactive CD8 T cells have distinct DNA methylation and transcription;
+    no direct test of selected H3K4me1 occurrence.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC6937914/unicode
+  retrieved_document_sha256: f8eae7f17cf7bc84542367d1e7bad7f0ce09642359c4ff0ed28799b723b3e405
+- source_id: Breast_stem_model
+  title: Identification of chromatin accessibility domains in human breast cancer
+    stem cells
+  PMID: '26962893'
+  DOI: 10.1080/19491034.2016.1150392
+  PMCID: PMC4916893
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4916893/
+  source_type: primary_cancer_cell_model
+  species: human_cell_models
+  independence: Independent cancer-cell accessibility experiment, with Roadmap/ENCODE
+    annotation reuse.
+  verified_finding: Breast cancer stem-like chromatin compared with mammary and mesenchymal
+    annotations. Cancer stem-like cells are not interchangeable with the frozen stem_progenitor
+    family.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC4916893/unicode
+  retrieved_document_sha256: 5f0153a9bb40aa81777b4edd39d216d80a383adde3ece77f71a999fe8632fcfb
+- source_id: Melanoma_chromatin
+  title: Systematic Epigenomic Analysis Reveals Chromatin States Associated with Melanoma
+    Progression
+  PMID: '28445736'
+  DOI: 10.1016/j.celrep.2017.03.078
+  PMCID: PMC5473172
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5473172/
+  source_type: primary_cell_progression_model
+  species: human_cell_models
+  independence: Independent melanoma-progression chromatin experiment.
+  verified_finding: Histone-state changes in melanocytic progression include H3K36me3-related
+    states; no validation of neural or embryonic/mesenchymal stem family occurrence.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC5473172/unicode
+  retrieved_document_sha256: 9d24cc1d25680bc2fdcdbf51883a1d082bf3a6fad25323f35b566536266ddf10
+- source_id: Psoriasis_epidermal
+  title: 'Loss of the Epigenetic Mark, 5-hmC, in Psoriasis: Implications for Epidermal
+    Stem Cell Dysregulation'
+  PMID: '31837302'
+  DOI: 10.1016/j.jid.2019.10.016
+  PMCID: PMC7931370
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7931370/
+  source_type: primary_patient_skin
+  species: human
+  independence: Independent psoriasis skin study.
+  verified_finding: Epidermal stem-cell 5-hmC changes are not H3K4me1 evidence in
+    frozen stem_progenitor or muscle contexts.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC7931370/unicode
+  retrieved_document_sha256: caadd2f38d2f8550997b7b18e08af388c0bf98930703d357ad23056e3a337b2a
+- source_id: Graves_histones
+  title: Aberrant Histone Methylation in Patients with Graves' Disease
+  PMID: '31341471'
+  DOI: 10.1155/2019/1454617
+  PMCID: PMC6612977
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6612977/
+  source_type: primary_patient_PBMC
+  species: human
+  independence: Independent Graves PBMC histone study; original T-cell EWAS source
+    excluded.
+  verified_finding: Graves PBMC study measured H3K4/H3K9 methylation, not H3K27me3;
+    supports immune epigenetic plausibility only.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC6612977/unicode
+  retrieved_document_sha256: 4668cea876c5d461770a1de6dd517273e35e94fde3ebbae7b48d746289be55e1
+- source_id: T2D_placenta
+  title: Offspring sex impacts DNA methylation and gene expression in placentae from
+    women with diabetes during pregnancy
+  PMID: '29470513'
+  DOI: 10.1371/journal.pone.0190698
+  PMCID: PMC5823368
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5823368/
+  source_type: primary_patient_placental_methylome
+  species: human
+  independence: Independent placental methylation study in diabetic pregnancies.
+  verified_finding: Placental DNA methylation in diabetic pregnancy differs in endpoint
+    and assay from incident adult T2D/H3K4me1.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC5823368/unicode
+  retrieved_document_sha256: 01af9d2a1fa47f19133f4b734617a29b65d175d608eddf28eff0f017af37f2ab
+- source_id: IBD_colon_enhancers
+  title: Characterization of the enhancer and promoter landscape of inflammatory bowel
+    disease from human colon biopsies
+  PMID: '29695774'
+  DOI: 10.1038/s41467-018-03766-z
+  PMCID: PMC5916929
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5916929/
+  source_type: primary_patient_transcription_with_epigenome_annotation
+  species: human
+  independence: Independent colon-biopsy study; reference chromatin annotations reused.
+  verified_finding: Biopsy enhancer candidates show stronger gut than immune reference
+    H3K4me1/H3K27ac signal; gut evidence cannot substitute for selected immune-family
+    occurrence.
+  verification: official_NCBI_BioC_full_text_API
+  verified_sections: abstract; results; methods; figures as relevant
+  verification_date: '2026-10-06'
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+  verification_API_url: https://www.ncbi.nlm.nih.gov/research/bionlp/RESTful/pmcoa.cgi/BioC_json/PMC5916929/unicode
+  retrieved_document_sha256: eb82710740cacaa1eef8638861d35d42719a7147721ad2b51b078dee5da00325
+group_reviews:
+- task: melanoma
+  rank: 1
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K36me3 neurale nel confronto melanoma
+    cutaneo–nevi. La metastasi cerebrale è un endpoint diverso.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: melanoma
+  rank: 2
+  literature_support: indirect
+  source_ids:
+  - Melanoma_chromatin
+  review_note_it: Plasticità e cromatina melanocitica sono pertinenti, ma non verificano
+    H3K4me1 nella famiglia staminale congelata.
+  disease_or_endpoint_matches: true
+  selected_family_matches: false
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: melanoma
+  rank: 3
+  literature_support: indirect
+  source_ids:
+  - Melanoma_chromatin
+  review_note_it: Il modello melanocitico non corrisponde ai contesti embrionali/mesenchimali
+    della famiglia stem_progenitor.
+  disease_or_endpoint_matches: true
+  selected_family_matches: false
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: oral_pharyngeal_scc
+  rank: 2
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto disease-specific verificato per accessibilità DNase
+    in contesti renali; il task deriva da saliva.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: breast_cancer
+  rank: 2
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto diretto verificato per il preciso programma immunitario
+    H3K4me1. L’EWAS è ematico; non implica enhancer del tumore mammario.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: breast_cancer
+  rank: 3
+  literature_support: indirect
+  source_ids:
+  - Breast_stem_model
+  review_note_it: Il modello di cancer stem-like cells offre un collegamento indiretto
+    con annotazioni mesenchimali, ma non identifica la famiglia staminale congelata
+    come contesto della malattia.
+  disease_or_endpoint_matches: true
+  selected_family_matches: false
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: colorectal_cancer
+  rank: 1
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K4me1 nella famiglia neurale nel
+    task di carcinoma colorettale prevalente.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: colorectal_cancer
+  rank: 2
+  literature_support: moderate
+  source_ids:
+  - CRC_Tcells
+  review_note_it: Epigenetica dei linfociti CD8 intratumorali plausibile; la fonte
+    studia DNA methylation e trascrizione, non il preciso H3K4me1.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: colorectal_cancer
+  rank: 3
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K27me3 muscolare nel preciso endpoint.
+    Cachessia e cromatina del tumore non sostituiscono questa evidenza.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: lung_cancer
+  rank: 1
+  literature_support: moderate
+  source_ids:
+  - Lung_regulatory_genetics
+  review_note_it: La genetica regolatoria del tumore polmonare comprende elementi
+    immunitari, ma la fonte usa H3K27ac e non dimostra l’effetto H3K4me1 selezionato.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: lung_cancer
+  rank: 3
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K4me1 muscolare come programma
+    specifico del carcinoma polmonare incidente.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: ibd_family
+  rank: 1
+  literature_support: moderate
+  source_ids:
+  - RA_patient_chromatin
+  - IBD_colon_enhancers
+  review_note_it: La fonte genetica verifica regolazione immunitaria in Crohn, senza
+    il preciso mark H3K4me1; gli enhancer intestinali non verificano il gruppo immune.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: ibd_family
+  rank: 3
+  literature_support: contradictory_or_mixed
+  source_ids:
+  - Crohn_H3K27me3
+  review_note_it: Uno studio indipendente rileva H3K27me3 ridotto nei macrofagi di
+    Crohn. Non sostiene una narrazione di aumento del mark; i livelli globali del
+    paziente e gli overlap di riferimento sono endpoint differenti.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: rheumatoid_arthritis
+  rank: 1
+  literature_support: strong
+  source_ids:
+  - RA_enhancers
+  review_note_it: Supporto al programma enhancer immunitario H3K4me1 da genetica/eQTL
+    di RA con annotazioni epigenomiche; possibile riuso dei dati di riferimento.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: rheumatoid_arthritis
+  rank: 3
+  literature_support: strong
+  source_ids:
+  - RA_enhancers
+  - RA_patient_chromatin
+  review_note_it: Supporto a enhancer immunitari H3K27ac; CUT&Tag RA/controlli indipendente
+    documenta cromatina specifica del contesto di malattia.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: psoriasis
+  rank: 2
+  literature_support: indirect
+  source_ids:
+  - Psoriasis_epidermal
+  review_note_it: La fonte riguarda 5-hmC nelle cellule staminali epidermiche; queste
+    appartengono al contesto cutaneo, non automaticamente a stem_progenitor.
+  disease_or_endpoint_matches: true
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: psoriasis
+  rank: 3
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per il programma H3K4me1 muscolare; non
+    è giustificata un’interpretazione specifica della psoriasi.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: graves_disease
+  rank: 1
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K27me3 muscolare. Non sostituire
+    i fibroblasti dell’orbitopatia ai contesti muscolari congelati.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: graves_disease
+  rank: 2
+  literature_support: moderate
+  source_ids:
+  - Graves_histones
+  review_note_it: Uno studio indipendente verifica alterazioni epigenetiche nei PBMC
+    di Graves, ma misura H3K4/H3K9 e non H3K27me3.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: graves_disease
+  rank: 3
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K27me3 nella famiglia mammaria
+    come programma del preciso endpoint Graves.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: adiposity_bmi
+  rank: 1
+  literature_support: moderate
+  source_ids:
+  - BMI_monocyte_enhancers
+  review_note_it: Enhancer monocitari esposti a palmitato e varianti associate al
+    BMI rendono plausibile il contesto immune; la misura è H3K27ac, non H3K4me1.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: adiposity_bmi
+  rank: 3
+  literature_support: indirect
+  source_ids:
+  - BMI_embryonic_brain
+  review_note_it: 'Obesità materna in ratto: H3K27me3 corticale embrionale ridotto.
+    Popolazione, endpoint e direzione non verificano il BMI adulto umano.'
+  disease_or_endpoint_matches: false
+  selected_family_matches: true
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: glycemic_t2d
+  rank: 1
+  literature_support: moderate
+  source_ids:
+  - T2D_monocytes
+  - BMI_monocyte_enhancers
+  review_note_it: Disregolazione monocitaria in T2D ed enhancer da stress lipidico
+    plausibili; le misure H3K9me2/H3K27ac non verificano il preciso H3K4me1.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: glycemic_t2d
+  rank: 3
+  literature_support: indirect
+  source_ids:
+  - T2D_placenta
+  review_note_it: 'Methylation placentare in gravidanze diabetiche: contesto riproduttivo
+    pertinente solo indirettamente; endpoint e mark diversi da T2D incidente.'
+  disease_or_endpoint_matches: false
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: lipid_hdl
+  rank: 1
+  literature_support: moderate
+  source_ids:
+  - HDL_macrophages
+  review_note_it: HDL induce un programma trascrizionale nei macrofagi; H3K4me1 non
+    verificato e l’esposizione cellulare non equivale al livello ematico EWAS.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: lipid_hdl
+  rank: 3
+  literature_support: not_found
+  source_ids: []
+  review_note_it: Nessun supporto verificato per H3K36me3 neurale rispetto al livello
+    di HDL circolante.
+  disease_or_endpoint_matches: false
+  selected_family_matches: false
+  exact_mark_verified: false
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+- task: cardiovascular_ihd
+  rank: 1
+  literature_support: strong
+  source_ids:
+  - IHD_LIPA
+  review_note_it: Il locus CAD LIPA presenta enhancer monocitari/macrofagici annotati
+    H3K4me1 e validazione funzionale. Supporto al programma mieloide, non ai singoli
+    CpG EWAS.
+  disease_or_endpoint_matches: true
+  selected_family_matches: true
+  exact_mark_verified: true
+  analysis_status: exploratory_posthoc
+  can_change_primary_claim: false
+  can_change_representation: false
+  can_change_ewas_panel: false
+review_scope: All 27 resolved fixed-top3 programs; 12 unresolved programs are explicitly
+  not_contextualizable; no replacements
+interpretation_language: Italian
+review_date: '2026-10-06'

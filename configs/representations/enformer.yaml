@@ -1,0 +1,47 @@
+representations:
+  enformer_latent_native:
+    name: enformer_latent_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/enformer_latent_native.h5
+    source: 'Enformer EleutherAI/enformer-official-rough (hg38): Enformer trunk output
+      (3072-d, pre-head) at the 128 bp output bin of the CpG'
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: supervised on functional genomics tracks (not methylation); reference-sequence
+        input
+      locus_fit_scope: external_pretrained
+      dim: 3072
+      context_length: 196608
+      bin_bp: 128
+      pooling: 128 bp output bin containing the cytosine (architecture-forced)
+      orientation: forward only
+      primary: true
+      sha256: 3d7db710ac18a291ae4a76021b74d190352d1a3e97e52d6ac5b45818be59696e
+  enformer_functional_native:
+    name: enformer_functional_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/enformer_functional_native.h5
+    source: 'Enformer EleutherAI/enformer-official-rough (hg38): Enformer 5313 human-track
+      softplus predictions at the CpG 128 bp bin'
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: supervised on functional genomics tracks (not methylation); reference-sequence
+        input
+      locus_fit_scope: external_pretrained
+      dim: 5313
+      context_length: 196608
+      bin_bp: 128
+      pooling: 128 bp output bin containing the cytosine (architecture-forced)
+      orientation: forward only
+      primary: false
+      sha256: 3d7db710ac18a291ae4a76021b74d190352d1a3e97e52d6ac5b45818be59696e

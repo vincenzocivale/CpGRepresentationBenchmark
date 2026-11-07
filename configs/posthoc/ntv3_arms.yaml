@@ -1,0 +1,32 @@
+# POST-HOC raw NTv3 latent arms (auto-written from store sidecars)
+arms:
+- id: ntv3_post_latent_native
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: sequence_to_function
+  store_h5: data/cache/representations/ntv3_post_latent_native.h5
+  sha256: aee5a8ff865802819d95b4f0715d1397a64e167e8d49856fb1a05cdc85444544
+  dim: 1536
+  dtype: float16
+  provenance:
+    source: final deconv-tower embedding (1536-d, 'embedding' output) before LM/bigWig/BED
+      heads, at the CpG base, species=human conditioning
+    supervision: supervised_multimodal_functional_genomics
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38
+- id: ntv3_pre_latent_native
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: sequence_to_function
+  store_h5: data/cache/representations/ntv3_pre_latent_native.h5
+  sha256: a60ed1a44abc4ef7c66c9d44e24127b21e99bee5b5453f6d781a70fc1f4f6f07
+  dim: 1536
+  dtype: float16
+  provenance:
+    source: final deconv-tower embedding (1536-d, 'embedding' output) before LM/bigWig/BED
+      heads, at the CpG base, no conditioning
+    supervision: self_supervised_sequence_only
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38

@@ -1,0 +1,36 @@
+# Sei (official pretrained, reference-sequence-only). Primary = sei_latent_native (outputs/representation_audit/sei_primary_choice.json)
+representations:
+sei_latent_native:
+  name: sei_latent_native
+  family: genomic_fm
+  track: native_frozen
+  component: locus_only
+  mode: precomputed
+  store_h5: data/cache/representations/sei_latent_native.h5
+  source: Sei pre-classifier tensor (spline_tr 960x16, forward), non-canonical; GRCh38
+    4096-bp window centred on the CpG cytosine; scripts/build_sei_embedding.py; docs/SEI_REPRESENTATION.md
+  provenance:
+    patient_specific: false
+    supervision: supervised on experimental chromatin profiles (not methylation-specific);
+      reference-sequence-only input at inference
+    role: primary
+    locus_fit_scope: external_pretrained
+    dim: 15360
+    sha256: f3d9a472564d4926857575eb7f3b20f67936927fec2e79cabdc73c9895659298
+sei_functional_native:
+  name: sei_functional_native
+  family: genomic_fm
+  track: native_frozen
+  component: locus_only
+  mode: precomputed
+  store_h5: data/cache/representations/sei_functional_native.h5
+  source: Sei 21,907 predicted chromatin profiles, mean(fwd,RC), no compression; GRCh38
+    4096-bp window centred on the CpG cytosine; scripts/build_sei_embedding.py; docs/SEI_REPRESENTATION.md
+  provenance:
+    patient_specific: false
+    supervision: supervised on experimental chromatin profiles (not methylation-specific);
+      reference-sequence-only input at inference
+    role: secondary
+    locus_fit_scope: external_pretrained
+    dim: 21907
+    sha256: 7c3fbe64087c388370735fcffdc6750ffbc4389d7e44d646ae667e0a134ba482

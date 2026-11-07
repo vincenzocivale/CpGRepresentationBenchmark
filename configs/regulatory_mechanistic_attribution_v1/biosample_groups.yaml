@@ -1,0 +1,1050 @@
+analysis_status: exploratory_posthoc
+biosample_unit: ENCODE biosample term (donor/accession unavailable); term-level contexts,
+  not independent donors
+can_change_ewas_panel: false
+can_change_primary_claim: false
+can_change_representation: false
+created_before_ewas_results: true
+mapping:
+  22Rv1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  A172:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  A549:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  A673:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ACC112:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ACHN:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG04449:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG04450:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG08395:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG08396:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG09309:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG09319:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG10803:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  AG20443:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Ammon's horn:
+    evidence: 'Literal biosample term: Ammon''s horn; matched families: [''brain_neural'']'
+    group: brain_neural
+  B cell:
+    evidence: 'Literal biosample term: B cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  BE2C:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  BJ:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  C4-2B:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  CD14-positive monocyte:
+    evidence: 'Literal biosample term: CD14-positive monocyte; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD1c-positive myeloid dendritic cell:
+    evidence: 'Literal biosample term: CD1c-positive myeloid dendritic cell; matched
+      families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD4-positive, CD25-positive, alpha-beta regulatory T cell:
+    evidence: 'Literal biosample term: CD4-positive, CD25-positive, alpha-beta regulatory
+      T cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD4-positive, alpha-beta T cell:
+    evidence: 'Literal biosample term: CD4-positive, alpha-beta T cell; matched families:
+      [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD4-positive, alpha-beta memory T cell:
+    evidence: 'Literal biosample term: CD4-positive, alpha-beta memory T cell; matched
+      families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD8-positive, alpha-beta T cell:
+    evidence: 'Literal biosample term: CD8-positive, alpha-beta T cell; matched families:
+      [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CD8-positive, alpha-beta memory T cell:
+    evidence: 'Literal biosample term: CD8-positive, alpha-beta memory T cell; matched
+      families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  CMK:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  CWRU1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Caco-2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Caki2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  D721Med:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  DND-41:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  DOHH2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Daoy:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  EH:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  EL:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ELF-1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ELR:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ES-I3:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  G401:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM03348:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM06990:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM08714:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM10248:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12864:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12865:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12875:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12878:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12891:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM12892:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM18507:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM19238:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM19239:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM19240:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM23248:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  GM23338:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  H1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  H4:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  H54:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  H7:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  H9:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HAP-1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HCT116:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HEK293:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HEK293T:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HFF-Myc:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HK-2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HL-60:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HS-27A:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HS-5:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HT-29:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HTR-8/SVneo:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HUES48:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HUES6:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HUES64:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HeLa-S3:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  HepG2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  IMR-90:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Ishikawa:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Jurkat, Clone E6-1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  K562:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  KBM-7:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  KMS-11:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  KOPT-K1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Karpas-422:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  L1-S8:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  L1-S8R:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  LNCaP clone FGC:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  LoVo:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Loucy:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  MCF 10A:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  MCF-7:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  MM.1S:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  NAMALWA:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  NB4:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  NCI-H226:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  NCI-H929:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  NT2/D1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  OCI-LY1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  OCI-LY3:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  OCI-LY7:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  PC-3:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  PC-9:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Panc1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  Peyer's patch:
+    evidence: 'Literal biosample term: Peyer''s patch; matched families: [''gastrointestinal'',
+      ''eye'']'
+    group: other_unresolved
+  RCC:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  RKO:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  RPMI8226:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  RWPE1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  RWPE2:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SJSA1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SK-N-DZ:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SK-N-MC:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SK-N-SH:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SU-DHL-6:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  SW480:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  T-cell:
+    evidence: 'Literal biosample term: T-cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  T-helper 1 cell:
+    evidence: 'Literal biosample term: T-helper 1 cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  T-helper 17 cell:
+    evidence: 'Literal biosample term: T-helper 17 cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  T-helper 2 cell:
+    evidence: 'Literal biosample term: T-helper 2 cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  T47D:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  UCSF-4:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  VCaP:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  WERI-Rb-1:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  WI38:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  adipocyte:
+    evidence: 'Literal biosample term: adipocyte; matched families: [''adipose'']'
+    group: adipose
+  adipose tissue:
+    evidence: 'Literal biosample term: adipose tissue; matched families: [''adipose'']'
+    group: adipose
+  adrenal gland:
+    evidence: 'Literal biosample term: adrenal gland; matched families: [''kidney'',
+      ''endocrine'']'
+    group: other_unresolved
+  amnion:
+    evidence: 'Literal biosample term: amnion; matched families: [''reproductive'']'
+    group: reproductive
+  amniotic stem cell:
+    evidence: 'Literal biosample term: amniotic stem cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  angular gyrus:
+    evidence: 'Literal biosample term: angular gyrus; matched families: [''brain_neural'']'
+    group: brain_neural
+  aorta:
+    evidence: 'Literal biosample term: aorta; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  ascending aorta:
+    evidence: 'Literal biosample term: ascending aorta; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  astrocyte:
+    evidence: 'Literal biosample term: astrocyte; matched families: [''brain_neural'']'
+    group: brain_neural
+  bipolar neuron:
+    evidence: 'Literal biosample term: bipolar neuron; matched families: [''brain_neural'']'
+    group: brain_neural
+  body of pancreas:
+    evidence: 'Literal biosample term: body of pancreas; matched families: [''pancreas'']'
+    group: pancreas
+  brain:
+    evidence: 'Literal biosample term: brain; matched families: [''brain_neural'']'
+    group: brain_neural
+  brain pericyte:
+    evidence: 'Literal biosample term: brain pericyte; matched families: [''brain_neural'']'
+    group: brain_neural
+  breast epithelium:
+    evidence: 'Literal biosample term: breast epithelium; matched families: [''breast_mammary'']'
+    group: breast_mammary
+  bronchial epithelial cell:
+    evidence: 'Literal biosample term: bronchial epithelial cell; matched families:
+      [''lung_airway'']'
+    group: lung_airway
+  cardiac fibroblast:
+    evidence: 'Literal biosample term: cardiac fibroblast; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  cardiac muscle cell:
+    evidence: 'Literal biosample term: cardiac muscle cell; matched families: [''cardiovascular'',
+      ''muscle'']'
+    group: cardiovascular
+  cardiac myoblast:
+    evidence: 'Literal biosample term: cardiac myoblast; matched families: [''cardiovascular'',
+      ''muscle'']'
+    group: cardiovascular
+  cardiovascular progenitor cell:
+    evidence: 'Literal biosample term: cardiovascular progenitor cell; matched families:
+      [''stem_progenitor'']'
+    group: stem_progenitor
+  caudate nucleus:
+    evidence: 'Literal biosample term: caudate nucleus; matched families: [''brain_neural'']'
+    group: brain_neural
+  cerebellar cortex:
+    evidence: 'Literal biosample term: cerebellar cortex; matched families: [''brain_neural'']'
+    group: brain_neural
+  cerebellum:
+    evidence: 'Literal biosample term: cerebellum; matched families: [''brain_neural'']'
+    group: brain_neural
+  chorion:
+    evidence: 'Literal biosample term: chorion; matched families: [''reproductive'']'
+    group: reproductive
+  chorionic villus:
+    evidence: 'Literal biosample term: chorionic villus; matched families: [''reproductive'']'
+    group: reproductive
+  cingulate gyrus:
+    evidence: 'Literal biosample term: cingulate gyrus; matched families: [''brain_neural'']'
+    group: brain_neural
+  colonic mucosa:
+    evidence: 'Literal biosample term: colonic mucosa; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  common myeloid progenitor, CD34-positive:
+    evidence: 'Literal biosample term: common myeloid progenitor, CD34-positive; matched
+      families: [''hematopoietic_immune'', ''stem_progenitor'']'
+    group: hematopoietic_immune
+  coronary artery:
+    evidence: 'Literal biosample term: coronary artery; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  dedifferentiated amniotic fluid mesenchymal stem cell:
+    evidence: 'Literal biosample term: dedifferentiated amniotic fluid mesenchymal
+      stem cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  dorsolateral prefrontal cortex:
+    evidence: 'Literal biosample term: dorsolateral prefrontal cortex; matched families:
+      [''brain_neural'']'
+    group: brain_neural
+  duodenal mucosa:
+    evidence: 'Literal biosample term: duodenal mucosa; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  ecto neural progenitor cell:
+    evidence: 'Literal biosample term: ecto neural progenitor cell; matched families:
+      [''brain_neural'', ''stem_progenitor'']'
+    group: brain_neural
+  ectodermal cell:
+    evidence: 'Literal biosample term: ectodermal cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  effector memory CD4-positive, alpha-beta T cell:
+    evidence: 'Literal biosample term: effector memory CD4-positive, alpha-beta T
+      cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  embryonic facial prominence:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  endocrine pancreas:
+    evidence: 'Literal biosample term: endocrine pancreas; matched families: [''pancreas'']'
+    group: pancreas
+  endodermal cell:
+    evidence: 'Literal biosample term: endodermal cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  endothelial cell of umbilical vein:
+    evidence: 'Literal biosample term: endothelial cell of umbilical vein; matched
+      families: [''cardiovascular'']'
+    group: cardiovascular
+  epidermal melanocyte:
+    evidence: 'Literal biosample term: epidermal melanocyte; matched families: [''skin'']'
+    group: skin
+  epithelial cell of prostate:
+    evidence: 'Literal biosample term: epithelial cell of prostate; matched families:
+      [''reproductive'']'
+    group: reproductive
+  epithelial cell of proximal tubule:
+    evidence: 'Literal biosample term: epithelial cell of proximal tubule; matched
+      families: [''kidney'']'
+    group: kidney
+  esophagus:
+    evidence: 'Literal biosample term: esophagus; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  esophagus muscularis mucosa:
+    evidence: 'Literal biosample term: esophagus muscularis mucosa; matched families:
+      [''gastrointestinal'']'
+    group: gastrointestinal
+  esophagus squamous epithelium:
+    evidence: 'Literal biosample term: esophagus squamous epithelium; matched families:
+      [''gastrointestinal'']'
+    group: gastrointestinal
+  eye:
+    evidence: 'Literal biosample term: eye; matched families: [''eye'']'
+    group: eye
+  femur:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  fibroblast of breast:
+    evidence: 'Literal biosample term: fibroblast of breast; matched families: [''breast_mammary'']'
+    group: breast_mammary
+  fibroblast of dermis:
+    evidence: 'Literal biosample term: fibroblast of dermis; matched families: [''skin'']'
+    group: skin
+  fibroblast of lung:
+    evidence: 'Literal biosample term: fibroblast of lung; matched families: [''lung_airway'']'
+    group: lung_airway
+  fibroblast of mammary gland:
+    evidence: 'Literal biosample term: fibroblast of mammary gland; matched families:
+      [''breast_mammary'']'
+    group: breast_mammary
+  fibroblast of pulmonary artery:
+    evidence: 'Literal biosample term: fibroblast of pulmonary artery; matched families:
+      [''cardiovascular'']'
+    group: cardiovascular
+  fibroblast of skin of abdomen:
+    evidence: 'Literal biosample term: fibroblast of skin of abdomen; matched families:
+      [''skin'']'
+    group: skin
+  fibroblast of skin of back:
+    evidence: 'Literal biosample term: fibroblast of skin of back; matched families:
+      [''skin'']'
+    group: skin
+  fibroblast of skin of left biceps:
+    evidence: 'Literal biosample term: fibroblast of skin of left biceps; matched
+      families: [''skin'']'
+    group: skin
+  fibroblast of skin of left quadriceps:
+    evidence: 'Literal biosample term: fibroblast of skin of left quadriceps; matched
+      families: [''skin'']'
+    group: skin
+  fibroblast of skin of right biceps:
+    evidence: 'Literal biosample term: fibroblast of skin of right biceps; matched
+      families: [''skin'']'
+    group: skin
+  fibroblast of skin of right quadriceps:
+    evidence: 'Literal biosample term: fibroblast of skin of right quadriceps; matched
+      families: [''skin'']'
+    group: skin
+  fibroblast of skin of scalp:
+    evidence: 'Literal biosample term: fibroblast of skin of scalp; matched families:
+      [''skin'']'
+    group: skin
+  fibroblast of the aortic adventitia:
+    evidence: 'Literal biosample term: fibroblast of the aortic adventitia; matched
+      families: [''cardiovascular'']'
+    group: cardiovascular
+  fibroblast of upper back skin:
+    evidence: 'Literal biosample term: fibroblast of upper back skin; matched families:
+      [''skin'']'
+    group: skin
+  fibroblast of villous mesenchyme:
+    evidence: 'Literal biosample term: fibroblast of villous mesenchyme; matched families:
+      [''reproductive'']'
+    group: reproductive
+  forelimb muscle:
+    evidence: 'Literal biosample term: forelimb muscle; matched families: [''muscle'']'
+    group: muscle
+  foreskin fibroblast:
+    evidence: 'Literal biosample term: foreskin fibroblast; matched families: [''skin'']'
+    group: skin
+  foreskin keratinocyte:
+    evidence: 'Literal biosample term: foreskin keratinocyte; matched families: [''skin'']'
+    group: skin
+  foreskin melanocyte:
+    evidence: 'Literal biosample term: foreskin melanocyte; matched families: [''skin'']'
+    group: skin
+  frontal cortex:
+    evidence: 'Literal biosample term: frontal cortex; matched families: [''brain_neural'']'
+    group: brain_neural
+  gastrocnemius medialis:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  gastroesophageal sphincter:
+    evidence: 'Literal biosample term: gastroesophageal sphincter; matched families:
+      [''gastrointestinal'']'
+    group: gastrointestinal
+  germinal matrix:
+    evidence: 'Literal biosample term: germinal matrix; matched families: [''brain_neural'']'
+    group: brain_neural
+  globus pallidus:
+    evidence: 'Literal biosample term: globus pallidus; matched families: [''brain_neural'']'
+    group: brain_neural
+  glomerular visceral epithelial cell:
+    evidence: 'Literal biosample term: glomerular visceral epithelial cell; matched
+      families: [''kidney'']'
+    group: kidney
+  heart:
+    evidence: 'Literal biosample term: heart; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  heart left ventricle:
+    evidence: 'Literal biosample term: heart left ventricle; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  heart right ventricle:
+    evidence: 'Literal biosample term: heart right ventricle; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  hematopoietic multipotent progenitor cell:
+    evidence: 'Literal biosample term: hematopoietic multipotent progenitor cell;
+      matched families: [''hematopoietic_immune'', ''stem_progenitor'']'
+    group: hematopoietic_immune
+  hepatocyte:
+    evidence: 'Literal biosample term: hepatocyte; matched families: [''liver'']'
+    group: liver
+  hindlimb muscle:
+    evidence: 'Literal biosample term: hindlimb muscle; matched families: [''muscle'']'
+    group: muscle
+  iPS DF 19.11:
+    evidence: 'Literal biosample term: iPS DF 19.11; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS DF 19.7:
+    evidence: 'Literal biosample term: iPS DF 19.7; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS DF 4.7:
+    evidence: 'Literal biosample term: iPS DF 4.7; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS DF 6.9:
+    evidence: 'Literal biosample term: iPS DF 6.9; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-11a:
+    evidence: 'Literal biosample term: iPS-11a; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-15b:
+    evidence: 'Literal biosample term: iPS-15b; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-18a:
+    evidence: 'Literal biosample term: iPS-18a; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-18c:
+    evidence: 'Literal biosample term: iPS-18c; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-20b:
+    evidence: 'Literal biosample term: iPS-20b; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-NIHi11:
+    evidence: 'Literal biosample term: iPS-NIHi11; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  iPS-NIHi7:
+    evidence: 'Literal biosample term: iPS-NIHi7; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  inferior parietal cortex:
+    evidence: 'Literal biosample term: inferior parietal cortex; matched families:
+      [''brain_neural'']'
+    group: brain_neural
+  islet precursor cell:
+    evidence: 'Literal biosample term: islet precursor cell; matched families: [''pancreas'']'
+    group: pancreas
+  keratinocyte:
+    evidence: 'Literal biosample term: keratinocyte; matched families: [''skin'']'
+    group: skin
+  kidney:
+    evidence: 'Literal biosample term: kidney; matched families: [''kidney'']'
+    group: kidney
+  kidney capillary endothelial cell:
+    evidence: 'Literal biosample term: kidney capillary endothelial cell; matched
+      families: [''kidney'']'
+    group: kidney
+  kidney epithelial cell:
+    evidence: 'Literal biosample term: kidney epithelial cell; matched families: [''kidney'']'
+    group: kidney
+  kidney glomerular epithelial cell:
+    evidence: 'Literal biosample term: kidney glomerular epithelial cell; matched
+      families: [''kidney'']'
+    group: kidney
+  kidney tubule cell:
+    evidence: 'Literal biosample term: kidney tubule cell; matched families: [''kidney'']'
+    group: kidney
+  large intestine:
+    evidence: 'Literal biosample term: large intestine; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  layer of hippocampus:
+    evidence: 'Literal biosample term: layer of hippocampus; matched families: [''brain_neural'']'
+    group: brain_neural
+  left cardiac atrium:
+    evidence: 'Literal biosample term: left cardiac atrium; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  left forelimb:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  left hindlimb:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  left kidney:
+    evidence: 'Literal biosample term: left kidney; matched families: [''kidney'']'
+    group: kidney
+  left lung:
+    evidence: 'Literal biosample term: left lung; matched families: [''lung_airway'']'
+    group: lung_airway
+  left renal cortex interstitium:
+    evidence: 'Literal biosample term: left renal cortex interstitium; matched families:
+      [''brain_neural'', ''kidney'']'
+    group: other_unresolved
+  left renal pelvis:
+    evidence: 'Literal biosample term: left renal pelvis; matched families: [''kidney'']'
+    group: kidney
+  limb:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  liver:
+    evidence: 'Literal biosample term: liver; matched families: [''liver'']'
+    group: liver
+  luminal epithelial cell of mammary gland:
+    evidence: 'Literal biosample term: luminal epithelial cell of mammary gland; matched
+      families: [''breast_mammary'']'
+    group: breast_mammary
+  lung:
+    evidence: 'Literal biosample term: lung; matched families: [''lung_airway'']'
+    group: lung_airway
+  mammary epithelial cell:
+    evidence: 'Literal biosample term: mammary epithelial cell; matched families:
+      [''breast_mammary'']'
+    group: breast_mammary
+  mammary stem cell:
+    evidence: 'Literal biosample term: mammary stem cell; matched families: [''breast_mammary'',
+      ''stem_progenitor'']'
+    group: breast_mammary
+  medulla oblongata:
+    evidence: 'Literal biosample term: medulla oblongata; matched families: [''brain_neural'']'
+    group: brain_neural
+  mesenchymal stem cell:
+    evidence: 'Literal biosample term: mesenchymal stem cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  mesendoderm:
+    evidence: 'Literal biosample term: mesendoderm; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  mesodermal cell:
+    evidence: 'Literal biosample term: mesodermal cell; matched families: [''stem_progenitor'']'
+    group: stem_progenitor
+  mid-neurogenesis radial glial cells:
+    evidence: 'Literal biosample term: mid-neurogenesis radial glial cells; matched
+      families: [''brain_neural'']'
+    group: brain_neural
+  midbrain:
+    evidence: 'Literal biosample term: midbrain; matched families: [''brain_neural'']'
+    group: brain_neural
+  middle frontal gyrus:
+    evidence: 'Literal biosample term: middle frontal gyrus; matched families: [''brain_neural'']'
+    group: brain_neural
+  mononuclear cell:
+    evidence: 'Literal biosample term: mononuclear cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  mucosa of rectum:
+    evidence: 'Literal biosample term: mucosa of rectum; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  mucosa of stomach:
+    evidence: 'Literal biosample term: mucosa of stomach; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  muscle layer of colon:
+    evidence: 'Literal biosample term: muscle layer of colon; matched families: [''gastrointestinal'',
+      ''muscle'']'
+    group: gastrointestinal
+  muscle layer of duodenum:
+    evidence: 'Literal biosample term: muscle layer of duodenum; matched families:
+      [''gastrointestinal'', ''muscle'']'
+    group: gastrointestinal
+  muscle of arm:
+    evidence: 'Literal biosample term: muscle of arm; matched families: [''muscle'']'
+    group: muscle
+  muscle of back:
+    evidence: 'Literal biosample term: muscle of back; matched families: [''muscle'']'
+    group: muscle
+  muscle of leg:
+    evidence: 'Literal biosample term: muscle of leg; matched families: [''muscle'']'
+    group: muscle
+  muscle of trunk:
+    evidence: 'Literal biosample term: muscle of trunk; matched families: [''muscle'']'
+    group: muscle
+  myoepithelial cell of mammary gland:
+    evidence: 'Literal biosample term: myoepithelial cell of mammary gland; matched
+      families: [''breast_mammary'']'
+    group: breast_mammary
+  myotube:
+    evidence: 'Literal biosample term: myotube; matched families: [''muscle'']'
+    group: muscle
+  naive thymus-derived CD4-positive, alpha-beta T cell:
+    evidence: 'Literal biosample term: naive thymus-derived CD4-positive, alpha-beta
+      T cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  natural killer cell:
+    evidence: 'Literal biosample term: natural killer cell; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  neural cell:
+    evidence: 'Literal biosample term: neural cell; matched families: [''brain_neural'']'
+    group: brain_neural
+  neural progenitor cell:
+    evidence: 'Literal biosample term: neural progenitor cell; matched families: [''brain_neural'',
+      ''stem_progenitor'']'
+    group: brain_neural
+  neuroepithelial stem cell:
+    evidence: 'Literal biosample term: neuroepithelial stem cell; matched families:
+      [''stem_progenitor'']'
+    group: stem_progenitor
+  neuron:
+    evidence: 'Literal biosample term: neuron; matched families: [''brain_neural'']'
+    group: brain_neural
+  neuronal stem cell:
+    evidence: 'Literal biosample term: neuronal stem cell; matched families: [''brain_neural'',
+      ''stem_progenitor'']'
+    group: brain_neural
+  neurosphere:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  neutrophil:
+    evidence: 'Literal biosample term: neutrophil; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  occipital lobe:
+    evidence: 'Literal biosample term: occipital lobe; matched families: [''brain_neural'']'
+    group: brain_neural
+  omental fat pad:
+    evidence: 'Literal biosample term: omental fat pad; matched families: [''adipose'']'
+    group: adipose
+  osteoblast:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  ovary:
+    evidence: 'Literal biosample term: ovary; matched families: [''reproductive'']'
+    group: reproductive
+  pancreas:
+    evidence: 'Literal biosample term: pancreas; matched families: [''pancreas'']'
+    group: pancreas
+  parathyroid adenoma:
+    evidence: 'Literal biosample term: parathyroid adenoma; matched families: [''endocrine'']'
+    group: endocrine
+  peripheral blood mononuclear cell:
+    evidence: 'Literal biosample term: peripheral blood mononuclear cell; matched
+      families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  placenta:
+    evidence: 'Literal biosample term: placenta; matched families: [''reproductive'']'
+    group: reproductive
+  placental basal plate:
+    evidence: 'Literal biosample term: placental basal plate; matched families: [''reproductive'']'
+    group: reproductive
+  pons:
+    evidence: 'Literal biosample term: pons; matched families: [''brain_neural'']'
+    group: brain_neural
+  prostate gland:
+    evidence: 'Literal biosample term: prostate gland; matched families: [''reproductive'']'
+    group: reproductive
+  psoas muscle:
+    evidence: 'Literal biosample term: psoas muscle; matched families: [''muscle'']'
+    group: muscle
+  pulmonary artery endothelial cell:
+    evidence: 'Literal biosample term: pulmonary artery endothelial cell; matched
+      families: [''cardiovascular'']'
+    group: cardiovascular
+  putamen:
+    evidence: 'Literal biosample term: putamen; matched families: [''brain_neural'']'
+    group: brain_neural
+  radial glial cell:
+    evidence: 'Literal biosample term: radial glial cell; matched families: [''brain_neural'']'
+    group: brain_neural
+  rectal smooth muscle tissue:
+    evidence: 'Literal biosample term: rectal smooth muscle tissue; matched families:
+      [''gastrointestinal'', ''muscle'']'
+    group: gastrointestinal
+  renal cortex interstitium:
+    evidence: 'Literal biosample term: renal cortex interstitium; matched families:
+      [''brain_neural'', ''kidney'']'
+    group: other_unresolved
+  renal pelvis:
+    evidence: 'Literal biosample term: renal pelvis; matched families: [''kidney'']'
+    group: kidney
+  retina:
+    evidence: 'Literal biosample term: retina; matched families: [''eye'']'
+    group: eye
+  retinal pigment epithelial cell:
+    evidence: 'Literal biosample term: retinal pigment epithelial cell; matched families:
+      [''eye'']'
+    group: eye
+  right atrium auricular region:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  right cardiac atrium:
+    evidence: 'Literal biosample term: right cardiac atrium; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  right forelimb:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  right hindlimb:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  right kidney:
+    evidence: 'Literal biosample term: right kidney; matched families: [''kidney'']'
+    group: kidney
+  right lobe of liver:
+    evidence: 'Literal biosample term: right lobe of liver; matched families: [''liver'']'
+    group: liver
+  right lung:
+    evidence: 'Literal biosample term: right lung; matched families: [''lung_airway'']'
+    group: lung_airway
+  right renal cortex interstitium:
+    evidence: 'Literal biosample term: right renal cortex interstitium; matched families:
+      [''brain_neural'', ''kidney'']'
+    group: other_unresolved
+  right renal pelvis:
+    evidence: 'Literal biosample term: right renal pelvis; matched families: [''kidney'']'
+    group: kidney
+  sigmoid colon:
+    evidence: 'Literal biosample term: sigmoid colon; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  skeletal muscle cell:
+    evidence: 'Literal biosample term: skeletal muscle cell; matched families: [''muscle'']'
+    group: muscle
+  skeletal muscle myoblast:
+    evidence: 'Literal biosample term: skeletal muscle myoblast; matched families:
+      [''muscle'']'
+    group: muscle
+  skeletal muscle satellite cell:
+    evidence: 'Literal biosample term: skeletal muscle satellite cell; matched families:
+      [''muscle'']'
+    group: muscle
+  skeletal muscle tissue:
+    evidence: 'Literal biosample term: skeletal muscle tissue; matched families: [''muscle'']'
+    group: muscle
+  skin of body:
+    evidence: 'Literal biosample term: skin of body; matched families: [''skin'']'
+    group: skin
+  small intestine:
+    evidence: 'Literal biosample term: small intestine; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  smooth muscle cell:
+    evidence: 'Literal biosample term: smooth muscle cell; matched families: [''muscle'']'
+    group: muscle
+  spinal cord:
+    evidence: 'Literal biosample term: spinal cord; matched families: [''brain_neural'']'
+    group: brain_neural
+  spleen:
+    evidence: 'Literal biosample term: spleen; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  stomach:
+    evidence: 'Literal biosample term: stomach; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  stomach smooth muscle:
+    evidence: 'Literal biosample term: stomach smooth muscle; matched families: [''gastrointestinal'',
+      ''muscle'']'
+    group: gastrointestinal
+  stromal cell of bone marrow:
+    evidence: 'Literal biosample term: stromal cell of bone marrow; matched families:
+      [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  subcutaneous abdominal adipose tissue:
+    evidence: 'Literal biosample term: subcutaneous abdominal adipose tissue; matched
+      families: [''adipose'']'
+    group: adipose
+  substantia nigra:
+    evidence: 'Literal biosample term: substantia nigra; matched families: [''brain_neural'']'
+    group: brain_neural
+  superior temporal gyrus:
+    evidence: 'Literal biosample term: superior temporal gyrus; matched families:
+      [''brain_neural'']'
+    group: brain_neural
+  temporal lobe:
+    evidence: 'Literal biosample term: temporal lobe; matched families: [''brain_neural'']'
+    group: brain_neural
+  testis:
+    evidence: 'Literal biosample term: testis; matched families: [''reproductive'']'
+    group: reproductive
+  thoracic aorta:
+    evidence: 'Literal biosample term: thoracic aorta; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  thymus:
+    evidence: 'Literal biosample term: thymus; matched families: [''hematopoietic_immune'']'
+    group: hematopoietic_immune
+  thyroid gland:
+    evidence: 'Literal biosample term: thyroid gland; matched families: [''endocrine'']'
+    group: endocrine
+  tibial artery:
+    evidence: 'Literal biosample term: tibial artery; matched families: [''cardiovascular'']'
+    group: cardiovascular
+  tibial nerve:
+    evidence: 'Literal biosample term: tibial nerve; matched families: [''brain_neural'']'
+    group: brain_neural
+  tongue:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  transverse colon:
+    evidence: 'Literal biosample term: transverse colon; matched families: [''gastrointestinal'']'
+    group: gastrointestinal
+  trophoblast:
+    evidence: 'Literal biosample term: trophoblast; matched families: [''reproductive'']'
+    group: reproductive
+  trophoblast cell:
+    evidence: 'Literal biosample term: trophoblast cell; matched families: [''hematopoietic_immune'',
+      ''reproductive'']'
+    group: other_unresolved
+  umbilical cord:
+    evidence: 'Literal biosample term: umbilical cord; matched families: [''reproductive'']'
+    group: reproductive
+  upper lobe of left lung:
+    evidence: 'Literal biosample term: upper lobe of left lung; matched families:
+      [''lung_airway'']'
+    group: lung_airway
+  urinary bladder:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  urothelium cell line:
+    evidence: No organ ontology in frozen catalog; opaque/ambiguous term left unresolved
+    group: other_unresolved
+  uterus:
+    evidence: 'Literal biosample term: uterus; matched families: [''reproductive'']'
+    group: reproductive
+  vagina:
+    evidence: 'Literal biosample term: vagina; matched families: [''reproductive'']'
+    group: reproductive
+source: Frozen track_contract.tsv encode_biosample; no organ ontology/accession supplied

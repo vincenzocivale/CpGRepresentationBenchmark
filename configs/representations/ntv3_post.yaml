@@ -1,0 +1,76 @@
+representations:
+  ntv3_post_latent_native:
+    name: ntv3_post_latent_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/ntv3_post_latent_native.h5
+    source: NTv3_650M_post (hg38 human) final deconv-tower embedding (1536-d, pre-head)
+      at the CpG cytosine, 1 bp, 65,536 bp window
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: supervised on experimental functional-genomics tracks (not methylation-specific);
+        reference-sequence-only input, species=human
+      locus_fit_scope: external_pretrained
+      dim: 1536
+      context_length: 65536
+      resolution_bp: 1
+      pooling: single base of the cytosine (no pooling)
+      orientation: forward only
+      compression: none (raw)
+      license: InstaDeep Open Model Licence v1.0 (non-commercial)
+      primary: true
+      sha256: aee5a8ff865802819d95b4f0715d1397a64e167e8d49856fb1a05cdc85444544
+  ntv3_post_functional_native:
+    name: ntv3_post_functional_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/ntv3_post_functional_native.h5
+    source: NTv3_650M_post all 7,362 human bigWig track outputs (raw softplus) at
+      the CpG cytosine, 1 bp
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: supervised on experimental functional-genomics tracks (not methylation-specific);
+        reference-sequence-only input, species=human
+      locus_fit_scope: external_pretrained
+      dim: 7362
+      context_length: 65536
+      resolution_bp: 1
+      pooling: single base of the cytosine (no pooling)
+      orientation: forward only
+      compression: none (raw)
+      license: InstaDeep Open Model Licence v1.0 (non-commercial)
+      primary: false
+      sha256: 3a0ad27e9e190761f1ea976cfc4d401049a07868ff4c1d44e56c10d8711fcfb7
+  ntv3_pre_latent_native:
+    name: ntv3_pre_latent_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/ntv3_pre_latent_native.h5
+    source: NTv3_650M_pre final deconv-tower embedding (1536-d) at the CpG cytosine,
+      1 bp, 65,536 bp window
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: self-supervised sequence-only pre-training (no functional-track
+        supervision); within-family contrast to ntv3_post
+      locus_fit_scope: external_pretrained
+      dim: 1536
+      context_length: 65536
+      resolution_bp: 1
+      pooling: single base of the cytosine (no pooling)
+      orientation: forward only
+      compression: none (raw)
+      license: InstaDeep Open Model Licence v1.0 (non-commercial)
+      primary: false
+      sha256: a60ed1a44abc4ef7c66c9d44e24127b21e99bee5b5453f6d781a70fc1f4f6f07

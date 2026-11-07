@@ -1,0 +1,13 @@
+analysis_status: exploratory_posthoc
+can_change_primary_claim: false
+can_change_representation: false
+can_change_ewas_panel: false
+minimum_mark_biosamples: 5
+minimum_tissue_mark_biosamples: 5
+minimum_entropy_tissue_groups: 2
+bootstrap_seed: 17
+bootstrap_replicates: 1000
+strata: [all, tissue_primary, cell_line]
+canonical_plot_marks: [DNase, H3K4me3, H3K27ac, H3K4me1, H3K36me3, H3K27me3, H3K9me3]
+masking_check_marks: [DNase, H3K27ac, H3K4me3]
+interpretation: positive_lower_confidence_bound_for_both_occurrence_and_contribution

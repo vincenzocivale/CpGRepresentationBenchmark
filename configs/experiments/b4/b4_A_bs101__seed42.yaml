@@ -1,0 +1,76 @@
+dataset:
+  cpg_registry: data/cpg/registries/array_cpg_map.parquet
+  methylation_h5: data/methylation/tcga_array_official_full.h5
+  name: tcga_array_genomewide
+  patient_protocol: outputs/encode_atlas_v1/patients.npz
+  patient_split:
+  - 0.8
+  - 0.1
+  - 0.1
+  patient_split_seed: 20260925
+evaluation:
+  allow_overwrite_split_dir: false
+  batch_size: 8
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  mask_seed: 17001
+  num_workers: 0
+  output_layout: split_dirs
+  panel_repeats: 1
+  panel_size: 2048
+  patient_view: validation
+  require_patient_view: validation
+  save_predictions: true
+  selection_mask_fraction: 0.5
+experiment:
+  locus_split:
+    heldout_fraction: 0.0
+    protocol_path: outputs/encode_atlas_v1/loci_seen.npz
+    seed: 17001
+  name: b4_A_bs101_s42_m50
+  output_root: outputs/b4_training_objective/benchmark
+  task: masking
+model:
+  hidden_dim: 512
+  locus_latent_dim: 256
+  patient_dim: 256
+  token_dim: 256
+representation:
+  component: locus_only
+  family: genomic_fm
+  mode: precomputed
+  name: b4_A_bs101
+  provenance:
+    dim: 1536
+    locus_fit_scope: b4_heldout_chr8_chr9
+    patient_specific: false
+    reference_genome_only: true
+    role: b4_training_objective_ablation
+    sha256: 1742df4e3f8c92185d7fcabdf261207b89d53b16a4f32c673df5cc5a95815484
+    supervision: b4 continued MLM arm A, seed 101
+  source: 'B4 b4_A_bs101: outputs/b4_training_objective/backbones/A_s101/backbone.pt
+    final deconv embedding'
+  store_h5: data/cache/representations/b4_A_bs101.h5
+  track: native_frozen
+training:
+  batch_size: 8
+  beta_epsilon: 0.0001
+  device: cuda
+  early_stopping: false
+  epochs: 120
+  learning_rate: 0.0001
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  mixed_precision: true
+  num_workers: 8
+  panel_size: 2048
+  seed: 42
+  weight_decay: 0.0001

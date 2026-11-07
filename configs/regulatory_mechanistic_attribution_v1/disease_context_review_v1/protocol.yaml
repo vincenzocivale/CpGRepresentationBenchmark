@@ -1,0 +1,47 @@
+analysis_status: exploratory_posthoc
+can_change_primary_claim: false
+can_change_representation: false
+can_change_ewas_panel: false
+review_status: posthoc_literature_review_prespecified_selection_before_new_literature_search
+selection:
+  source: outputs/regulatory_mechanistic_attribution_v1/ewas_enrichment_attribution_concordance.parquet
+  feature_level: mark_tissue
+  classification: enriched_and_used
+  maximum_groups_per_task: 3
+  order: [absolute_mean_signed_contribution_difference_descending, mark_ascending, tissue_group_ascending]
+  include_other_unresolved: true
+  replace_unsupported_or_unresolved_groups: false
+  include_all_13_frozen_tasks: true
+  q_value_selection: false
+  disease_plausibility_selection: false
+  attribution_unit: summed_signed_out_of_fold_logit_contribution
+literature:
+  primary_research_only_for_support: true
+  exclude_original_frozen_EWAS_source_publication: true
+  preserve_source_EWAS_endpoint_and_sample_tissue: true
+  support_must_match_both_disease_and_selected_family: true
+  generic_mark_function_is_disease_support: false
+  enhancer_marks_are_not_interchangeable: true
+  generic_regulatory_activity_is_causal_evidence: false
+  search_plan:
+    - disease_or_exact_endpoint + selected_family + selected_mark + epigenomic_or_chromatin
+    - disease_or_exact_endpoint + selected_family + enhancer_or_promoter_or_epigenome
+  maximum_targeted_searches_per_group: 2
+  search_followups: verify_primary_full_text_and_independence_only_no_alternative_program_substitution
+  record_searches_and_retrieval_limitations: true
+evidence_grading:
+  strong: independent_primary_disease_specific_research_in_selected_family_measuring_exact_mark_with_direction_or_program_support
+  moderate: independent_primary_disease_specific_research_in_selected_family_but_exact_mark_or_direction_not_established
+  indirect: disease_relevant_related_context_or_general_risk_regulatory_evidence_without_exact_family_and_mark_support
+  not_found: no_qualifying_support_found_under_recorded_searches_not_evidence_of_absence
+  not_contextualizable: other_unresolved_or_mixed_family_cannot_support_disease_specific_tissue_interpretation
+  contradictory_or_mixed: qualifying_primary_evidence_does_not_support_a_consistent_direction_or_program
+  unverified: source_content_or_independence_could_not_be_verified
+  strong_never_means: causal_or_same_CpG_or_validation_of_our_classifier
+task_summary:
+  retain_each_selected_group_grade_and_caveat: true
+  label_mixed_if_group_grades_differ: true
+  do_not_promote_one_strong_group_to_whole_top3_program: true
+  main_text_candidate_rule: at_least_one_strong_resolved_group_among_fixed_top3_and_no_selected_directly_contradictory_evidence
+  main_text_candidates_are_editorial_suggestions_only: true
+  main_text_examples_maximum_additional_to_RA: 2

@@ -1,0 +1,21 @@
+[
+ "b1_annotations",
+ "b1_constant",
+ "b1_kmer4",
+ "b1_lookup",
+ "b2_gauss_d128",
+ "b2_regulatory_raw2492_rp128",
+ "b2_enformer_latent_native_rp128",
+ "b2_alphagenome_locus_rp128",
+ "b2_sei_latent_native_rp128",
+ "b2_ntv3_post_latent_native_rp128",
+ "b2_ntv3_pre_latent_native_rp128",
+ "b2_cpgpt_large_locus_rp128",
+ "b2_regulatory_raw2492_pca128",
+ "b2_enformer_latent_native_pca128",
+ "b2_alphagenome_locus_pca128",
+ "b2_sei_latent_native_pca128",
+ "b2_ntv3_post_latent_native_pca128",
+ "b2_ntv3_pre_latent_native_pca128",
+ "b2_cpgpt_large_locus_pca128"
+]

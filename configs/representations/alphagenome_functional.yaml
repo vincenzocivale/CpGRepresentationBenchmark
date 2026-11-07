@@ -1,0 +1,25 @@
+representations:
+  alphagenome_functional_native:
+    name: alphagenome_functional_native
+    family: genomic_fm
+    track: native_frozen
+    component: locus_only
+    mode: precomputed
+    store_h5: data/cache/representations/alphagenome_functional_native.h5
+    source: 'AlphaGenome (google/alphagenome-all-folds, hg38): 4430 non-padding human track-head predictions at the CpG
+      (ATAC, DNASE, CAGE, RNA_SEQ, PROCAP at 1 bp; CHIP_HISTONE, CHIP_TF at the 128 bp bin), native head output, no transform;
+      scripts/build_alphagenome_functional.py; pre-registration outputs/representation_audit/alphagenome_functional_choice_20261010.md'
+    provenance:
+      genome_build: GRCh38
+      patient_specific: false
+      reference_genome_only: true
+      supervision: supervised on functional genomics tracks (ENCODE/FANTOM/GTEx; no methylation tracks); reference-sequence input
+      locus_fit_scope: external_pretrained
+      dim: 4430
+      context_length: 524288
+      tile_margin_bp: 65536
+      resolution: 1 bp (ATAC/DNASE/CAGE/RNA_SEQ/PROCAP), 128 bp bin (CHIP_HISTONE/CHIP_TF)
+      orientation: forward only
+      compression: none (raw)
+      primary: false
+      sha256: 2d38a52d293c4ee7e9639003cd2faca250d48acfa4f935ff7c2a0b307b28d6c7   # from data/cache/representations/alphagenome_functional_native.h5.json

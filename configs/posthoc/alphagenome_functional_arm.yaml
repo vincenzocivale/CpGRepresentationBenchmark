@@ -1,0 +1,6 @@
+# POST-HOC comparator template, registered 2026-10-10 BEFORE extraction. NOT yet read by embedding_eval.POSTHOC_YAMLS:
+# after extraction fill sha256 and append this entry to configs/posthoc/foundation_arms.yaml (or add this file to POSTHOC_YAMLS).
+arms:
+- {id: alphagenome_functional_native, role: posthoc_comparator, posthoc_comparator: true, family: sequence_to_function, primary: false,
+   store_h5: data/cache/representations/alphagenome_functional_native.h5, sha256: 2d38a52d293c4ee7e9639003cd2faca250d48acfa4f935ff7c2a0b307b28d6c7, dim: 4430, dtype: float16,
+   provenance: {source: "AlphaGenome 4,430 non-padding human track-head predictions at the CpG (1 bp for ATAC/DNASE/CAGE/RNA/PROCAP, 128 bp bin for ChIP histone/TF), forward, raw", supervision: supervised on functional-genomics tracks, locus_fit_scope: external_pretrained, patient_specific: false, genome_build: GRCh38}}
