@@ -143,7 +143,11 @@ def pca_fold(arm, store, U, f, dim, n_fit, cache_dir):
     rows = np.sort(np.random.default_rng(1000 + f).choice(cand, min(n_fit, len(cand)), replace=False))
     assert (U.fold.to_numpy()[rows] != f).all()  # leakage guard: no test-chromosome row in the fit
     Xfit = store.load(U.cpg_idx.to_numpy()[rows])
-    mean, V, _ = B.pca_fit(Xfit, np.arange(len(Xfit)), dim)
+    import torch  # shortcut: randomized top-`dim` PCA (torch.pca_lowrank, niter=4) instead of the exact D x D eigh of B.pca_fit (15360-d Sei: hours per fold)
+    torch.manual_seed(17)
+    Xt = torch.from_numpy(Xfit); m = Xt.mean(0)
+    V = torch.pca_lowrank(Xt - m, q=dim + 32, center=False, niter=4)[2][:, :dim].numpy()
+    mean = m.numpy()
     np.savez(p, mean=mean, V=V)
     return mean, V
 
