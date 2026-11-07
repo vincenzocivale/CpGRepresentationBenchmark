@@ -105,6 +105,9 @@ def authorizer_from_cfg(cfg: dict[str, Any]) -> Callable[[], None] | None:
     if name == "tcga_posthoc_freeze_v2":
         from cpg_repr_benchmark.experiments.test_confirmation_v2 import authorizer_from_cfg_v2
         return authorizer_from_cfg_v2(cfg)
+    if name == "external_gse90496_zeroshot_v1":   # added 2026-10-23: zero-shot external validation (docs/EXTERNAL_GSE90496_PROTOCOL.md)
+        from cpg_repr_benchmark.external.zeroshot_gate import authorizer_from_cfg as _zs
+        return _zs(cfg)
     raise ValueError(f"unknown evaluation.test_authorization {name!r}")
 
 
