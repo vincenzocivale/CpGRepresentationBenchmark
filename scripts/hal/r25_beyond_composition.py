@@ -74,7 +74,7 @@ def run_arm(arm, U, C, a, od):
             for k, tk in tasks.items():
                 te, s, _ = S.logit_fold(Xv[tk["rows"]], tk["y"], tk["fold"], f)
                 ew.setdefault((k, v), np.full(len(tk["y"]), np.nan))[te] = s
-        print(arm, "fold", f + 1, "/ 5 done", flush=True)
+        print(arm, f"step {f + 1}/5", flush=True)
     return oof, ew, tasks
 
 

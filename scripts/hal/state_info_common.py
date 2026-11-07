@@ -119,7 +119,7 @@ def composition(U, kmax, cache_dir):
         for r, (seq, m) in enumerate(wide):
             for j, h in enumerate((100, 500, 2500)):  # windows 200 bp, 1 kb, 5 kb centred on the cytosine
                 out[s + r, nk + 2 * j:nk + 2 * j + 2] = gc_oe(seq[max(m - h, 0):m + h])
-        print("composition", s + len(sl), "/", len(U), flush=True)
+        print(f"composition step {s + len(sl)}/{len(U)}", flush=True)
     np.save(path, out)
     return out
 

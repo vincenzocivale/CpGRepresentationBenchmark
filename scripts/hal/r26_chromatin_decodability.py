@@ -59,7 +59,7 @@ def main():
             for s in range(0, T, a.chunk):
                 te, o, _ = S.ridge_fold(Z, Y[:, s:s + a.chunk], fold, f)
                 P[te, s:s + a.chunk] = o
-            print(arm, "fold", f + 1, "/ 5", flush=True)
+            print(arm, f"step {f + 1}/5", flush=True)
         pooled = auroc_cols(Y, P)
         by_chr = np.stack([auroc_cols(Y[chrom == c], P[chrom == c]) for c in bb.names])  # (22, T)
         m = meta.assign(arm=arm, auroc_pooled=pooled, auroc_chrom_mean=np.nanmean(by_chr, axis=0), n_pos=Y.sum(0))
