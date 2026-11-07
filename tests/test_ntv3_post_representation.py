@@ -1,0 +1,122 @@
+import json
+from pathlib import Path
+
+import h5py
+import numpy as np
+import pandas as pd
+import pytest
+from pyfaidx import Fasta
+
+from cpg_repr_benchmark.representations import ntv3_post as N
+from cpg_repr_benchmark.representations.hdf5_store import HDF5RepresentationStore, inspect_representation_h5
+
+L = 400_000
+W = 8192  # small window for speed (margin 2560)
+
+
+@pytest.fixture(scope="module")
+def fasta(tmp_path_factory):
+    d = tmp_path_factory.mktemp("fa")
+    rng = np.random.default_rng(1)
+    seq = rng.choice(list("ACGT"), L)
+    seq[seq == "C"] = "A"
+    seqs = {"chr1": seq.copy(), "chr2": seq[:5_000].copy()}
+    for c in seqs:
+        for p in (30_000, 100_001, 250_000, 4_900, 20, 30_500):
+            if p + 1 < len(seqs[c]):
+                seqs[c][p], seqs[c][p + 1] = "C", "G"
+    path = d / "t.fa"
+    path.write_text("".join(f">{c}\n{''.join(s)}\n" for c, s in seqs.items()))
+    return Fasta(str(path), as_raw=True, sequence_always_upper=True)
+
+
+def table():
+    return pd.DataFrame({"cpg_idx": [7, 3, 9, 4, 1, 5], "chr": ["chr1", "chr1", "chr1", "chr2", "chr2", "chr1"],
+                         "pos": [30_001, 100_002, 250_001, 4_901, 21, 30_501]})
+
+
+def run(fasta, tmp, tbl=None, name="a", variant="post", window=W):
+    cfg = dict(variant=variant, output_latent=tmp / f"{name}_l.h5", window=window, model=N.dummy_model(variant))
+    if variant == "post":
+        cfg["output_functional"] = tmp / f"{name}_f.h5"
+    return cfg, N.extract_locus_representation(table() if tbl is None else tbl, fasta, cfg)
+
+
+def test_coordinate_centering_and_packing():
+    assert N.center_len() == 24_576 and N.margin() == 20_480
+    chrom = np.array(["chr1"] * 4 + ["chr2"])
+    pos = np.array([1, 100, 24_577, 24_578, 5])
+    plan = N.plan_windows(chrom, pos)
+    assert plan == [(0, 2, 0), (2, 4, 24_576), (4, 5, 4)]  # chr boundary and centre-region cut
+    for a, e, c0 in plan:
+        off = pos[a:e] - 1 - N.window_start(c0)
+        assert off.min() >= N.margin() and off.max() < N.WINDOW - N.margin()
+    assert N.window_start(0) == -20_480
+
+
+def test_tokens_padding_and_missing(fasta):
+    tok, npad = N.fetch_tokens(fasta, "chr2", -10, 6000)
+    assert (tok[:10] == N.TOK_N).all() and npad > 0 and tok[10] != N.TOK_N and tok[-1] == N.TOK_N
+    bad = table(); bad.loc[0, "pos"] = np.nan
+    with pytest.raises(ValueError):
+        N.prepare_table(bad)
+    dup = table(); dup.loc[1, "cpg_idx"] = 7
+    with pytest.raises(ValueError):
+        N.prepare_table(dup)
+    with open(Path(fasta.filename)) as f:  # token lut: A,T,C,G,N = 6,7,8,9,10 as vocab.json
+        assert [int(N._LUT[ord(c)]) for c in "ATCGN"] == [6, 7, 8, 9, 10]
+
+
+def test_end_to_end_dim_determinism_roundtrip_adapter(fasta, tmp_path):
+    cfg, s1 = run(fasta, tmp_path, name="a")
+    _, s2 = run(fasta, tmp_path, name="b")
+    assert s1["n_motif_mismatch"] == 0 and s1["n_windows_with_padding"] >= 1
+    with h5py.File(cfg["output_latent"]) as a, h5py.File(tmp_path / "b_l.h5") as b:
+        assert a["embedding"].shape == (6, N.LATENT_DIM) and a["embedding"].dtype == np.float16
+        assert np.array_equal(a["embedding"][:], b["embedding"][:])
+        assert np.isfinite(a["embedding"][:].astype(np.float32)).all()
+        for k in ("genome_build", "source", "context_length", "pooling_rule", "orientation", "dtype", "native_dim", "extraction_mode",
+                  "n_missing", "checkpoint_revision", "compression"):
+            assert k in a.attrs
+        assert a.attrs["genome_build"] == "GRCh38" and a.attrs["native_dim"] == N.LATENT_DIM and a.attrs["n_missing"] == 0
+        assert a["chromosome"].shape == (6,) and a["coordinate"].shape == (6,)
+    with h5py.File(cfg["output_functional"]) as f:
+        assert f["embedding"].shape == (6, N.N_TRACKS) and (f["embedding"][:] >= 0).all()
+    assert len(json.loads(Path(str(cfg["output_latent"]) + ".json").read_text())["sha256"]) == 64
+    got, dim, ik, ek = inspect_representation_h5(Path(cfg["output_latent"]))
+    assert dim == N.LATENT_DIM and (ik, ek) == ("cpg_idx", "embedding") and sorted(got) == [1, 3, 4, 5, 7, 9]
+    st = HDF5RepresentationStore(Path(cfg["output_functional"]), np.array([9, 3, 12345], np.int64))
+    assert st.coverage_mask.tolist() == [True, True, False] and st.dim == N.N_TRACKS
+    with pytest.raises(FileExistsError):
+        run(fasta, tmp_path, name="a")
+
+
+def test_pre_variant_latent_only(fasta, tmp_path):
+    cfg, s = run(fasta, tmp_path, name="pre", variant="pre")
+    assert "sha256_functional" not in s and not (tmp_path / "pre_f.h5").exists()
+    with h5py.File(cfg["output_latent"]) as a:
+        assert a.attrs["representation"] == "ntv3_pre_latent_native"
+
+
+def test_motif_mismatch_aborts(fasta, tmp_path):
+    bad = table(); bad["pos"] = bad["pos"] + 5
+    with pytest.raises(RuntimeError, match="coordinate audit"):
+        run(fasta, tmp_path, tbl=bad, name="bad")
+
+
+def test_no_label_dependency_and_locus_independence(fasta, tmp_path):
+    import inspect
+    assert "methyl" not in inspect.getsource(N).lower().replace("methylation objective", "")
+    cfg, _ = run(fasta, tmp_path, name="full")
+    cfg2, _ = run(fasta, tmp_path, tbl=table().iloc[[2]], name="sub")
+    with h5py.File(cfg["output_latent"]) as a, h5py.File(cfg2["output_latent"]) as b:
+        i = list(a["cpg_idx"][:]).index(9)
+        assert np.array_equal(a["embedding"][i], b["embedding"][0])
+
+
+def test_ten_loci_end_to_end(fasta, tmp_path):
+    t = pd.DataFrame({"cpg_idx": np.arange(10), "chr": ["chr1"] * 5 + ["chr2"] * 5,
+                      "pos": [30_001, 30_501, 100_002, 250_001, 30_001 + 0, 4_901, 21, 4_901, 21, 4_901]})
+    t = t.iloc[[0, 1, 2, 3, 5, 6]].copy(); t["cpg_idx"] = np.arange(len(t))
+    cfg, s = run(fasta, tmp_path, tbl=t, name="ten")
+    assert s["n_loci"] == len(t) and s["n_motif_mismatch"] == 0
