@@ -132,18 +132,23 @@ def cmd_figure(_a):
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150,
                          "axes.titlesize": 9, "axes.titleweight": "bold"})  # same style as paper/figures/fig2_biology
     res = json.loads((OUT / "results.json").read_text())
-    main = [a for a in (*gcd.MAIN_ARMS, "alphagenome_locus") if a in res["arms"]]
+    # A2: the measured Histone+DNase baseline is the raw 2,492-track arm; the frozen SVD-256 arm is an optional ablation (--svd-ablation).
+    svd = getattr(_a, "svd_ablation", False)
+    sfx = "_svd_ablation" if svd else ""
+    LABEL["regulatory_raw2492"] = "Histone+DNase (raw 2,492)"; COLOR["regulatory_raw2492"] = "#0072B2"
+    LABEL["regulatory_histone_dnase_v1"] = "Histone+DNase SVD-256 (ablation)"; COLOR["regulatory_histone_dnase_v1"] = "#56B4E9"
+    main = [a for a in ("regulatory_raw2492", *(("regulatory_histone_dnase_v1",) if svd else ()), "cpgpt_large_locus", "deepcpg_dna_locus", "alphagenome_locus", "enformer_latent_native", "sei_latent_native", "ntv3_post_latent_native", "ntv3_pre_latent_native") if a in res["arms"]]
     # (endpoint, title, ylabel, chance/axis floor)
     panels = [("cpg_context", "CpG context", "Macro AUROC (dashed = chance)", 0.5),
               ("gene_region", "Gene region", "Macro AUROC (dashed = chance)", 0.5),
               ("tss_distance", "TSS distance", "Out-of-fold Spearman ρ", 0.0)]
-    fig, axes = plt.subplots(1, 3, figsize=(7.5, 2.7))
+    fig, axes = plt.subplots(1, 3, figsize=(7.5 + 0.35 * (len(main) - 4), 2.7))
     for ax, (ep, title, yl, floor), letter in zip(axes, panels, "ABC", strict=True):
         prim = gcd.ENDPOINTS[ep][0]
         hi = 0
         for i, arm in enumerate(main):
             r = res["arms"][arm][ep][prim]
-            ax.bar(i, r["value"] - floor, bottom=floor, color=COLOR[arm], width=.65,
+            ax.bar(i, r["value"] - floor, bottom=floor, color=COLOR[arm], hatch="//" if arm == "regulatory_histone_dnase_v1" else None, width=.65,
                    yerr=[[r["value"] - r["ci_lo"]], [r["ci_hi"] - r["value"]]], capsize=2)
             ax.text(i, r["ci_hi"], f"{r['value']:.3f}", ha="center", va="bottom", fontsize=7)
             hi = max(hi, r["ci_hi"])
@@ -151,12 +156,12 @@ def cmd_figure(_a):
         ax.set(xticks=[], ylabel=yl, title=title, ylim=(floor, hi * 1.08))
         ax.text(-0.02, 1.08, letter, transform=ax.transAxes, fontsize=12, fontweight="bold", va="bottom")
     fig.legend([plt.Rectangle((0, 0), 1, 1, color=COLOR[a]) for a in main], [LABEL[a] for a in main],
-               loc="lower center", ncol=len(main), frameon=False, bbox_to_anchor=(.5, -.04))
+               loc="lower center", ncol=min(len(main), 4), frameon=False, bbox_to_anchor=(.5, -.06 - .07 * ((len(main) - 1) // 4)))
     fig.tight_layout()
     paper = ROOT / "paper/figures"
     for ext in ("pdf", "png"):
         for d in (OUT, paper):
-            fig.savefig(d / f"fig5_genomic_context.{ext}" if d == paper else d / f"fig_genomic_context_decodability.{ext}",
+            fig.savefig(d / f"fig5_genomic_context{sfx}.{ext}" if d == paper else d / f"fig_genomic_context_decodability{sfx}.{ext}",
                         bbox_inches="tight", dpi=300)
     plt.close(fig)
     classes = {"cpg_context": gcd.CONTEXT_CLASSES, "gene_region": gcd.GENE_CLASSES}
@@ -176,7 +181,7 @@ def cmd_figure(_a):
             ax.set_ylabel("true") if c == 0 else None
     fig.tight_layout()
     for ext in ("pdf", "png"):
-        fig.savefig(OUT / f"figS_genomic_context_confusion.{ext}", bbox_inches="tight")
+        fig.savefig(OUT / f"figS_genomic_context_confusion{sfx}.{ext}", bbox_inches="tight")
     print(f"wrote figures to {OUT}")
 
 
@@ -188,6 +193,8 @@ if __name__ == "__main__":
     f.add_argument("--skip-sha", action="store_true")
     f.set_defaults(fn=cmd_fit)
     sub.add_parser("analyze").set_defaults(fn=cmd_analyze)
-    sub.add_parser("figure").set_defaults(fn=cmd_figure)
+    fg = sub.add_parser("figure")
+    fg.add_argument("--svd-ablation", action="store_true", help="also draw the frozen SVD-256 arm (ablation); outputs get an _svd_ablation suffix")
+    fg.set_defaults(fn=cmd_figure)
     args = p.parse_args()
     args.fn(args)
