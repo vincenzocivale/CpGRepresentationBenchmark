@@ -29,6 +29,15 @@ the [completed focused results and paper decisions](docs/ENCODE_RESULTS_2026-09-
 the [follow-up results and completion audit](docs/ENCODE_FOLLOWUP_RESULTS_2026-10-02.md),
 and `configs/encode_atlas.yaml`; launch with `python scripts/run_encode_atlas.py pipeline`.
 
+## Map
+
+- [`scripts/README.md`](scripts/README.md): index of the ~90 flat scripts and subfolders, by purpose, with the paper-critical entry points. Files are cited by path from EXP notes: do not move or rename.
+- [`docs/README.md`](docs/README.md): protocols, registrations/freezes, results and audits, with the title of each.
+- Branches: `main` = old frozen state (pre-cleanup); `mission/*` = current line (this one: `mission/state-info-analyses`).
+  Side lines, untouched: `posthoc-alphagenome`, `downstream-wip`, `wip/staged-cleanup-backup-2026-10-06`, and the worktree `../CpGRepresentationBenchmark-stage3`.
+- Merging into `main` is Vincenzo's decision.
+- Local only (git-ignored): `outputs/`, `logs/`, `data/` caches, `*.bak*`, `scripts/*queue_jobs*.txt*`.
+
 ## Datasets
 
 `tcga_array` is the masking-reconstruction training/evaluation source.
