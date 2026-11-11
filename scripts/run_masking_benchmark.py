@@ -175,6 +175,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Train/evaluate the representation-controlled CpG masking benchmark")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--mode", choices=("train", "evaluate", "all"), default="all")
+    parser.add_argument("--dry-run", action="store_true", help="check config, data axes, store coverage and protocols, then stop before the prior fit / training")
     parser.add_argument("--run-dir", type=Path, help="existing run directory for --mode evaluate")
     args = parser.parse_args()
 
@@ -297,9 +298,15 @@ def main() -> None:
                 f"representation {representation.name!r} is missing {len(missing_coverage)} CpGs from the shared protocol; "
                 f"examples={examples}. Build a common-universe protocol explicitly rather than silently dropping loci."
             )
+        if args.dry_run:
+            import shutil
+            shutil.rmtree(run_dir)  # create_run_dir already made it
+            print(f"dry-run OK: {representation.name} dim={store.dim} train_loci={len(locus_split.train_columns)} patients(train/val/test)="
+                  f"{len(patient_splits['train'])}/{len(patient_splits['validation'])}/{len(patient_splits['test'])} device={device}")
+            return
         prior, train_locus_usable, global_train_beta = compute_leakage_safe_priors(
             matrix_path,
-            patient_splits["train"],
+            patient_splits['train'],
             locus_split.train_columns,
             len(cpg_ids),
             epsilon=float(cfg["training"].get("beta_epsilon", 1e-4)),
@@ -325,7 +332,7 @@ def main() -> None:
         np.save(run_dir / "prior_logit.npy", prior)
         np.savez_compressed(
             run_dir / "patient_split.npz",
-            train=patient_splits["train"], validation=patient_splits["validation"], test=patient_splits["test"]
+            train=patient_splits['train'], validation=patient_splits['validation'], test=patient_splits['test']
         )
 
         training_cfg = cfg["training"]
@@ -334,7 +341,7 @@ def main() -> None:
             methylation_h5=matrix_path,
             representation_store=store,
             prior_logit_full=prior,
-            sample_indices=patient_splits["train"],
+            sample_indices=patient_splits['train'],
             context_columns=train_columns,
             target_columns=train_columns,
             panel_size=int(training_cfg["panel_size"]),
@@ -346,7 +353,7 @@ def main() -> None:
             methylation_h5=matrix_path,
             representation_store=store,
             prior_logit_full=prior,
-            sample_indices=patient_splits["validation"],
+            sample_indices=patient_splits['validation'],
             context_columns=train_columns,
             target_columns=train_columns,
             panel_size=int(training_cfg["panel_size"]),
@@ -376,9 +383,9 @@ def main() -> None:
                 "dataset_chromosomes": dataset_cfg.get("chromosomes"),
                 "seed": seed,
                 "device": str(device),
-                "n_train_patients_rows": int(len(patient_splits["train"])),
-                "n_validation_rows": int(len(patient_splits["validation"])),
-                "n_test_rows": int(len(patient_splits["test"])),
+                "n_train_patients_rows": int(len(patient_splits['train'])),
+                "n_validation_rows": int(len(patient_splits['validation'])),
+                "n_test_rows": int(len(patient_splits['test'])),
                 "n_train_loci": int(len(train_columns)),
                 "n_heldout_loci": int(len(heldout_columns)),
                 "global_train_beta_prior": float(global_train_beta),
