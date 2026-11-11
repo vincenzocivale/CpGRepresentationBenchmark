@@ -83,7 +83,7 @@ def main() -> None:
     p.add_argument("--fasta", default=FASTA)
     p.add_argument("--limit", type=int, default=None)
     p.add_argument("--device", default="cuda")
-    p.add_argument("--dtype", choices=["float32", "float16"], default="float32")
+    p.add_argument("--dtype", choices=["float32", "float16"], default="float16")  # fp16 vs fp32 on TITAN RTX: cos 1.0000, max abs diff 0.005 (abs max 2.6), 2.7x faster
     p.add_argument("--dummy", action="store_true")
     p.add_argument("--resume", action="store_true")
     a = p.parse_args()
