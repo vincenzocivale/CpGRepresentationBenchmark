@@ -11,7 +11,7 @@ Descriptions are taken from each module's docstring; open the file for usage and
 - `scripts/error_anatomy_genomic.py`: genomic anatomy of the imputation advantage on the saved TEST predictions.
 - `scripts/controls_bootstrap.py`: bootstrap intervals for the dimension and locus-identity controls.
 - `scripts/make_paper_figures.py`: main-text figures from frozen CSVs under `outputs/` (writes `paper/figures/`); `scripts/make_figures.py` is the earlier figure script.
-- `scripts/hal/state_info_common.py`, `r25_*`, `r26_*`, `r27_*`: state-information analyses (see below). Running now: do not edit.
+- `scripts/hal/state_info_common.py`, `state_info_cohort.py`, `r18_*`, `r19_*`, `r25_*`, `r26_*`, `r27_*`, `r31_*`, `r32_*`, `r33_*`: state-information analyses (see below). Running now: do not edit.
 
 ## Embedding-store builders (`build_*`)
 One script per representation, writing a locus store under `data/cache/representations/`:
@@ -48,6 +48,10 @@ Helpers: `register_posthoc_dimcontrol_arm`, `make_*configs*` / `_gen_ntv3_config
 State-information analyses (R25-R27, shared code in `state_info_common.py`): `r25_beyond_composition` (what an embedding holds beyond sequence composition),
 `r26_chromatin_decodability` (ENCODE peak decodability), `r26_step2_split` (design only: split an embedding into the part linearly predictable from composition; no training launched),
 `r27_same_sequence_different_state` (same sequence, different methylation state).
+Added 2026-11-11 (CPU only, smoke-tested, full runs not launched; shared cohort code in `state_info_cohort.py`): `r18_within_type_gain` (skill against a per-CpG x tumour-type prior and an exact between-type / within-type split of the S2F-minus-CpGPT gain),
+`r19_covariation_probe` (predict each CpG's loadings on the top-10 patient PCs from the embedding; stability on test patients; vs composition and the R31 trees),
+`r31_nonlinear_sequence_baseline` (boosted trees on k-mers vs the embeddings), `r32_per_cpg_link` (per-CpG embedding advantage over composition vs the S2F-minus-CpGPT imputation gain),
+`r33_embedding_geometry` (anisotropy, effective rank, CKA, and the R25 probes after centring / top-PC removal / whitening). Each has `--smoke` (planted-signal self-check plus a tiny run under `outputs/paper_state_info_v1/smoke`).
 
 ## Subfolders
 - `bioval_v2/`: biological-validation v2 (4DN, FANTOM5, Loyfer atlas, replication timing, PMD): `prepare_*`, `freeze_*`, `run_evaluation`, `run_followup`, `run_loyfer_audit`, `make_*report`.
