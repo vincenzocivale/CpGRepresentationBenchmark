@@ -47,3 +47,19 @@ def test_train_locus_without_values_is_not_usable(tmp_path: Path):
     prior, usable, _ = compute_leakage_safe_priors(path, np.array([0, 1]), np.array([0, 1]), 3)
     assert usable.tolist() == [True, False]
     assert np.isfinite(prior).all()
+
+
+def test_parallel_prior_is_bit_identical_to_serial(tmp_path: Path):
+    rng = np.random.default_rng(0)
+    beta = rng.random((50, 300)).astype(np.float32)
+    beta[rng.random(beta.shape) < 0.1] = np.nan
+    beta[:, 7] = np.nan  # an unusable locus
+    path = tmp_path / "methyl.h5"
+    _write(path, beta)
+    rows = np.r_[0:17, 20:41]  # two runs, several 5-row blocks
+    cols = rng.permutation(300)[:200]  # unsorted, like a real protocol
+    serial = compute_leakage_safe_priors(path, rows, cols, 300, row_chunk=5, workers=1)
+    parallel = compute_leakage_safe_priors(path, rows, cols, 300, row_chunk=5, workers=3)
+    np.testing.assert_array_equal(serial[0], parallel[0])
+    np.testing.assert_array_equal(serial[1], parallel[1])
+    assert serial[2] == parallel[2]

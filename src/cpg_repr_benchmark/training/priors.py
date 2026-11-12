@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import multiprocessing as mp
 from pathlib import Path
 
 import h5py
@@ -29,6 +30,26 @@ def _contiguous_runs(indices: np.ndarray) -> list[tuple[int, int]]:
     return [(int(chunk[0]), int(chunk[-1]) + 1) for chunk in chunks]
 
 
+_WORKER: dict = {}
+
+
+def _init_worker(matrix_path, sorted_columns) -> None:
+    _WORKER["beta"] = h5py.File(matrix_path, "r")["beta"]  # read-only handle per process
+    _WORKER["cols"] = sorted_columns
+
+
+def _block_stats(beta, r0: int, r1: int, sorted_columns: np.ndarray):
+    # IMPORTANT: no ':' on the CpG axis. Held-out loci are not read here.
+    block = np.asarray(beta[r0:r1, sorted_columns], dtype=np.float32)
+    finite = np.isfinite(block)
+    return (np.nansum(block, axis=0), finite.sum(axis=0).astype(np.int32),
+            float(np.nansum(block)), int(finite.sum()))
+
+
+def _block_task(span):
+    return _block_stats(_WORKER["beta"], span[0], span[1], _WORKER["cols"])
+
+
 def compute_leakage_safe_priors(
     matrix_path: Path,
     train_rows: np.ndarray,
@@ -37,6 +58,7 @@ def compute_leakage_safe_priors(
     *,
     epsilon: float = 1e-4,
     row_chunk: int = 32,
+    workers: int = 1,
 ) -> tuple[np.ndarray, np.ndarray, float]:
     """Fit priors using *only* train patients x train loci.
 
@@ -47,6 +69,10 @@ def compute_leakage_safe_priors(
 
     ``row_chunk`` bounds memory for long contiguous patient runs. It never widens the CpG
     read: HDF5 is sliced on rows and fancy-indexed only by ``train_locus_columns``.
+
+    ``workers`` > 1 reads the row blocks in a process pool (each worker opens the file
+    read-only). Blocks are the same as in the serial path and are accumulated in the
+    same order (``imap`` is ordered), so the result is bit-identical to ``workers=1``.
     """
     train_rows = np.asarray(train_rows, dtype=np.int64)
     train_locus_columns = np.asarray(train_locus_columns, dtype=np.int64)
@@ -80,16 +106,26 @@ def compute_leakage_safe_priors(
         if train_rows.max(initial=-1) >= beta.shape[0]:
             raise ValueError("train_rows are outside the methylation sample axis")
 
-        for run_start, run_stop in _contiguous_runs(train_rows):
-            for r0 in range(run_start, run_stop, row_chunk):
-                r1 = min(r0 + row_chunk, run_stop)
-                # IMPORTANT: no ':' on the CpG axis. Held-out loci are not read here.
-                block = np.asarray(beta[r0:r1, sorted_columns], dtype=np.float32)
-                finite = np.isfinite(block)
-                sums_sorted += np.nansum(block, axis=0)
-                counts_sorted += finite.sum(axis=0)
-                global_sum += float(np.nansum(block))
-                global_count += int(finite.sum())
+    spans = [(r0, min(r0 + row_chunk, stop)) for start, stop in _contiguous_runs(train_rows)
+             for r0 in range(start, stop, row_chunk)]
+    if workers > 1:
+        pool = mp.get_context("fork").Pool(min(workers, len(spans)), _init_worker, (matrix_path, sorted_columns))
+        results = pool.imap(_block_task, spans)
+    else:
+        pool = None
+        handle = h5py.File(matrix_path, "r")
+        results = (_block_stats(handle["beta"], r0, r1, sorted_columns) for r0, r1 in spans)
+    try:
+        for block_sum, block_count, block_gsum, block_gcount in results:
+            sums_sorted += block_sum
+            counts_sorted += block_count
+            global_sum += block_gsum
+            global_count += block_gcount
+    finally:
+        if pool is not None:
+            pool.terminate()
+        else:
+            handle.close()
 
     if global_count == 0:
         raise ValueError("no finite methylation values in train patients x train loci")

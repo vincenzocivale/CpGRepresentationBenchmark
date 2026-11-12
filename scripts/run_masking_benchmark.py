@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 from pathlib import Path
 
@@ -176,6 +177,8 @@ def main() -> None:
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--mode", choices=("train", "evaluate", "all"), default="all")
     parser.add_argument("--dry-run", action="store_true", help="check config, data axes, store coverage and protocols, then stop before the prior fit / training")
+    parser.add_argument("--prior-workers", type=int, default=min(8, os.cpu_count() or 1),
+                        help="processes for the prior fit (1 = serial; result identical)")
     parser.add_argument("--run-dir", type=Path, help="existing run directory for --mode evaluate")
     args = parser.parse_args()
 
@@ -310,6 +313,7 @@ def main() -> None:
             locus_split.train_columns,
             len(cpg_ids),
             epsilon=float(cfg["training"].get("beta_epsilon", 1e-4)),
+            workers=args.prior_workers,
         )
         train_columns = locus_split.train_columns[train_locus_usable]
         heldout_columns = locus_split.heldout_columns
