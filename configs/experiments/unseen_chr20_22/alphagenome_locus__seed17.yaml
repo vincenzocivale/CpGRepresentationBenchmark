@@ -57,6 +57,7 @@ training:
   - 0.9
   beta_epsilon: 0.0001
   early_stopping: false
+  save_epoch_checkpoints: false
 evaluation:
   panel_size: 2048
   mask_fractions:
