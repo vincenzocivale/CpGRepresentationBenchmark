@@ -23,7 +23,7 @@ from cpg_repr_benchmark.bioval_v2_launch.block_bootstrap import (  # noqa: E402
 from cpg_repr_benchmark.bioval_v2_launch.embedding_eval import EmbeddingStore, load_arm_specs  # noqa: E402
 from cpg_repr_benchmark.representations import baselines as B  # noqa: E402
 
-OUT = ROOT / "outputs/paper_state_info_v1"
+OUT = ROOT / os.environ.get("STATE_INFO_OUT", "outputs/paper_state_info_v1")  # R34 Caduceus runs write to outputs/paper_state_info_v1/r34 (existing results untouched)
 FASTA = ROOT / "data/external/reference/hg38.fa"
 RMSK = ROOT / "data/external/ucsc_hg38/rmsk.txt.gz"  # UCSC hg38 rmsk (public; downloaded 2026-11-07)
 # arm -> (input context length in bp, note). NTv3: sidecar `context_length` of the stores; AlphaGenome: build script --window 2**20.
