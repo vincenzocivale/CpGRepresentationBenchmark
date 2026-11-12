@@ -137,7 +137,7 @@ def main() -> None:
               f"{np.linalg.norm(X - R) / np.linalg.norm(R):.5f}", flush=True)
         assert cos.min() > 0.99, "dc7 does not reproduce the existing store"
     tmp.replace(out)
-    print("done", out, flush=True)
+    print("done", out, f"(peak GPU memory {torch.cuda.max_memory_allocated() / 1e9:.1f} GB)", flush=True)
 
 
 if __name__ == "__main__":
