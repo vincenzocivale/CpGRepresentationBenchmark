@@ -135,6 +135,7 @@ def train_model(
             record["updates_done"] = updates_done
         history.append(record)
         print(json.dumps(record, sort_keys=True), flush=True)
+        print(f"epoch {epoch + 1}/{epochs}", flush=True)  # progress line read by the dashboard ETA
         state = {
             "model": model.state_dict(),
             "optimizer": optimizer.state_dict(),
