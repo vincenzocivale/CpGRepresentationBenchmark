@@ -1,0 +1,17 @@
+# POST-HOC raw Caduceus-Ph latent arm (auto-written by scripts/build_caduceus_embedding.py)
+arms:
+- id: caduceus_ph_locus
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: gLM
+  store_h5: data/cache/representations/caduceus_ph_locus.h5
+  sha256: 9fa73936c233c17cab2ca4f921953533d26dd5af671b5ef125c4c1ceb456f1e2
+  dim: 256
+  dtype: float16
+  provenance:
+    source: last_hidden_state of kuleshov-group Caduceus-Ph 131k (bidirectional Mamba),
+      mean of both strands
+    supervision: self_supervised_sequence_only
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38
