@@ -42,8 +42,11 @@ EPS = 1e-4
 HELDOUT_FOLD = 99  # pseudo fold for chr20-22 rows in S.ridge_fold: their features are predicted, their targets (zeros) are never used
 
 
+SEED = 17
+
+
 def run_dir(arm):
-    done = sorted(glob.glob(str(BENCH / arm / "native_frozen/seed_17/*/evaluation/validation/summary.json")))
+    done = sorted(glob.glob(str(BENCH / arm / f"native_frozen/seed_{SEED}/*/evaluation/validation/summary.json")))
     assert len(done) == 1, f"{arm}: expected exactly one finished run, got {done}"
     return Path(done[0]).parents[2]
 
@@ -118,9 +121,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true"); ap.add_argument("--arms", nargs="*", default=ARMS)
     ap.add_argument("--fractions", nargs="*", type=float, default=[0.5])
+    ap.add_argument("--seed", type=int, default=17)  # training seed of the R10 run; outputs for seed != 17 go to probe_prior/seed_<s>
     a = ap.parse_args()
+    global SEED; SEED = a.seed
     torch.set_num_threads(4)
-    out = OUT / ("smoke" if a.smoke else ""); out.mkdir(parents=True, exist_ok=True)
+    out = OUT / ("smoke" if a.smoke else "") / (f"seed_{a.seed}" if a.seed != 17 else ""); out.mkdir(parents=True, exist_ok=True)
     if a.smoke:
         a.arms = a.arms[:1]
     for k, arm in enumerate(a.arms, 1):
