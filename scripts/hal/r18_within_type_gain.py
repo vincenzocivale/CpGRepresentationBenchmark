@@ -113,7 +113,9 @@ def selfcheck():
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--boot", type=int, default=1000)
-    ap.add_argument("--min-train", type=int, default=10); a = ap.parse_args()
+    ap.add_argument("--min-train", type=int, default=10)
+    ap.add_argument("--extra-arms", nargs="*", default=[], help="further arms (saved TEST predictions in the frozen-panel layout) reported next to the 7 standard ones")
+    a = ap.parse_args()
     selfcheck(); od = S.outdir("r18", a.smoke); t0 = time.time()
     train, test = K.patients(); types = K.tumour_types(); cpg = K.h5_cpg()
     if a.smoke:
@@ -125,7 +127,7 @@ def main():
         names, prior, ntrain = K.type_prior(train, types)
         np.savez(cache, names=names, prior=prior, ntrain=ntrain)
     print(f"type priors for {len(names)} types in {time.time() - t0:.0f}s (training patients per type {dict(zip(names, ntrain))})", flush=True)
-    T = K.load_test_predictions(arms=S2F + [CPGPT, NTV3PRE, "regulatory_raw2492"]); grp, labels = K.ctx_x_var(cpg)
+    T = K.load_test_predictions(arms=S2F + [CPGPT, NTV3PRE, "regulatory_raw2492"] + a.extra_arms); grp, labels = K.ctx_x_var(cpg)
     ti = np.searchsorted(names, types[T["sample"]]); ti = np.minimum(ti, len(names) - 1)
     ok = (types[T["sample"]] != "NA") & (names[ti] == types[T["sample"]]) & (ntrain[ti] >= a.min_train)
     T["q"] = prior[ti, T["col"]].astype(np.float64); ok &= np.isfinite(T["q"])
