@@ -1,6 +1,6 @@
 """Cohort-side helpers shared by R18 / R19 / R32 / R33 (state-information analyses; complements state_info_common.py).
 
-  patients(), tumour_types()      patient split of the frozen protocol (7,342 / 918 / 918) and TCGA project label per h5 row ("NA" = TARGET/unlabelled)
+  patients(), tumour_types()      patient split of the frozen protocol (7,342 / 918 / 918) and GDC project label per h5 row (TCGA only; "NA" = TARGET unless CPG_TYPES_TARGET=1)
   load_test_predictions()         the 24 frozen runs, seed-averaged TEST predictions at mask 0.50 (same loaders and cell filter as error_anatomy_genomic.py)
   ctx_x_var()                     per h5 column: CpG-island context x tertile of train-patient variance (12 cells, as ctx_x_var of error_anatomy_genomic.py)
   boot_weights(), per_sample()    paired bootstrap over test samples: one draw table shared by every statistic; per-(sample, group) sums
@@ -8,6 +8,7 @@
   r2_ci_chrom()                   chromosome-bootstrap CI of R2 from per-chromosome sums (identical to S.r2_ci, ~1000x faster)
 Read-only on the test predictions; nothing here fits a model.
 """
+import os
 import sys
 
 import h5py
@@ -30,10 +31,14 @@ def patients():
 
 
 def tumour_types():
-    """TCGA project per h5 row (GDC labels saved in the paper pipeline); 'NA' for TARGET and unlabelled samples."""
-    s = pd.read_csv(S.ROOT / "outputs/encode_atlas_v1/sample_metadata.csv", keep_default_na=False)  # "NA" is a label, not a missing value
+    """GDC project per h5 row (sample_metadata_gdc.csv, all samples resolved). The paper's per-type analyses are TCGA only: TARGET rows are 'NA'
+    unless CPG_TYPES_TARGET=1 (then they get their TARGET-xx project)."""
+    s = pd.read_csv(S.ROOT / "outputs/encode_atlas_v1/sample_metadata_gdc.csv", keep_default_na=False)
     assert (s.sample_index.to_numpy() == np.arange(len(s))).all()
-    return s.cancer.to_numpy(str)
+    t = s.project_gdc.to_numpy(str)
+    if os.environ.get("CPG_TYPES_TARGET") != "1":
+        t = np.where(np.char.startswith(t, "TARGET"), "NA", t)
+    return t
 
 
 def h5_cpg():
