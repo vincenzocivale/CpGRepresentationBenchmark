@@ -8,6 +8,7 @@
   r2_ci_chrom()                   chromosome-bootstrap CI of R2 from per-chromosome sums (identical to S.r2_ci, ~1000x faster)
 Read-only on the test predictions; nothing here fits a model.
 """
+import json
 import os
 import sys
 
@@ -59,6 +60,8 @@ def load_test_predictions(mask="0.50", arms=None):
     """dict: t, prior (per-CpG train mean), col (h5 column), si (0..nsamp-1), sample (h5 row of the patient), nsamp, P[arm] (seed-mean prediction); entries = finite cells."""
     arms = list(arms or E.ARMS)
     rds, Z, ref = E.run_dirs(S.ROOT), {}, None
+    if any(x.startswith("caduceus") for x in arms):   # R36: Caduceus test runs (own freeze manifest, authorised 2026-11-19)
+        rds |= {(e["arm"], e["seed"]): S.ROOT / e["run_dir"] for e in json.loads((S.ROOT / "configs/experiments/test_caduceus_v1/freeze_manifest.json").read_text())["runs"].values()}
     for arm in arms:
         zs = [E.load(rds[(arm, s)], mask) for s in E.SEEDS]
         for z in zs[1:]:

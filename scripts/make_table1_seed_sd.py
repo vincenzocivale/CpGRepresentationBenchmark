@@ -1,8 +1,9 @@
 """A8: per-arm seed SD for the TCGA test-confirmation v2 table. Read-only on outputs/test_confirmation_v2/analysis/metrics_all_masks_test.csv."""
+import sys
 import pandas as pd
 from pathlib import Path
 
-A = Path("outputs/test_confirmation_v2/analysis")
+A = Path(sys.argv[1] if len(sys.argv) > 1 else "outputs/test_confirmation_v2/analysis")
 # arm: (display, dim, class); dims read from data/cache/representations/*.h5
 META = {
     "regulatory_raw2492": ("Histone+DNase raw", 2492, "functional (ENCODE tracks)"),
@@ -13,6 +14,7 @@ META = {
     "ntv3_pre_latent_native": ("NTv3-pre", 1536, "sequence foundation"),
     "cpgpt_large_locus": ("CpGPT-large", 512, "sequence foundation"),
     "deepcpg_dna_locus": ("DeepCpG-DNA", 128, "sequence-derived"),
+    "caduceus_ph_locus": ("Caduceus-Ph", 256, "sequence foundation"),
 }
 M = ["mse", "mae", "mas_pcc", "mac_pcc", "skill_vs_prior"]
 d = pd.read_csv(A / "metrics_all_masks_test.csv")
