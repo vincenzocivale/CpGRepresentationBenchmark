@@ -1,0 +1,82 @@
+{
+ "policy": "tcga_caduceus_freeze_v1",
+ "created_utc": "2026-11-19T09:43:37Z",
+ "freeze_state": "final",
+ "test_set_authorized": true,
+ "authorization": "Vincenzo Civale 2026-11-19 (test evaluation of the Caduceus reader runs R36, seeds 17/42/97; code commit d7cf83b)",
+ "checkpoint": "best.pt (min validation MSE at mask 0.50, 120 epochs, selected before any test read)",
+ "shared_files": {
+  "scripts/hal/caduceus_test_eval.py": "00e5b8160883396004ff4e72e8a68a5200cbd979a42dcb0a4d121b71c9ad35c3",
+  "scripts/run_b1b2_arm.py": "cfcfdceb34dc45b07cb52ea6ef165d077ec7851b88f6e4607108d0195a2c8be1",
+  "scripts/run_masking_benchmark.py": "96cf5a1150ddd86f101d3109be5416a18552891a33b6883d7df67763022a7f0a",
+  "src/cpg_repr_benchmark/experiments/caduceus_gate.py": "c4fde11e98bf25d8e34e3ded9931b07f69a263e7225df27fbe0f868b9be83a14",
+  "src/cpg_repr_benchmark/experiments/eval_layout.py": "9083d61e0e6bb552b6c3c483d2b908f2fbfe0ed16bac5823b11d65014756dff6",
+  "src/cpg_repr_benchmark/experiments/test_confirmation_v2.py": "5048b7c04469e8759b091c87912e6e44467358267bd05d3dd1b7c40a885dfd32",
+  "src/cpg_repr_benchmark/experiments/guards.py": "ee34a10271ac112085eac0886b881e3973cb2b4313555ba0cccc1f2f9eb73275",
+  "src/cpg_repr_benchmark/representations/baselines.py": "4c44e8751719f6a7fda468ff80e51a0612480ab2d2af6556910b242ea6be3ee1",
+  "src/cpg_repr_benchmark/representations/resolver.py": "b8101e594ce682c9c5f9788c9c2e4b94419d59a678ffcd2f58fc4452b524703f",
+  "src/cpg_repr_benchmark/representations/hdf5_store.py": "a0d84254181bbef447dfdca9fd8c182b837acb31338435cfaf049f6621e3e186",
+  "src/cpg_repr_benchmark/training/engine.py": "da9597381aaaef487b59d3224305260a83df3a8830cf402e786fca4b03e44f41",
+  "src/cpg_repr_benchmark/data/splits.py": "c8672313e2772d162550908769ec80e7a409bf2dd6d2fdf5ff30e1c374ffbb3b",
+  "src/cpg_repr_benchmark/data/masking.py": "838c5460d2d2fbd48a60dc672476db29d0612275361c5586d55a93c3ee7037a5",
+  "src/cpg_repr_benchmark/models/model.py": "f175376324699de5e35bef4399faa696c6eb93c3f4aac6c234667f1227d7d887",
+  "outputs/encode_atlas_v1/patients.npz": "73add7f52e3481bd64fd7f247aef276524244b8c257efe4fb577d41327f24d11",
+  "outputs/encode_atlas_v1/loci_seen.npz": "f135a589d4e9c5b7527a81275b3ec943efbae6a479c46bc0907e67adcbf9d07a"
+ },
+ "runs": {
+  "caduceus_ph_locus__seed17": {
+   "arm": "caduceus_ph_locus",
+   "seed": 17,
+   "run_dir": "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379",
+   "best_epoch": 119,
+   "eval_config": "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed17.yaml",
+   "validation_mse_mask050": 0.019136013463139534,
+   "eval_config_canonical_sha256": "a3232988f1bfc59b100aaff2c50049d48e5c020ddf2603f42644afb8e5b2ed38",
+   "files": {
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379/checkpoints/best.pt": "2f2d1ff7ab286bf8f34d456841cf033d86e43f4397caa03316555e42c102876a",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379/resolved_config.yaml": "776842385feec414a36c742090a6fb099a5dfc1f5006f697a195ca7eb4bfb93e",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379/patient_split.npz": "7985553b225c3431882251c61b2d512bfa579b18f3cd1f1c2b68123def9f5b9d",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379/locus_split.npz": "93b778717fefc1ff80ce8b13343408bfe28e3e8e98170ab23b6b3dc113eb5bdf",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_17/20261118T152439Z-67a1f45379/prior_logit.npy": "1fa46523017c75d8e31a2957c2c5a48d2d203424efb96c81b2f0c36fc7db2641",
+    "data/cache/representations/caduceus_ph_locus.h5": "9fa73936c233c17cab2ca4f921953533d26dd5af671b5ef125c4c1ceb456f1e2",
+    "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed17.yaml": "f4905c548cc2016e588eeb1e722d2ad3f80e9e6d1d0b8b83ccc80336eb33d394"
+   }
+  },
+  "caduceus_ph_locus__seed42": {
+   "arm": "caduceus_ph_locus",
+   "seed": 42,
+   "run_dir": "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd",
+   "best_epoch": 112,
+   "eval_config": "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed42.yaml",
+   "validation_mse_mask050": 0.019128378480672836,
+   "eval_config_canonical_sha256": "1e892d729e8acbc84bc870488976c853f96b93d86ba3974a51a266cd7647d71e",
+   "files": {
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd/checkpoints/best.pt": "5c392e6a29799a17da776dcf35b8f0343e66f4e08158dfbe66b32c0eabbca6a7",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd/resolved_config.yaml": "babd7aaa47aba52baea988b911f149f6d76517bc37cdac9a3db17b784831cd8a",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd/patient_split.npz": "7985553b225c3431882251c61b2d512bfa579b18f3cd1f1c2b68123def9f5b9d",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd/locus_split.npz": "93b778717fefc1ff80ce8b13343408bfe28e3e8e98170ab23b6b3dc113eb5bdf",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_42/20261118T152439Z-99a0cbcabd/prior_logit.npy": "1fa46523017c75d8e31a2957c2c5a48d2d203424efb96c81b2f0c36fc7db2641",
+    "data/cache/representations/caduceus_ph_locus.h5": "9fa73936c233c17cab2ca4f921953533d26dd5af671b5ef125c4c1ceb456f1e2",
+    "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed42.yaml": "af757a48b0edd2bdf5e5c6e920885783b292a5d9eb755254890be4a8c82c0990"
+   }
+  },
+  "caduceus_ph_locus__seed97": {
+   "arm": "caduceus_ph_locus",
+   "seed": 97,
+   "run_dir": "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace",
+   "best_epoch": 119,
+   "eval_config": "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed97.yaml",
+   "validation_mse_mask050": 0.01913345977663994,
+   "eval_config_canonical_sha256": "9feaacfa8336174159c8f15298a9b6098b245c39b1439dcafd6f9c1e308b46c5",
+   "files": {
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace/checkpoints/best.pt": "71c539b6d3ffcb11650f2fbd82c2f6d7fa0fff2b8cf3a7bc8043937d94cc813c",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace/resolved_config.yaml": "c81279229800b60a0e6af0f2b96e3b62084c9b59de1503173de6b9b829ddcf54",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace/patient_split.npz": "7985553b225c3431882251c61b2d512bfa579b18f3cd1f1c2b68123def9f5b9d",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace/locus_split.npz": "93b778717fefc1ff80ce8b13343408bfe28e3e8e98170ab23b6b3dc113eb5bdf",
+    "outputs/caduceus_posthoc/benchmark/masking/tcga_array_genomewide/caduceus_ph_locus/native_frozen/seed_97/20261118T181434Z-07a3f30ace/prior_logit.npy": "1fa46523017c75d8e31a2957c2c5a48d2d203424efb96c81b2f0c36fc7db2641",
+    "data/cache/representations/caduceus_ph_locus.h5": "9fa73936c233c17cab2ca4f921953533d26dd5af671b5ef125c4c1ceb456f1e2",
+    "configs/experiments/test_caduceus_v1/caduceus_ph_locus__seed97.yaml": "efe83c024569851b9a78e533d903a8db7f00ee85d01dd2d659c64a25362ccb54"
+   }
+  }
+ }
+}
