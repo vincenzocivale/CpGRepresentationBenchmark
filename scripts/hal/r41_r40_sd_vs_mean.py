@@ -147,7 +147,7 @@ def main():
         e = R[(R.target == "sd") & (R.variant == "embedding") & (R.metric == "r2")].value.iloc[0]
         ref = pd.read_csv(cache / "results.csv") if (cache / "results.csv").exists() and not a.smoke else None
         if ref is not None:  # self-check: the sd embedding probe must reproduce the R25 sd_beta R2 (same CpGs up to dropped NaN targets)
-            r = ref[(ref.arm == name) & (ref.target == "sd_beta") & (ref.variant == "embedding") & (ref.metric == "r2")].value.iloc[0]
+            r = ref[(ref.arm == name) & (ref.target == "sd_beta") & (ref.variant == ("embedding" if arm else "composition")) & (ref.metric == "r2")].value.iloc[0]
             print(f"SELFCHECK {name}: sd embedding R2 {e:.4f} vs R25 {r:.4f} diff {e - r:+.4f}", "OK" if abs(e - r) <= 0.005 else "MISMATCH", flush=True)
         print(name, "done in", round(time.time() - t0), "s; sd embedding R2", round(e, 4), flush=True)
     for od in (od41, od40):
