@@ -3,8 +3,8 @@
 
 Writes outputs/paper_caduceus_test_v1/:
   metrics_all_masks_test.csv   outputs/test_confirmation_v2/analysis/metrics_all_masks_test.csv + Caduceus rows (existing rows copied unchanged)
-  summary_mask050_test.csv, mask_sweep_seedmean_test.csv   same pandas code as analyze_test_confirmation_v2.py (existing arms asserted identical)
-  per_sample.csv               outputs/paper_error_anatomy_v1/per_sample.csv + Caduceus rows (mask 0.50, seed-averaged predictions, same formulas as
+  summary_mask050_test_caduceus.csv, mask_sweep_seedmean_test_caduceus.csv   Caduceus rows only, same pandas code as analyze_test_confirmation_v2.py (existing arms asserted identical)
+  per_sample.csv               outputs/paper_error_anatomy_v1/per_sample.csv (text copied) + Caduceus rows (mask 0.50, seed-averaged predictions, same formulas as
                                error_anatomy.py; the code is first checked on Enformer against the stored rows)
   error_by_type.csv            per TCGA tumour type (GDC label, >= 10 test samples): skill of Caduceus, the four S2F arms, S2F mean - Caduceus (paired bootstrap)
 table1_seed_sd.csv is made afterwards by scripts/make_table1_seed_sd.py on this folder.
@@ -49,7 +49,7 @@ for new, f, key in ((summ.reset_index(), "summary_mask050_test.csv", "arm"), (sw
     o = pd.read_csv(ANA / f)
     n = new[~new["arm"].eq(ARM)].set_index(key).loc[o.set_index(key).index].reset_index()
     pd.testing.assert_frame_equal(n[o.columns], o, check_exact=False, rtol=1e-12)   # existing arms reproduce
-    pd.concat([o, new[new["arm"].eq(ARM)][o.columns]], ignore_index=True).to_csv(OUT / f, index=False)
+    new[new["arm"].eq(ARM)][o.columns].to_csv(OUT / f.replace(".csv", "_caduceus.csv"), index=False)   # Caduceus rows only (originals untouched)
 
 # 2. per-sample (mask 0.50)
 def per_sample_rows(arm, rd_by_seed):
@@ -71,7 +71,9 @@ chk = pd.DataFrame(per_sample_rows("enformer_latent_native", {s: rds[("enformer_
 ref = ps[(ps.arm == "enformer_latent_native") & (ps["mask"] == "0.50")].reset_index(drop=True)
 pd.testing.assert_frame_equal(chk[ref.columns], ref, check_exact=False, rtol=1e-9)   # same code reproduces the stored rows
 cad = pd.DataFrame(per_sample_rows(ARM, runs))
-pd.concat([ps, cad], ignore_index=True).to_csv(OUT / "per_sample.csv", index=False, float_format="%.17g")
+txt = (R / "outputs/paper_error_anatomy_v1/per_sample.csv").read_text()   # raw text kept: pandas parsing is not bit-exact
+assert txt.endswith("\n")
+(OUT / "per_sample.csv").write_text(txt + "".join(f"{r.mask},{r.arm},{r.sample_index},{r.n},{r.mse!r},{r.mse_ref!r},{r.skill!r}\n" for r in cad.itertuples()))
 
 # 3. per tumour type
 meta = pd.read_csv(R / "outputs/encode_atlas_v1/sample_metadata_gdc.csv", keep_default_na=False)
@@ -91,3 +93,10 @@ for ct in sorted({lab[s] for s in samples} - {"NA"}):
     out.append(r)
 t = pd.DataFrame(out); t.to_csv(OUT / "error_by_type.csv", index=False)
 print(t.round(3).to_string()); print("types", len(t), "Caduceus below every S2F arm in", int(t.caduceus_below_every_S2F.sum()))
+
+# 4. table 1 row (make_table1_seed_sd.py on this folder, then keep the Caduceus row)
+import subprocess
+subprocess.run([sys.executable, str(R / "scripts/make_table1_seed_sd.py"), str(OUT)], check=True, stdout=subprocess.DEVNULL, cwd=R)
+t1 = pd.read_csv(OUT / "table1_seed_sd.csv")
+pd.testing.assert_frame_equal(t1[t1.arm != ARM].set_index("arm").loc[pd.read_csv(ANA / "table1_seed_sd.csv").arm].reset_index(), pd.read_csv(ANA / "table1_seed_sd.csv"), check_exact=False, rtol=1e-12)
+t1[t1.arm == ARM].to_csv(OUT / "table1_seed_sd_caduceus.csv", index=False)
