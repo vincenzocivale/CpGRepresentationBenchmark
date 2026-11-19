@@ -1,0 +1,129 @@
+{
+ "policy": "gse90496_regimeC_freeze_v1",
+ "freeze_state": "final",
+ "test_set_authorized": true,
+ "authorization": "authorised by Vincenzo Civale in the project chat, 2026-11-19, relayed by the project lead",
+ "evaluation": "regime C: CNS-retrained readers (seed 17, 8 arms) + CNS train prior, GSE90496 TEST split (280 samples), mask 0.50, mask seed 17001, panel 2048, context = target = CNS universe, one pass, no reruns",
+ "split": "patients_external_gse90496_v1.npz['test']",
+ "prior": "prior_logit.npy of the CNS run (identical in all 8 runs)",
+ "code_commit": "16fb0e9",
+ "checkpoint": "best.pt (selected on validation MSE at mask 0.50 during training, before any test read)",
+ "shared_files": {
+  "scripts/hal/gse90496_regimes.py": "31466571af9e78e1fd11f1fc93c7a1d2f2850ebbcf481d3295b83b6c0435175f",
+  "scripts/hal/gse90496_contrasts.py": "5aa5d0bcfd4e0aeb9f6d8e21edf2562a10c633697815a8a61f6d2c3bb7b8b71e",
+  "src/cpg_repr_benchmark/external/transfer.py": "14968e61e7a3b155051c2dbc4b5e831a72b4c1ebee2832f67e918baf21908ce6",
+  "src/cpg_repr_benchmark/training/engine.py": "da9597381aaaef487b59d3224305260a83df3a8830cf402e786fca4b03e44f41",
+  "src/cpg_repr_benchmark/data/masking.py": "838c5460d2d2fbd48a60dc672476db29d0612275361c5586d55a93c3ee7037a5",
+  "src/cpg_repr_benchmark/models/model.py": "f175376324699de5e35bef4399faa696c6eb93c3f4aac6c234667f1227d7d887",
+  "src/cpg_repr_benchmark/representations/hdf5_store.py": "a0d84254181bbef447dfdca9fd8c182b837acb31338435cfaf049f6621e3e186",
+  "src/cpg_repr_benchmark/evaluation/metrics.py": "54755933cd11bb744273a1b88ef8b25ae4ec2c0bbd8388850c3471f1734617d3",
+  "data/processed/GSE90496_external/patients_external_gse90496_v1.npz": "16e2a6e275a95e9e6e4340b95410cb1b30e5afadd922faa67c072b9a995e1f81",
+  "data/processed/GSE90496_external/methylation.h5": "2bcbc6e9b43c71f13d90d7ff753a50dffb14058541af8ade37c7056a2a268c2f"
+ },
+ "runs": {
+  "regulatory_raw2492": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce",
+   "epochs": 120,
+   "validation_mse_mask050": 0.012236625887453556,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce/checkpoints/best.pt": "760609161efda7966b88935ade6adc7f9984c8454e8225904252bbc336e92e63",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce/resolved_config.yaml": "a625ea327823a4ce55b170922435f5d920376587382f58a2aca273111d1d0de1",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/regulatory_raw2492/native_frozen/seed_17/20261023T093421Z-53710f85ce/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/regulatory_histone_dnase__raw2492.h5": "1b8cd47bb0924e03c1434945c7a1b70904227a63775888b861b9918fae5142ff"
+   }
+  },
+  "cpgpt_large_locus": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d",
+   "epochs": 120,
+   "validation_mse_mask050": 0.014481469988822937,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d/checkpoints/best.pt": "f7cfaec818303195cd9e8a76512a0262c405f285dd4a4de52dfcfc9a3ea99299",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d/resolved_config.yaml": "9d35c36db2fa732fccc48d928199590fef9b444650c897183ce60be5fcd41656",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/cpgpt_large_locus/native_frozen/seed_17/20261023T130148Z-26849fa07d/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/cpgpt_locus_large.h5": "c08138cd83e08f5015521c2a5d42b88e1834f0670c84906590d9730223d7b71e"
+   }
+  },
+  "deepcpg_dna_locus": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa",
+   "epochs": 120,
+   "validation_mse_mask050": 0.016328709200024605,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa/checkpoints/best.pt": "63e06fa7a1dd2d66c383051c5b36ec47924581ae10ed4fd2e7eb04a7caee4848",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa/resolved_config.yaml": "13810407379c75775ca2938a60e8ad86664e8a4043dffbb283ad40412da66432",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/deepcpg_dna_locus/native_frozen/seed_17/20261023T151424Z-da27411aaa/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/deepcpg_dna_locus.h5": "e7280d5ff14d89a247e4cb3560a952250a3f1fa78daf653b9ec02761389b82b7"
+   }
+  },
+  "ntv3_pre_latent_native": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2",
+   "epochs": 120,
+   "validation_mse_mask050": 0.016075873747467995,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2/checkpoints/best.pt": "3e82b5bc82922c49753c82d9e213d17c8518545a0a18077c1f0ec57888ffbe21",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2/resolved_config.yaml": "131e1731f9fee1fb0f8d2cf8140c3179a325f130bf9ee74a0fa6a1f74b20a892",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_pre_latent_native/native_frozen/seed_17/20261024T001214Z-49e89960e2/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/ntv3_pre_latent_native.h5": "a60ed1a44abc4ef7c66c9d44e24127b21e99bee5b5453f6d781a70fc1f4f6f07"
+   }
+  },
+  "alphagenome_locus": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38",
+   "epochs": 120,
+   "validation_mse_mask050": 0.012295776046812534,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38/checkpoints/best.pt": "ad61c458c27c73b56b06055cdc38a08e2a883b08e212a0b19d8d32d7338ee865",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38/resolved_config.yaml": "2dc237bb8035dc2c6e223d33edbce02a7b2f1504068cf74d4c6aa08ae7076d02",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/alphagenome_locus/native_frozen/seed_17/20261023T172014Z-822344cc38/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/alphagenome_locus.h5": "3906d888964fe71e303e2437ae64445b3f91803dcc04d15484fc5d5565850e00"
+   }
+  },
+  "enformer_latent_native": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848",
+   "epochs": 120,
+   "validation_mse_mask050": 0.011829746887087822,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848/checkpoints/best.pt": "2cd63b78b11db9a5eca50e4125e10cf63ff42fa7855a679393bb62898ed9783e",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848/resolved_config.yaml": "27a6f333c1f13b8afc07223106528b13a70919a6ad87302104ed4d2835221863",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/enformer_latent_native/native_frozen/seed_17/20261023T193309Z-1588474848/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/enformer_latent_native.h5": "4b994917a04674a44d2b2de3e07a9af3299c55a35bc4575e55e4dafacf9ffb82"
+   }
+  },
+  "ntv3_post_latent_native": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773",
+   "epochs": 120,
+   "validation_mse_mask050": 0.01292196661233902,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773/checkpoints/best.pt": "fd5fa98dd1a137f5f4b64c75ca761e0e47879cae04c9298fca56b5d1049eb92f",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773/resolved_config.yaml": "159eb8e84ef9014f35a39e4c77b19e5adee9dc5a5bd75a06e05de8af6a8a7878",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/ntv3_post_latent_native/native_frozen/seed_17/20261023T220912Z-41db662773/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/ntv3_post_latent_native.h5": "aee5a8ff865802819d95b4f0715d1397a64e167e8d49856fb1a05cdc85444544"
+   }
+  },
+  "sei_latent_native": {
+   "run_dir": "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24",
+   "epochs": 120,
+   "validation_mse_mask050": 0.011972515843808651,
+   "files": {
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24/checkpoints/best.pt": "20095f6a50e4b57841ffb9d3a1835416a90e5e0f235b76ba68e7c061a2bc6e88",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24/resolved_config.yaml": "2e58879b2b017b462b4f1016c35cf5f1de072e5a45e395fffa3088b0cf1d333b",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24/patient_split.npz": "869e40a036128b244cc7d6b1fea2474a8a8fb9d9785777cb0b3773014cb45c61",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24/locus_split.npz": "168c5e1ace555f35b3b35c82f5e93476ec8b3e2ba5126f250735ea161222a2a6",
+    "outputs/external_gse90496_v1/benchmark/masking/external_gse90496_v1/sei_latent_native/native_frozen/seed_17/20261024T021236Z-be3947bd24/prior_logit.npy": "1e50d22c8691d01d09a468e78fc041394520ec9afd4606c1b8f0940d34ee12f7",
+    "data/cache/representations/sei_latent_native.h5": "f3d9a472564d4926857575eb7f3b20f67936927fec2e79cabdc73c9895659298"
+   }
+  }
+ }
+}
