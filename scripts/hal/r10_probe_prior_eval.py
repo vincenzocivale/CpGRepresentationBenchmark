@@ -37,7 +37,7 @@ ROOT = S.ROOT
 BENCH = ROOT / "outputs/unseen_chr20_22/benchmark/masking/tcga_array_genomewide"
 OUT = ROOT / "outputs/unseen_chr20_22/probe_prior"
 ARMS = ["alphagenome_locus", "ntv3_post_latent_native", "enformer_latent_native", "regulatory_raw2492", "cpgpt_locus_large",
-        "ntv3_pre_latent_native"]
+        "ntv3_pre_latent_native", "caduceus_ph_locus", "deepcpg_dna_locus"]
 EPS = 1e-4
 HELDOUT_FOLD = 99  # pseudo fold for chr20-22 rows in S.ridge_fold: their features are predicted, their targets (zeros) are never used
 
