@@ -6,6 +6,7 @@ chromosome block-bootstrap CI), but on the CpGs of the layer store only. Referen
 ntv3_pre_latent_native and ntv3_post_latent_native (+ the full-universe R25 value of each in `r25_full_universe`). dc7 must match pre_last.
 Outputs outputs/paper_state_info_v1/r17/{results.csv,summary.md}.   CPU only.
   python scripts/hal/r17_layer_probe.py --layers-h5 data/cache/representations/ntv3_pre_layers/ntv3_pre_layers.h5 [--smoke]
+  R48: all layers, --targets mean_beta,sd_beta --out-name r17_all
 """
 import argparse
 
@@ -31,12 +32,13 @@ class Mem:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--layers-h5", required=True); ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--targets", default=",".join(TARGETS)); ap.add_argument("--out-name", default="r17", help="R48: r17_all keeps the R17 outputs")
     ap.add_argument("--pca-dim", type=int, default=512); ap.add_argument("--n-fit", type=int, default=60000)
     a = ap.parse_args()
     if a.smoke:
         a.pca_dim, a.n_fit = 32, 3000
     S.selfcheck()
-    od = S.outdir("r17", a.smoke)
+    od = S.outdir(a.out_name, a.smoke); keep = a.targets.split(",")
     with h5py.File(a.layers_h5) as h:
         ids = h["cpg_idx"][:]; names = sorted((k[6:] for k in h if k.startswith("layer_")), key=lambda l: (l[:2] == "dc", int(l[2:])))  # depth order
         V = {f"pre_{l}": Mem(ids, h[f"layer_{l}"][:]) for l in names}
@@ -56,6 +58,8 @@ def main():
             oof[te] = o
         assert np.isfinite(oof).all()
         for t, tn in enumerate(TARGETS):
+            if tn not in keep:
+                continue
             v, lo, hi, _ = S.r2_ci(bb, Y[valid][:, t], oof[:, t], chrom)
             rows.append(dict(variant=name, target=tn, r2=v, ci_lo=lo, ci_hi=hi, n=len(chrom)))
         print(name, f"step {vi + 1}/{len(V)}", flush=True)
@@ -65,7 +69,7 @@ def main():
     full = full[(full.metric == "r2") & (full.variant == "embedding")].assign(variant=lambda d: d.arm.map({v: k for k, v in REF.items()}))
     R = R.merge(full[["variant", "target", "value"]].rename(columns={"value": "r25_full_universe"}), how="left", on=["variant", "target"])
     R.to_csv(od / "results.csv", index=False)
-    piv = R.pivot_table(index="variant", columns="target", values="r2", sort=False)[list(TARGETS)]
+    piv = R.pivot_table(index="variant", columns="target", values="r2", sort=False)[keep]
     (od / "summary.md").write_text("# R17 layer probe (R2, chromosome-held-out, same CpGs for all rows)\n\n```\n" + piv.round(3).to_string()
                                    + "\n```\n\nFull-universe R25 reference (all 408k CpGs): see `r25_full_universe` in results.csv (pre_last, post_last only).\n")
     print((od / "summary.md").read_text())

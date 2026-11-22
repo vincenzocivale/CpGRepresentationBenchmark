@@ -5,10 +5,11 @@ Same windows and locus definition as ntv3_pre_latent_native (greedy 65,536-bp pa
 representations/ntv3_post.py). Then --n-windows windows are drawn at random, proportional to windows per chromosome (seed --seed),
 and every CpG of a drawn window is kept: each CpG has the same inclusion probability (uniform cluster sample, ~8.6 CpGs per window).
 Layers (--layers): tfK = output of transformer block K (K=0: input to block 1) at the 128-bp token containing the CpG;
-dcK = output of deconv block K incl. skip at its resolution (128>>K bp; dc7 = final 1-bp embedding = the existing store, used as a check).
+dcK (K=1..7) = output of deconv block K incl. skip at its resolution (128>>K bp; dc7 = final 1-bp embedding = the existing store, used as a check).
 One h5: cpg_idx, chromosome, coordinate, layer_<name> (float16 [n,1536]), window_done (resumable: rerun the same command).
   python scripts/build_ntv3_layer_embeddings.py --out data/cache/representations/ntv3_pre_layers/ntv3_pre_layers.h5 \
       [--dtype fp16|fp32] [--n-windows 6000] [--limit-windows 3] [--check-store data/cache/representations/ntv3_pre_latent_native.h5]
+  R48: --layers all --check-layers <R17 store> = all 20 layer outputs; shared layers asserted equal to the R17 store
 """
 from __future__ import annotations
 
@@ -28,6 +29,8 @@ from cpg_repr_benchmark.representations import ntv3_post as N  # noqa: E402
 
 FASTA = "/data2/utility/references/genomics/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta"
 DEFAULT_LAYERS = "tf0,tf2,tf4,tf6,tf8,tf10,tf12,dc4,dc7"
+# every layer output of NTv3-pre (all 1536-d): tf0 = transformer input, tf1..tf12 = transformer blocks, dc1..dc7 = deconv blocks (dc7 = final 1-bp embedding)
+ALL_LAYERS = ",".join([f"tf{k}" for k in range(13)] + [f"dc{k}" for k in range(1, 8)])
 
 
 def select_windows(chrom, plan, n_windows, seed):
@@ -44,7 +47,8 @@ def main() -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--registry", default="data/cpg/registries/array_cpg_map.parquet")
     p.add_argument("--fasta", default=FASTA)
-    p.add_argument("--layers", default=DEFAULT_LAYERS)
+    p.add_argument("--layers", default=DEFAULT_LAYERS, help="comma list, or 'all' (tf0..tf12,dc1..dc7)")
+    p.add_argument("--check-layers", default=None, help="earlier layer store of the same selection (R17): every shared layer must reproduce it")
     p.add_argument("--n-windows", type=int, default=6000)
     p.add_argument("--limit-windows", type=int, default=None, help="smoke: keep only the first N selected windows")
     p.add_argument("--seed", type=int, default=17)
@@ -53,7 +57,7 @@ def main() -> None:
     p.add_argument("--device", default="cuda")
     p.add_argument("--check-store", default=None, help="existing ntv3_pre_latent_native.h5: compare dc7 with it")
     a = p.parse_args()
-    layers = a.layers.split(",")
+    layers = (ALL_LAYERS if a.layers == "all" else a.layers).split(",")
     spec = {}
     for l in layers:
         kind, k = l[:2], int(l[2:])
@@ -136,6 +140,16 @@ def main() -> None:
         print(f"check dc7 vs {a.check_store}: min cosine {cos.min():.5f}, mean {cos.mean():.5f}, rel L2 err "
               f"{np.linalg.norm(X - R) / np.linalg.norm(R):.5f}", flush=True)
         assert cos.min() > 0.99, "dc7 does not reproduce the existing store"
+    if a.check_layers:  # same seed/windows => the CpGs are a subset of the old store's (equal with --n-windows 6000, no --limit-windows)
+        with h5py.File(tmp) as h, h5py.File(a.check_layers) as r:
+            rid = r["cpg_idx"][:]; o = np.argsort(rid); ri = o[np.searchsorted(rid[o], cid)]
+            assert (rid[ri] == cid).all(), "CpGs differ from the check store"
+            ri_s = np.argsort(ri)
+            for l in sorted(set(layers) & {k[6:] for k in r if k.startswith("layer_")}):
+                X = h[f"layer_{l}"][:].astype(np.float32); R = np.empty_like(X); R[ri_s] = r[f"layer_{l}"][ri[ri_s]].astype(np.float32)
+                cos = (X * R).sum(1) / (np.linalg.norm(X, axis=1) * np.linalg.norm(R, axis=1)); rel = np.linalg.norm(X - R) / np.linalg.norm(R)
+                print(f"check {l} vs {a.check_layers}: min cosine {cos.min():.6f}, rel L2 err {rel:.6f}", flush=True)
+                assert cos.min() > 0.999 and rel < 5e-3, f"layer {l} does not reproduce the old store"
     tmp.replace(out)
     print("done", out, f"(peak GPU memory {torch.cuda.max_memory_allocated() / 1e9:.1f} GB)", flush=True)
 
