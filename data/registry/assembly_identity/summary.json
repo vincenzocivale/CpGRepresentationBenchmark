@@ -1,0 +1,61 @@
+{
+ "toplevel_fasta": "/data2/home/vcivale/projects/methylation/methylation-fm-benchmark/data/cpgpt/dna_dependencies/genomes/homo_sapiens.GRCh38.dna.toplevel.fa",
+ "noalt_fasta": "/data2/utility/references/genomics/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta",
+ "registry": "data/cpg/registries/array_cpg_map.parquet",
+ "n_cpg": 408399,
+ "coordinate_convention_check": {
+  "1based_CG": 408399,
+  "0based_CG": 0,
+  "n": 408399
+ },
+ "genome_wide_differing_bases_on_universe_chroms": {
+  "chr16": 1,
+  "chr3": 7,
+  "chr1": 2,
+  "chr8": 0,
+  "chr14": 2050048,
+  "chr9": 3,
+  "chr19": 2674361,
+  "chr6": 1,
+  "chr12": 3,
+  "chr4": 0,
+  "chr15": 0,
+  "chr11": 0,
+  "chr20": 0,
+  "chr10": 36,
+  "chr2": 9,
+  "chr18": 0,
+  "chr21": 2050051,
+  "chr17": 12,
+  "chr7": 4,
+  "chr22": 2087802,
+  "chr13": 3,
+  "chr5": 2282185
+ },
+ "flanks": {
+  "500": {
+   "window_bp": 1001,
+   "n_cpg_checked": 408399,
+   "n_cpg_with_any_diff": 0,
+   "distinct_differing_bases": 0,
+   "differing_base_instances_summed_over_cpg_windows": 0,
+   "kinds": {},
+   "abs_offset_min_median_max": null
+  },
+  "1000": {
+   "window_bp": 2001,
+   "n_cpg_checked": 408399,
+   "n_cpg_with_any_diff": 1,
+   "distinct_differing_bases": 1,
+   "differing_base_instances_summed_over_cpg_windows": 1,
+   "kinds": {
+    "N_vs_base": 1
+   },
+   "abs_offset_min_median_max": [
+    900,
+    900.0,
+    900
+   ]
+  }
+ }
+}

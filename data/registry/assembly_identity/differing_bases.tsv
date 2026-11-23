@@ -1,0 +1,2 @@
+flank	chrom	cpg_pos	diff_pos	offset	base_ensembl_toplevel	base_noalt	kind
+1000	chr21	41831408	41830508	-900	N	R	N_vs_base
