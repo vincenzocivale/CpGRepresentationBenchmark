@@ -289,6 +289,9 @@ def functional_groups(store_name):
         hist = (kind == "CHIP") & name.str.match(r"^H[1-4]")
         G = {"dnase_atac": kind.isin(["DNASE", "ATAC"]), "histone": hist, "tf": (kind == "CHIP") & ~hist, "cage": kind == "CAGE"}
         assert sum(int(v.sum()) for v in G.values()) == len(t) == 5313
+    elif store_name in ("sei_functional_native", "ntv3_post_functional_native"):  # R52: groups from scripts/hal/r52_build_tracks.py
+        t = pd.read_csv(S.ROOT / f"data/cache/representations/{store_name}.tracks.tsv", sep="\t"); assert (t.column.to_numpy() == np.arange(len(t))).all()
+        G = {g: t.group == g for g in t.group.unique()}; assert len(t) == {"sei_functional_native": 21907, "ntv3_post_functional_native": 7362}[store_name]
     else:
         t = pd.read_csv(S.ROOT / "data/cache/representations/alphagenome_functional_native.tracks.tsv", sep="\t"); assert (t.column.to_numpy() == np.arange(len(t))).all()
         G = {"dnase_atac": t["head"].isin(["ATAC", "DNASE"]), "histone": t["head"] == "CHIP_HISTONE", "tf": t["head"] == "CHIP_TF", "cage_procap": t["head"].isin(["CAGE", "PROCAP"]), "rna_seq": t["head"] == "RNA_SEQ"}
