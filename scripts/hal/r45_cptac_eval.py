@@ -32,9 +32,9 @@ D = ROOT / "data/derived"
 TCGA_H5 = ROOT / "data/methylation/tcga_array_official_full.h5"
 REGISTRY = ROOT / "data/cpg/registries/array_cpg_map.parquet"
 MANIFEST = ROOT / "configs/experiments/test_confirmation_v2/freeze_manifest.yaml"
-ARMS = ["alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "regulatory_raw2492"]
+ARMS = ["alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "regulatory_raw2492", "sei_latent_native"]  # sei_latent_native: R53b
 LABEL = {"alphagenome_locus": "AlphaGenome", "enformer_latent_native": "Enformer", "ntv3_post_latent_native": "NTv3-post",
-         "ntv3_pre_latent_native": "NTv3-pre", "cpgpt_large_locus": "CpGPT-large", "regulatory_raw2492": "ENCODE (measured chromatin)"}
+         "ntv3_pre_latent_native": "NTv3-pre", "cpgpt_large_locus": "CpGPT-large", "regulatory_raw2492": "ENCODE (measured chromatin)", "sei_latent_native": "Sei"}
 NEW_H5 = {a: D / f"r45_emb/{a}.h5" for a in ARMS}
 NEW_H5["alphagenome_locus"] = D / "r45_emb/alphagenome_locus.h5"; NEW_H5["cpgpt_large_locus"] = D / "r45_emb/cpgpt_locus_large.h5"
 SEEDS = [17, 42, 97]

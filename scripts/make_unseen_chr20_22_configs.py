@@ -21,6 +21,7 @@ ARMS = {  # arm -> (seeded source config, representation-source config or None)
     "ntv3_post_latent": (CFG / "masking/ntv3_post_latent__seed{s}.yaml", None),
     "ntv3_pre_latent": (CFG / "masking/ntv3_pre_latent__seed{s}.yaml", None),
     "enformer_latent": (CFG / "masking/enformer_latent__seed{s}.yaml", None),
+    "sei_latent": (CFG / "masking/sei_latent_s{s}_m50.yaml", None),  # R53a
     "cpgpt_large_locus": (RAW, CFG / "masking/cpgpt_large_genomewide.yaml"),
     "alphagenome_locus": (RAW, CFG / "masking/alphagenome_genomewide.yaml"),
 }
