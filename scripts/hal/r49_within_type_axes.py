@@ -146,8 +146,9 @@ def ci(r):
     return float(np.percentile(r, 2.5)), float(np.percentile(r, 97.5))
 
 
-def summary():
-    U, ids, ok, cols = setup(); C = ("global", "type"); M = {}
+def summary(C=("global", "type")):
+    A, B = C
+    U, ids, ok, cols = setup(); M = {}
     for c in C:
         z = np.load(ROOT / c / "targets.npz"); M[c] = dict(V=z["V"][ok], ax=pd.read_csv(ROOT / c / "axes.csv"), co=json.loads((ROOT / c / "cohort.json").read_text()),
                                                          base=np.load(ROOT / c / "reps_baseline.npz"))
@@ -194,34 +195,42 @@ def summary():
             def emb(c, key=()):
                 return np.mean([pts[(c, ts, a, "embedding") + key] for a in sel], 0)
             for q, fn in (("increment", inc), ("r2_embedding", emb)):
-                d = (fn("type") - fn("global")).mean(0); dp = (fn("type", ("pt",)) - fn("global", ("pt",))).mean()
-                delta.append(dict(tset=ts, arm=arm, quantity=q, type_minus_global=dp, lo=ci(d)[0], hi=ci(d)[1]))
-        d = (pts["type", ts, "baseline"] - pts["global", ts, "baseline"]).mean(0)
-        delta.append(dict(tset=ts, arm="baseline", quantity="r2_baseline", type_minus_global=(pts["type", ts, "baseline", "pt"] - pts["global", ts, "baseline", "pt"]).mean(), lo=ci(d)[0], hi=ci(d)[1]))
+                d = (fn(B) - fn(A)).mean(0); dp = (fn(B, ("pt",)) - fn(A, ("pt",))).mean()
+                delta.append(dict(tset=ts, arm=arm, quantity=q, b_minus_a=dp, lo=ci(d)[0], hi=ci(d)[1]))
+        d = (pts[B, ts, "baseline"] - pts[A, ts, "baseline"]).mean(0)
+        delta.append(dict(tset=ts, arm="baseline", quantity="r2_baseline", b_minus_a=(pts[B, ts, "baseline", "pt"] - pts[A, ts, "baseline", "pt"]).mean(), lo=ci(d)[0], hi=ci(d)[1]))
+    grp = {k: [a for a in ARMS if GROUP[a] == k] for k in set(GROUP.values())}
+    for ts in ("raw", "std"):  # change of the S2F gap over each group between the two schemes, paired
+        def gap(c, k, key=()):
+            m = lambda q: np.mean([pts[(c, ts, a, "resid") + key] for a in grp[q]], 0)  # noqa: E731
+            return m("S2F") - m(k)
+        for k in ("genomic FM", "methylation model", "measured chromatin", "composition"):
+            d = (gap(B, k) - gap(A, k)).mean(0); dp = (gap(B, k, ("pt",)) - gap(A, k, ("pt",))).mean()
+            delta.append(dict(tset=ts, arm=f"gap S2F - {k}", quantity="increment", b_minus_a=dp, lo=ci(d)[0], hi=ci(d)[1]))
     T, P, D = pd.DataFrame(rows), pd.DataFrame(pair), pd.DataFrame(delta)
-    T.to_csv(ROOT / "table.csv", index=False); P.to_csv(ROOT / "paired.csv", index=False); D.to_csv(ROOT / "type_minus_global.csv", index=False)
-    cm = corr(M["type"]["V"], M["global"]["V"]); cr = corr(M["global"]["V"], r19)
-    between = 1 - M["type"]["co"]["train_total_ss"] / M["global"]["co"]["train_total_ss"]
+    T.to_csv(ROOT / "table.csv", index=False); P.to_csv(ROOT / "paired.csv", index=False); D.to_csv(ROOT / "b_minus_a.csv", index=False)
+    cm = corr(M[B]["V"], M[A]["V"]); cr = corr(M[A]["V"], r19)
+    between = 1 - M[B]["co"]["train_total_ss"] / M[A]["co"]["train_total_ss"]
     f3 = lambda d: d.round(3).to_string(index=False)  # noqa: E731
     wide = T.pivot_table(index=["tset", "arm"], columns="centring", values=["r2_embedding", "r2_baseline_plus_emb", "increment", "inc_lo", "inc_hi"]).round(3)
-    txt = ["# R49 within-type residual axes vs global centring (same TCGA cohort)\n",
-           f"Cohort: {M['type']['co']['train']} training / {M['type']['co']['test']} test TCGA patients, {len(M['type']['co']['types'])} types (>= 10 training patients), "
-           f"{M['type']['co']['probe_sites']} CpGs in the probe. Between-type share of the cohort's training variance: {between:.3f}.",
-           f"Missing: train {M['type']['co']['train_missing_frac']:.4f}, test {M['type']['co']['test_missing_frac']:.4f} of cells (-> 0 after centring); site x type means NaN (< 3 observed): "
-           f"{M['type']['co']['type_site_nan_mean']} of {M['type']['co']['type_site_total']} ({M['type']['co']['type_site_nan_mean_probe']} on probe CpGs), "
-           f"{M['type']['co']['cells_observed_but_type_mean_nan']} observed cells excluded. Max |training residual mean| over {M['type']['co']['residual_mean_combos']} site x type combos: "
-           f"{M['type']['co']['residual_mean_abs_max']:.2e}.\n",
-           "## Axes\n", "type centring (share of residual variance):\n```\n" + f3(M["type"]["ax"]) + "\n```",
-           "global centring (share of total variance):\n```\n" + f3(M["global"]["ax"]) + "\n```",
-           f"Top-10 share: type {M['type']['ax'].train_share.sum():.3f} (test {M['type']['ax'].test_share.sum():.3f}); global {M['global']['ax'].train_share.sum():.3f} (test {M['global']['ax'].test_share.sum():.3f}).",
-           "|r| between loadings, rows type PCs 1-10, columns global PCs 1-10:\n```\n" + pd.DataFrame(cm, index=range(1, 11), columns=range(1, 11)).round(2).to_string() + "\n```",
-           "Principal-angle cosines, type vs global 10-d loading subspaces: " + str(np.round(ang(M["type"]["V"], M["global"]["V"]), 3).tolist()),
-           "Global (restricted cohort) vs R19 (full cohort): best |r| per global PC " + str(np.round(cr.max(1), 3).tolist()) + "; principal-angle cosines "
-           + str(np.round(ang(M["global"]["V"], r19), 3).tolist()) + "\n",
+    txt = [f"# {ROOT.name}: {B} vs {A} residual axes (same TCGA patients)\n",
+           f"Cohort: {M[B]['co']['train']} training / {M[B]['co']['test']} test TCGA patients, {len(M[B]['co']['types'])} types (>= 10 training patients), "
+           f"{M[B]['co']['probe_sites']} CpGs in the probe. Share of the {A}-centred training variance removed by {B}: {between:.3f}.",
+           f"Missing: train {M[B]['co']['train_missing_frac']:.4f}, test {M[B]['co']['test_missing_frac']:.4f} of cells (-> 0 after centring); site x type means NaN (< 3 observed): "
+           f"{M[B]['co']['type_site_nan_mean']} of {M[B]['co']['type_site_total']} ({M[B]['co']['type_site_nan_mean_probe']} on probe CpGs), "
+           f"{M[B]['co']['cells_observed_but_type_mean_nan']} observed cells excluded. Max |training residual mean| over {M[B]['co']['residual_mean_combos']} site x type combos: "
+           f"{M[B]['co']['residual_mean_abs_max']:.2e}.\n",
+           "## Axes\n", f"{B} (share of its residual variance):\n```\n" + f3(M[B]["ax"]) + "\n```",
+           f"{A} (share of its residual variance):\n```\n" + f3(M[A]["ax"]) + "\n```",
+           f"Top-10 share: {B} {M[B]['ax'].train_share.sum():.3f} (test {M[B]['ax'].test_share.sum():.3f}); {A} {M[A]['ax'].train_share.sum():.3f} (test {M[A]['ax'].test_share.sum():.3f}).",
+           f"|r| between loadings, rows {B} PCs 1-10, columns {A} PCs 1-10:\n```\n" + pd.DataFrame(cm, index=range(1, 11), columns=range(1, 11)).round(2).to_string() + "\n```",
+           f"Principal-angle cosines, {B} vs {A} 10-d loading subspaces: " + str(np.round(ang(M[B]["V"], M[A]["V"]), 3).tolist()),
+           f"{A} vs R19 (full cohort): best |r| per PC " + str(np.round(cr.max(1), 3).tolist()) + "; principal-angle cosines "
+           + str(np.round(ang(M[A]["V"], r19), 3).tolist()) + "\n",
            "## Probe, mean over the 10 axes (increment = baseline+embedding minus baseline, 95% chromosome-bootstrap CI)\n```\n" + wide.to_string() + "\n```",
-           "## Is the advantage spread over axes? (type centring)\n```\n" + f3(T[T.centring == "type"][["tset", "arm", "increment", "axes_ci_above0", "top_axis", "top_axis_share", "top2_share", "min_leave_one_axis_out"]]) + "\n```",
-           "Per-axis increments, type centring, raw:\n```\n" + f3(T[(T.centring == "type") & (T.tset == "raw")][["arm"] + [f"inc_pc{j}" for j in range(1, 11)]]) + "\n```",
-           "## type minus global (paired, same chromosome bootstrap)\n```\n" + f3(D) + "\n```",
+           f"## Is the advantage spread over axes? ({B})\n```\n" + f3(T[T.centring == B][["tset", "arm", "increment", "axes_ci_above0", "top_axis", "top_axis_share", "top2_share", "min_leave_one_axis_out"]]) + "\n```",
+           f"Per-axis increments, {B}, raw:\n```\n" + f3(T[(T.centring == B) & (T.tset == "raw")][["arm"] + [f"inc_pc{j}" for j in range(1, 11)]]) + "\n```",
+           f"## {B} minus {A} (paired, same chromosome bootstrap)\n```\n" + f3(D) + "\n```",
            "## S2F (mean of 4) minus each group, increment\n```\n" + f3(P[P.A == "S2F (mean of 4)"]) + "\n```",
            "All pairwise arm differences in paired.csv.\n"]
     (ROOT / "summary.md").write_text("\n".join(txt)); print("\n".join(txt))
@@ -229,4 +238,4 @@ def summary():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--centring", choices=["type", "global"]); ap.add_argument("--summary", action="store_true"); a = ap.parse_args()
-    summary() if a.summary else run(a.centring)
+    summary() if a.summary else run(a.centring)  # R51 calls summary(("type", "purity")) with ROOT = r51
