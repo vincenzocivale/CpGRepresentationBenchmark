@@ -271,7 +271,7 @@ def cmd_check_tcga(a):
         print(rows_out[-1], flush=True)
         del store
     OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows_out).to_csv(OUT / "check_tcga_input_path.csv", index=False)
+    pd.DataFrame(rows_out).to_csv(OUT / ("check_tcga_input_path.csv" if len(a.arms) == len(ARMS) - 1 else "check_tcga_input_path_" + "_".join(a.arms) + ".csv"), index=False)  # subset runs never overwrite the 6-arm file
 
 
 # ------------------------------------------------------------------ accept
