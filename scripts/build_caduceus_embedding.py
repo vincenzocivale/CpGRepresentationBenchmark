@@ -86,6 +86,7 @@ def main() -> None:
     p.add_argument("--dtype", choices=["float32", "float16"], default="float16")  # fp16 vs fp32 on TITAN RTX: cos 1.0000, max abs diff 0.005 (abs max 2.6), 2.7x faster
     p.add_argument("--dummy", action="store_true")
     p.add_argument("--resume", action="store_true")
+    p.add_argument("--tag", default="", help="non-default registry run (e.g. R45/R56): do not rewrite configs/posthoc/caduceus_arms.yaml")
     a = p.parse_args()
     out = Path(a.out); tmp = out.with_suffix(".tmp.h5")
     if out.exists():
@@ -146,7 +147,7 @@ def main() -> None:
     h.close(); tmp.replace(out)
     meta["sha256"] = N.sha256_file(out)
     out.with_suffix(out.suffix + ".json").write_text(json.dumps(meta, indent=2, default=str))
-    if not (a.limit or a.dummy):  # register the arm so load_arm_specs (R25/R31/R19/R33/R26) finds it
+    if not (a.limit or a.dummy or a.tag):  # register the arm so load_arm_specs (R25/R31/R19/R33/R26) finds it
         arm = dict(id="caduceus_ph_locus", role="posthoc_comparator", posthoc_comparator=True, family="gLM", store_h5=str(out), sha256=meta["sha256"], dim=DIM,
                    dtype="float16", provenance=dict(source=meta["extraction_mode"], supervision=meta["supervision"], locus_fit_scope="external_pretrained",
                                                     patient_specific=False, genome_build=N.GENOME_BUILD))

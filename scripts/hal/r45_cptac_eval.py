@@ -32,9 +32,10 @@ D = ROOT / "data/derived"
 TCGA_H5 = ROOT / "data/methylation/tcga_array_official_full.h5"
 REGISTRY = ROOT / "data/cpg/registries/array_cpg_map.parquet"
 MANIFEST = ROOT / "configs/experiments/test_confirmation_v2/freeze_manifest.yaml"
-ARMS = ["alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "regulatory_raw2492", "sei_latent_native"]  # sei_latent_native: R53b
+MANIFEST_CAD = ROOT / "configs/experiments/test_caduceus_v1/freeze_manifest.json"  # R56: Caduceus readers were frozen in their own manifest
+ARMS = ["alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "regulatory_raw2492", "sei_latent_native", "deepcpg_dna_locus", "caduceus_ph_locus"]  # sei_latent_native: R53b; deepcpg_dna_locus, caduceus_ph_locus: R56
 LABEL = {"alphagenome_locus": "AlphaGenome", "enformer_latent_native": "Enformer", "ntv3_post_latent_native": "NTv3-post",
-         "ntv3_pre_latent_native": "NTv3-pre", "cpgpt_large_locus": "CpGPT-large", "regulatory_raw2492": "ENCODE (measured chromatin)", "sei_latent_native": "Sei"}
+         "ntv3_pre_latent_native": "NTv3-pre", "cpgpt_large_locus": "CpGPT-large", "regulatory_raw2492": "ENCODE (measured chromatin)", "sei_latent_native": "Sei", "deepcpg_dna_locus": "DeepCpG", "caduceus_ph_locus": "Caduceus-Ph"}
 NEW_H5 = {a: D / f"r45_emb/{a}.h5" for a in ARMS}
 NEW_H5["alphagenome_locus"] = D / "r45_emb/alphagenome_locus.h5"; NEW_H5["cpgpt_large_locus"] = D / "r45_emb/cpgpt_locus_large.h5"
 SEEDS = [17, 42, 97]
@@ -46,7 +47,7 @@ sig = lambda z: 1 / (1 + np.exp(-z))
 
 # ------------------------------------------------------------------ shared loaders
 def runs():
-    return yaml.safe_load(MANIFEST.read_text())["runs"]
+    return {**yaml.safe_load(MANIFEST.read_text())["runs"], **json.loads(MANIFEST_CAD.read_text())["runs"]}
 
 
 def run_dir(arm, seed):
@@ -432,7 +433,9 @@ def cmd_analyze(a):
             "oracle_fallback_loci": n_fallback, "arms_analysed": arms, "replicates": a.replicates, "bootstrap_seed": a.seed}
     # paired contrasts (primary = reader + probe prior), relative dMSE with bootstrap over samples x 1-Mb blocks
     pairs = [(x, "cpgpt_large_locus", "S2F vs CpGPT") for x in ("alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native")] + \
-            [("ntv3_post_latent_native", "ntv3_pre_latent_native", "NTv3-post vs NTv3-pre"), ("regulatory_raw2492", "cpgpt_large_locus", "ENCODE vs CpGPT (extra)")]
+            [("ntv3_post_latent_native", "ntv3_pre_latent_native", "NTv3-post vs NTv3-pre"), ("regulatory_raw2492", "cpgpt_large_locus", "ENCODE vs CpGPT (extra)"),
+             ("deepcpg_dna_locus", "cpgpt_large_locus", "DeepCpG vs CpGPT (extra, R56)"), ("caduceus_ph_locus", "cpgpt_large_locus", "Caduceus vs CpGPT (extra, R56)"),
+             ("caduceus_ph_locus", "ntv3_pre_latent_native", "Caduceus vs NTv3-pre (extra, R56)")]
     crow = []
     for x, y, fam in pairs:
         if x not in arms or y not in arms:
