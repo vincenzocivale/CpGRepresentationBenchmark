@@ -7,19 +7,24 @@
       -> ntv3_post_latent_native.h5, ntv3_post_functional_native.h5
   pre (latent only, within-family sensitivity arm):
     ... --variant pre --out-prefix data/cache/representations/ntv3_pre   -> ntv3_pre_latent_native.h5
+  v2 (revised checkpoints, 1 Mb, 1024-d latent only; --out is the exact store path; --dry-run prints the plan, loads nothing):
+    flock ... python scripts/build_ntv3_post_embedding.py --variant v2_post --out data/cache/representations/ntv3v2_post_latent_1mb.h5 \
+        --dtype float32 --min-free-mib 36000
   --limit N: random N-CpG subset (smoke; use a different --out-prefix).  --effective-dims STORE: report non-constant dims.
 """
 from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 
 import h5py
 import numpy as np
 import pandas as pd
 from pyfaidx import Fasta
 
-from cpg_repr_benchmark.representations.ntv3_post import WINDOW, extract_locus_representation
+from cpg_repr_benchmark.representations.ntv3_post import (
+    V2_WINDOW, WINDOW, center_len, extract_locus_representation, plan_windows, prepare_table, wait_for_free_gpu)
 
 FASTA = "/data2/utility/references/genomics/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta"
 
@@ -38,12 +43,16 @@ def effective_dims(path: str, chunk: int = 8192) -> dict:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--variant", choices=["post", "pre"], default="post")
+    p.add_argument("--variant", choices=["post", "pre", "v2_post", "v2_pre"], default="post")
     p.add_argument("--registry", default="data/cpg/registries/array_cpg_map.parquet")
     p.add_argument("--fasta", default=FASTA)
     p.add_argument("--out-prefix")
+    p.add_argument("--out", help="v2 only: exact latent store path")
+    p.add_argument("--dtype", default="float32", choices=["float32", "bfloat16", "float16"], help="v2 only (autocast)")
+    p.add_argument("--min-free-mib", type=int, default=0, help="wait until this much GPU memory is free before loading the model")
+    p.add_argument("--dry-run", action="store_true", help="print the window plan and outputs, load nothing")
     p.add_argument("--limit", type=int, default=None)
-    p.add_argument("--window", type=int, default=WINDOW)
+    p.add_argument("--window", type=int, default=None, help="default 65536 (v1) / 1048576 (v2)")
     p.add_argument("--batch-windows", type=int, default=1)
     p.add_argument("--device", default="cuda")
     p.add_argument("--effective-dims", nargs="*", default=None)
@@ -53,8 +62,22 @@ def main() -> None:
     reg = pd.read_parquet(a.registry, columns=["cpg_idx", "chr", "pos"])
     if a.limit:
         reg = reg.sample(a.limit, random_state=0)
-    fa = Fasta(a.fasta, as_raw=True, sequence_always_upper=True)
-    cfg = dict(variant=a.variant, output_latent=f"{a.out_prefix}_latent_native.h5", window=a.window,
+    v2 = a.variant.startswith("v2_")
+    a.window = a.window or (V2_WINDOW if v2 else WINDOW)
+    out = a.out if v2 else f"{a.out_prefix}_latent_native.h5"
+    if v2 and (not a.out or a.batch_windows != 1):
+        p.error("v2 needs --out and --batch-windows 1")
+    if a.dry_run:
+        t = prepare_table(reg)
+        plan = plan_windows(t["chr"].to_numpy(), t["pos"].to_numpy(np.int64), a.window)
+        print(json.dumps(dict(variant=a.variant, n_loci=len(t), window=a.window, n_windows=len(plan), read_region=center_len(a.window),
+                              output=out, dtype=a.dtype, min_free_mib=a.min_free_mib, output_exists=Path(out).exists())))
+        return
+    if a.min_free_mib:
+        wait_for_free_gpu(a.min_free_mib, log=lambda m: print(m, flush=True))
+    # v2_post reads the soft-masked 16-symbol alphabet (lowercase kept); the others read uppercase
+    fa = Fasta(a.fasta, as_raw=True, sequence_always_upper=a.variant != "v2_post")
+    cfg = dict(variant=a.variant, output_latent=out, window=a.window, dtype=a.dtype,
                batch_windows=a.batch_windows, device=a.device, log=lambda m: print(m, flush=True))
     if a.variant == "post":
         cfg["output_functional"] = f"{a.out_prefix}_functional_native.h5"

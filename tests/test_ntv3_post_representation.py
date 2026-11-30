@@ -120,3 +120,18 @@ def test_ten_loci_end_to_end(fasta, tmp_path):
     t = t.iloc[[0, 1, 2, 3, 5, 6]].copy(); t["cpg_idx"] = np.arange(len(t))
     cfg, s = run(fasta, tmp_path, tbl=t, name="ten")
     assert s["n_loci"] == len(t) and s["n_motif_mismatch"] == 0
+
+
+def test_v2_dummy_dim_lut_and_softmask(fasta, tmp_path):
+    cfg = dict(variant="v2_post", output_latent=tmp_path / "v2.h5", window=W, model=N.dummy_model("v2_post", N.V2_LATENT_DIM))
+    s = N.extract_locus_representation(table(), fasta, cfg)
+    assert s["n_motif_mismatch"] == 0 and "sha256_functional" not in s
+    with h5py.File(cfg["output_latent"]) as a:
+        assert a["embedding"].shape == (6, 1024) and a.attrs["representation"] == "ntv3v2_post_latent_1mb" and a.attrs["native_dim"] == 1024
+    lut = N.build_lut(dict(A=1, C=2, G=3, T=4, N=5), dict(A=11, C=12, G=13, T=14, N=15))
+    assert [int(lut[ord(c)]) for c in "AcgTnX"] == [1, 12, 13, 4, 15, 5]
+    assert int(N.build_lut(dict(A=1, C=2, G=3, T=4, N=5))[ord("c")]) == 2  # uppercase-only vocab folds lowercase
+
+
+def test_v2_1mb_window_rule():
+    assert N.center_len(N.V2_WINDOW) == 393_216 and N.margin(N.V2_WINDOW) == 327_680 and N.V2_WINDOW % 128 == 0

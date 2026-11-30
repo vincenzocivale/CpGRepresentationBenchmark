@@ -36,6 +36,11 @@ import pandas as pd
 POST_ID = "InstaDeepAI/NTv3_650M_post"
 PRE_ID = "InstaDeepAI/NTv3_650M_pre"
 CODE_ID = "InstaDeepAI/ntv3_base_model"
+# v2 (revised, 2026-09-23): pre = backbone, post = 1 Mb tracks specialist; 1024-d decoder 'embedding', modelling code in the pretrained repo
+V2_PRE_ID = "InstaDeepAI/NTv3_pretrained"
+V2_POST_ID = "InstaDeepAI/NTv3_tracks_1mb"
+V2_WINDOW = 1_048_576
+V2_LATENT_DIM = 1024
 GENOME_BUILD = "GRCh38"
 SPECIES = "human"
 WINDOW = 65_536
@@ -50,6 +55,29 @@ _LUT = np.full(256, TOK_N, np.uint8)
 for _b, _t in zip(b"ACGT", (6, 8, 9, 7)):
     _LUT[_b] = _LUT[_b + 32] = _t
 _C, _G = 8, 9  # token ids
+
+
+def build_lut(upper_ids: dict, lower_ids: dict | None = None) -> np.ndarray:
+    """ASCII -> token id; upper_ids {'A':..,'C':..,'G':..,'T':..,'N':..}; lower_ids (soft-masked vocab) or None (lowercase -> uppercase id)."""
+    lut = np.full(256, upper_ids["N"], np.uint8)
+    for b in "ACGT":
+        lut[ord(b)] = upper_ids[b]
+        lut[ord(b.lower())] = (lower_ids or upper_ids)[b]
+    lut[ord("n")] = (lower_ids or upper_ids)["N"]
+    return lut
+
+
+def wait_for_free_gpu(min_free_mib: int, poll_s: int = 60, max_wait_s: int = 48 * 3600, log=print) -> None:
+    """Block until >= min_free_mib MiB are free on the current CUDA device (shared GPU: wait instead of OOM-ing others)."""
+    import time
+
+    import torch
+    t0 = time.time()
+    while (free := torch.cuda.mem_get_info()[0] / 2**20) < min_free_mib:
+        if time.time() - t0 > max_wait_s:
+            raise TimeoutError(f"GPU free memory {free:.0f} MiB < {min_free_mib} MiB after {max_wait_s} s")
+        log(f"waiting for GPU memory: {free:.0f} MiB free < {min_free_mib} MiB")
+        time.sleep(poll_s)
 
 
 def center_len(window: int = WINDOW) -> int:
@@ -87,13 +115,13 @@ def window_start(c0: int, window: int = WINDOW) -> int:
     return c0 - margin(window)
 
 
-def fetch_tokens(fasta, chrom: str, start: int, length: int) -> tuple[np.ndarray, int]:
+def fetch_tokens(fasta, chrom: str, start: int, length: int, lut: np.ndarray = _LUT) -> tuple[np.ndarray, int]:
     """uint8 token ids for [start, start+length) with N padding outside the chromosome. Returns (tokens, n_padded)."""
     L = len(fasta[chrom])
     a, b = max(start, 0), min(start + length, L)
-    out = np.full(length, TOK_N, np.uint8)
+    out = np.full(length, lut[ord("N")], np.uint8)
     if b > a:
-        out[a - start : b - start] = _LUT[np.frombuffer(str(fasta[chrom][a:b]).encode(), np.uint8)]
+        out[a - start : b - start] = lut[np.frombuffer(str(fasta[chrom][a:b]).encode(), np.uint8)]
     return out, length - max(b - a, 0)
 
 
@@ -163,11 +191,64 @@ def load_model(variant: str = "post", device: str = "cuda"):
     return fn, info
 
 
-def dummy_model(variant: str = "post") -> tuple[Callable, dict]:
+def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
+    """v2 checkpoints through AutoModel(trust_remote_code), per the model cards. variant 'v2_pre' | 'v2_post'.
+    Returns (fn, info) like load_model; fn.lut / c_ids / g_ids / latent_dim describe the checkpoint's vocabulary.
+    pre: uppercase 11-symbol vocab; post (tracks): soft-masked 16-symbol vocab, species 'human' via conditions_tokens."""
+    import json as _json
+
+    import torch
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoModel, AutoTokenizer
+
+    post = variant == "v2_post"
+    repo = V2_POST_ID if post else V2_PRE_ID
+    model = AutoModel.from_pretrained(repo, trust_remote_code=True).eval().to(device)
+    for p in model.parameters():
+        p.requires_grad_(False)
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    tok = AutoTokenizer.from_pretrained(repo, trust_remote_code=True)
+    ids = dict(zip("ACGTN", tok.convert_tokens_to_ids(list("ACGTN"))))
+    low = dict(zip("ACGTN", tok.convert_tokens_to_ids(list("acgtn")))) if post else None
+    assert tok.unk_token_id not in list(ids.values()) + list((low or {}).values()), "vocab lacks a base token"
+    lut = build_lut(ids, low)
+    cg = (np.array([ids["C"]] + ([low["C"]] if low else [])), np.array([ids["G"]] + ([low["G"]] if low else [])))
+    sid = None
+    if post:
+        meta = _json.load(open(hf_hub_download(repo, "track_metadata.json")))
+        sid = int(meta["species_vocabulary"][SPECIES])
+    ac = dict(device_type="cuda", dtype=getattr(torch, dtype), enabled=dtype != "float32")
+
+    @torch.no_grad()
+    def fn(tokens: np.ndarray, rows: list[np.ndarray]):
+        x = torch.from_numpy(tokens.astype(np.int64)).to(device)
+        with torch.autocast(**ac):
+            if post:
+                out = model(input_ids=x, conditions_tokens=[torch.full((x.shape[0],), sid, device=device)])
+            else:
+                out = model(input_ids=x, skip_lm_head=True)
+        emb = out["embedding"]  # (B, L, 1024) decoder output
+        lat = torch.cat([emb[i, torch.as_tensor(r, device=device)] for i, r in enumerate(rows)], 0)
+        return lat.float().cpu().numpy(), None
+
+    fn.lut, fn.c_ids, fn.g_ids, fn.latent_dim = lut, cg[0], cg[1], V2_LATENT_DIM
+    info = {"checkpoint": repo, "code_repo": V2_PRE_ID, "torch_version": str(torch.__version__), "transformers_version": _pkg_version("transformers"),
+            "inference_dtype": dtype + (" (TF32 disabled)" if dtype == "float32" else " autocast"), "species": SPECIES if post else "none",
+            "species_token_id": sid if post else -1}
+    try:
+        from huggingface_hub import model_info
+        info["checkpoint_revision"] = model_info(repo).sha
+    except Exception:  # pragma: no cover
+        info["checkpoint_revision"] = "unknown"
+    return fn, info
+
+
+def dummy_model(variant: str = "post", dim: int = LATENT_DIM) -> tuple[Callable, dict]:
     """Weight-free stand-in for tests: latent = fixed random projection of the +-8 bp one-hot neighbourhood of the read base."""
     rng = np.random.default_rng(0)
-    Wl = rng.standard_normal((17 * 5, LATENT_DIM)).astype(np.float32) / 8
-    Wf = rng.standard_normal((LATENT_DIM, N_TRACKS)).astype(np.float32) / 40
+    Wl = rng.standard_normal((17 * 5, dim)).astype(np.float32) / 8
+    Wf = rng.standard_normal((dim, N_TRACKS)).astype(np.float32) / 40
 
     def fn(tokens, rows):
         outs = []
@@ -179,6 +260,7 @@ def dummy_model(variant: str = "post") -> tuple[Callable, dict]:
         lat = np.concatenate(outs, 0)
         return lat, (np.log1p(np.exp(lat @ Wf)) if variant == "post" else None)
 
+    fn.latent_dim = dim
     return fn, {"checkpoint": "dummy", "checkpoint_revision": "none", "inference_dtype": "float32"}
 
 
@@ -202,9 +284,13 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     assert window % 128 == 0
     t = prepare_table(cpg_table)
     n = len(t)
-    fn, info = config.get("model") or load_model(variant, config.get("device", "cuda"))
+    v2 = variant.startswith("v2_")
+    fn, info = config.get("model") or (load_model_v2(variant, config.get("device", "cuda"), config.get("dtype", "float32")) if v2
+                                       else load_model(variant, config.get("device", "cuda")))
+    lut, c_ids, g_ids = getattr(fn, "lut", _LUT), getattr(fn, "c_ids", [_C]), getattr(fn, "g_ids", [_G])
+    ldim = getattr(fn, "latent_dim", LATENT_DIM)
     bw = int(config.get("batch_windows", 1))
-    kinds_all = {"latent": LATENT_DIM, "functional": N_TRACKS}
+    kinds_all = {"latent": ldim, "functional": N_TRACKS}
     kinds = ["latent", "functional"] if variant == "post" else ["latent"]
     outs = {k: Path(config[f"output_{k}"]) for k in kinds}
     tmps = {k: p.with_suffix(".tmp.h5") for k, p in outs.items()}
@@ -229,14 +315,14 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         X, rows, spans = [], [], []
         for (a, e, c0) in plan[b0 : b0 + bw]:
             start = window_start(c0, window)
-            tok, npad = fetch_tokens(fasta, chrom[a], start, window)
+            tok, npad = fetch_tokens(fasta, chrom[a], start, window, lut)
             p0 = pos[a:e] - 1
             off = p0 - start  # index of the cytosine in the window
             assert off.min() >= mg and off.max() < window - mg, "window rule violated"
             base = tok[off]
             nxt = tok[np.minimum(off + 1, window - 1)]
             prv = tok[off - 1]
-            ok = ((base == _C) & (nxt == _G)) | ((base == _G) & (prv == _C))
+            ok = (np.isin(base, c_ids) & np.isin(nxt, g_ids)) | (np.isin(base, g_ids) & np.isin(prv, c_ids))
             n_motif_bad += int((~ok).sum())
             if npad:
                 n_padded_windows += 1
@@ -284,13 +370,13 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         padding="N token outside chromosome", dtype="float16", n_missing=0, n_windows=int(n_win),
         n_windows_with_padding=int(n_padded_windows), n_loci_in_padded_windows=int(n_padded_loci), n_motif_mismatch=int(n_motif_bad),
         patient_specific=False, compression="none (raw native tensor)", locus_fit_scope="external_pretrained",
-        supervision=("supervised_multimodal_functional_genomics" if variant == "post" else "self_supervised_sequence_only"),
+        supervision=("supervised_multimodal_functional_genomics" if variant.endswith("post") else "self_supervised_sequence_only"),
         **dict(info),
     )
     desc = {
-        "latent": dict(representation=f"ntv3_{variant}_latent_native", native_dim=LATENT_DIM,
-                       extraction_mode="final deconv-tower embedding (1536-d, 'embedding' output) before LM/bigWig/BED heads, at the CpG base"
-                       + (", species=human conditioning" if variant == "post" else ", no conditioning")),
+        "latent": dict(representation=f"ntv3v2_{variant[3:]}_latent_1mb" if v2 else f"ntv3_{variant}_latent_native", native_dim=ldim,
+                       extraction_mode=f"final deconv-tower embedding ({ldim}-d, 'embedding' output) before LM/bigWig/BED heads, at the CpG base"
+                       + (", species=human conditioning" if variant.endswith("post") else ", no conditioning")),
         "functional": dict(representation="ntv3_post_functional_native", native_dim=N_TRACKS,
                            extraction_mode="all 7362 human bigWig track outputs (softplus head on the 1536-d latent), raw, at the CpG base"),
     }
