@@ -61,8 +61,9 @@ def run_arm(arm, U, C, a, od):
     oof, ew = {}, {}
     for f in range(5):
         tr = np.flatnonzero(fold != f)
-        mu, sd = C[tr].mean(0), C[tr].std(0); sd[sd == 0] = 1
-        Cs = ((C - mu) / sd).astype(np.float32)  # composition standardised on training chromosomes
+        Cf = S.comp_design(C, U, f, a.pca_dim, a.n_fit, od)
+        mu, sd = Cf[tr].mean(0), Cf[tr].std(0); sd[sd == 0] = 1
+        Cs = ((Cf - mu) / sd).astype(np.float32)  # composition standardised on training chromosomes
         if arm is None:
             V = {"composition": Cs}
         else:

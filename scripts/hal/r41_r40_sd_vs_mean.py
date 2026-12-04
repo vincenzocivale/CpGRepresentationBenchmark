@@ -77,7 +77,7 @@ def run_arm(arm, U, C, Y, ok, BF, Bm, a, cache):
     for f in range(5):
         tr = np.flatnonzero(fold != f); te_rows = np.flatnonzero(fv == f)
         if arm is None:
-            mu, sd = C[tr].mean(0), C[tr].std(0); sd[sd == 0] = 1; Z = ((C - mu) / sd).astype(np.float32)
+            Cf = S.comp_design(C, U, f, a.pca_dim, a.n_fit, cache); mu, sd = Cf[tr].mean(0), Cf[tr].std(0); sd[sd == 0] = 1; Z = ((Cf - mu) / sd).astype(np.float32)
         else:
             Z = S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, cache))
         Zv = Z[ok]; Bv = BF[f][ok]
@@ -123,7 +123,7 @@ def main():
         a.pca_dim, a.n_fit, a.kmax = 32, 3000, 3; a.arms = a.arms or ["deepcpg_dna_locus"]
     S.selfcheck()
     od41, od40 = S.outdir("r41", a.smoke), S.outdir("r40", a.smoke); U = S.universe(a.smoke)
-    C = S.composition(U, a.kmax, S.OUT / ("smoke" if a.smoke else "") / "r25"); S.comp_selfcheck(C, a.kmax)
+    C = S.composition(U, a.kmax, S.outdir("r25", a.smoke)); S.comp_selfcheck(C, a.kmax)
     sd_resid, sd_tcga = within_type_targets(U, od40, a.smoke)
     Y = np.c_[U.sd.to_numpy(), sd_resid, sd_tcga]; ok = U.valid.to_numpy() & np.isfinite(Y).all(1)
     mu = U["mean"].to_numpy(); F = np.c_[mu, mu * (1 - mu)]
@@ -136,7 +136,7 @@ def main():
         name = arm or "composition"; f41 = od41 / f"arm_{name}.csv"
         if f41.exists():
             continue
-        cache = (S.ROOT / "outputs/paper_state_info_v1/r34/r25") if arm and arm.startswith("caduceus") and not a.smoke else (S.OUT / ("smoke" if a.smoke else "") / "r25")
+        cache = (S.ROOT / ("outputs/paper_state_info_v1/r34/r25" + S.SUF)) if arm and arm.startswith("caduceus") and not a.smoke else S.outdir("r25", a.smoke)
         t0 = time.time(); oof = run_arm(arm, U, C, Y, ok, BF, Bm, a, cache)
         np.savez(od41 / f"oof_{name}.npz", cpg_idx=U.cpg_idx.to_numpy()[ok], **{k.replace("+", "_"): v.astype(np.float32) for k, v in oof.items()})
         rows, bins = score(name, U, ok, oof, Y, bb)

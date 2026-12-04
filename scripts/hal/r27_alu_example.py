@@ -74,7 +74,7 @@ def align(x, y):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--max-mismatch", type=int, default=2); ap.add_argument("--band", type=int, default=6); ap.add_argument("--flank", type=int, default=20); ap.add_argument("--count-only", action="store_true"); a = ap.parse_args(); MAXMM = a.max_mismatch; FLANK = a.flank
-    od = S.outdir("r27_example", False); r25 = od.parent / "r25"
+    od = S.outdir("r27_example", False); r25 = S.sib(od, "r25")
     U = S.universe(); E = S.rmsk_young(); elem = S.assign_elements(U, E)
     # strand and subfamily of the element (rmsk_young drops the strand column): rejoin on coordinates
     raw = pd.read_csv(S.RMSK, sep="\t", header=None, usecols=[5, 6, 7, 9, 10], names=["chrom", "start", "end", "strand", "rep"]).drop_duplicates(["chrom", "start", "end", "rep"])

@@ -105,7 +105,7 @@ def main():
     if a.smoke:
         a.boot = 20  # shortcut: smoke uses the real inputs with 20 bootstrap draws (timing and plumbing only; never for results)
     selfcheck()
-    od, od25 = S.outdir("r32", a.smoke), S.OUT / "r25"  # read-only: the complete R25 files (the smoke dir holds a 22k-CpG subset only)
+    od, od25 = S.outdir("r32", a.smoke), S.OUT / S.name("r25")  # read-only: the complete R25 files (the smoke dir holds a 22k-CpG subset only)
     t0 = time.time(); U = S.universe(False); h5cpg = K.h5_cpg(); adv = advantages(U, h5cpg, od25)
     T = K.load_test_predictions(arms=S2F + [REF, "regulatory_raw2492"]); grp, _ = K.ctx_x_var(h5cpg)
     print(f"{len(T['t'])} test entries, {T['nsamp']} samples; inputs read in {time.time() - t0:.0f}s", flush=True)

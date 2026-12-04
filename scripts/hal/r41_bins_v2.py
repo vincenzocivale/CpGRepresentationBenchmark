@@ -23,7 +23,7 @@ def main():
     z = np.load(od40 / f"targets_N{len(U)}.npz"); Y = np.c_[U.sd.to_numpy(), z["sd_resid"], z["sd_tcga"]]; ok = U.valid.to_numpy() & np.isfinite(Y).all(1)
     Yv, chrom, fv, mu = Y[ok], U.chrom.to_numpy()[ok], U.fold.to_numpy()[ok], U["mean"].to_numpy()[ok]; fold = U.fold.to_numpy()
     edges = np.quantile(mu, np.linspace(0, 1, R41.NBIN + 1)); bi = np.minimum(np.searchsorted(edges, mu, side="right") - 1, R41.NBIN - 1)
-    bb = S.boot(); C = S.composition(U, 4, S.OUT / "r25")
+    bb = S.boot(); C = S.composition(U, 4, S.outdir("r25", False))
     for arm in [None] + (a.arms or [x for x in R41.ORDER if x in S.ARMS or x in S.ENCODE]):
         name = arm or "composition"; fo = od41 / f"bins_v2_{name}.csv"
         if fo.exists():
@@ -40,10 +40,10 @@ def main():
         store = X = None
         if arm:
             store = S.load_store(arm); X = store.load(U.cpg_idx.to_numpy())
-        cache = (S.ROOT / "outputs/paper_state_info_v1/r34/r25") if arm and arm.startswith("caduceus") else S.OUT / "r25"
+        cache = (S.ROOT / ("outputs/paper_state_info_v1/r34/r25" + S.SUF)) if arm and arm.startswith("caduceus") else S.outdir("r25", False)
         pred = np.full(Yv.shape, np.nan)  # view B: refit inside each bin, OOF by chromosome fold
         for f in range(5):
-            Zv = C[ok] if arm is None else S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, cache))[ok]
+            Zv = S.comp_design(C, U, f, a.pca_dim, a.n_fit, cache)[ok] if arm is None else S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, cache))[ok]
             for b in range(R41.NBIN):
                 idx = np.flatnonzero(bi == b); te, p, _ = S.ridge_fold(Zv[idx], Yv[idx], fv[idx], f); pred[idx[te]] = p
             print(name, f"step {f + 1}/5", flush=True)

@@ -176,7 +176,7 @@ def main():
         a.min_pos, a.cap, a.min_tracks = 100, 16, 3
     selfcheck(); od = S.outdir("r35", a.smoke); bb = S.boot(); rng = np.random.default_rng(35)
     U = S.universe(a.smoke); ids, valid, fold = U.cpg_idx.to_numpy(), U.valid.to_numpy(), U.fold.to_numpy(); chrom = U.chrom.to_numpy()[valid]
-    z = np.load(S.OUT / "r19/loadings.npz"); full = pd.read_parquet(S.ROOT / "outputs/encode_atlas_v1/loci.parquet", columns=["cpg_idx"]).cpg_idx.sort_values().to_numpy()
+    z = np.load(S.OUT / S.name("r19") / "loadings.npz"); full = pd.read_parquet(S.ROOT / "outputs/encode_atlas_v1/loci.parquet", columns=["cpg_idx"]).cpg_idx.sort_values().to_numpy()
     assert len(z["V"]) == len(full), "loadings are not in the sorted-universe order"
     V = z["V"][np.searchsorted(full, ids)][:, :k]; shares = z["shares"][:k]; Vv = V[valid].astype(np.float64); fv = fold[valid]
     # ---- annotations
@@ -256,10 +256,10 @@ def main():
         assert np.allclose(ss / ss[0], shares / shares[0], rtol=0.15), ("score variance ratios deviate from R19 shares", ss / ss[0], shares / shares[0])
     TT, eta2 = type_table(Sc, types_all[train], rng); TT.to_csv(od / "tumour_scores.csv", index=False)
     # ---- representation side
-    RS = [pd.read_csv(p) for p in (S.ROOT / "outputs/paper_state_info_v1/r19/results.csv", S.ROOT / "outputs/paper_state_info_v1/r34/r19/results.csv") if p.exists()]
+    RS = [pd.read_csv(p) for p in (S.OUT / S.name("r19") / "results.csv", S.OUT / ("r34/r19" + S.SUF) / "results.csv") if p.exists()]
     RS = pd.concat(RS).drop_duplicates(["arm", "pc"]); RS.to_csv(od / "arm_r2.csv", index=False); R2 = RS.pivot(index="pc", columns="arm", values="r2")
     # ---- per-PC table
-    stab = pd.read_csv(S.OUT / "r19/stability.csv").set_index("pc"); fr = FR.set_index(["model", "pc"]); fams = sorted(set(FR.model[FR.model.str.startswith("only:")].str[5:]))
+    stab = pd.read_csv(S.OUT / S.name("r19") / "stability.csv").set_index("pc"); fr = FR.set_index(["model", "pc"]); fams = sorted(set(FR.model[FR.model.str.startswith("only:")].str[5:]))
     bt = BT.set_index(["target", "pc"]); an = AN.set_index(["annotation", "pc"]); rows = []
     for j in range(1, k + 1):
         tt = TT[TT.pc == j].sort_values("mean_score"); b = BT[(BT.pc == j) & (BT.n_tracks >= a.min_tracks)].sort_values("d"); bs = BS[(BS.pc == j) & (BS.level == "biosample")].sort_values("d_markadj")

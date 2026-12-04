@@ -40,10 +40,41 @@ FAMILY = {"sei_latent_native": "S2F", "enformer_latent_native": "S2F", "alphagen
           "regulatory_raw2492": "ENCODE", "regulatory_histone_dnase_v1": "ENCODE"}
 THREADS = int(os.environ.get("OMP_NUM_THREADS", "4"))
 
+# Composition feature set, read here only: COMP_FEATURES=k4 (default: k-mers k<=4 + GC/CpG o/e, 346 features) or c1370 (the 1,370 features of the R31 trees:
+# k-mers k<=5 in the 2-kb window + GC/CpG o/e at 200 bp / 1 kb / 5 kb). With c1370 every output folder except INDEP gets the suffix _c1370 (never overwrites k4 results)
+# and the composition enters every probe as a 1,370-wide input does for a representation: per-fold PCA-512 (pca_fold), then the same ridge (comp_design).
+FEAT = os.environ.get("COMP_FEATURES", "k4")
+assert FEAT in ("k4", "c1370"), f"COMP_FEATURES must be k4 or c1370, got {FEAT}"
+SUF = "_c1370" if FEAT == "c1370" else ""
+INDEP = {"r31", "r18"}  # do not depend on the linear composition probe (trees + their cache; type priors)
+# files of a k4 folder that stay valid under c1370 and are symlinked into the _c1370 folder (never in smoke, so smoke runs recompute everything)
+LINK = {"r25": ("pca_*.npz",), "r19": ("loadings.npz",), "r40": ("targets_*.npz", "arm_*.csv", "bins_*.csv", "bins_v2_*.csv", "oof_*.npz"),
+        "r41": ("arm_*.csv", "bins_*.csv", "bins_v2_*.csv", "oof_*.npz"), "r44": ("arm_*.csv", "baseline_oof.npz")}
 
-def outdir(name, smoke):
-    d = OUT / ("smoke" if smoke else "") / name
+
+def name(n):
+    """Folder name of an analysis under the active feature set."""
+    return n if n in INDEP else n + SUF
+
+
+def sib(od, n):
+    """Sibling analysis folder of output dir od (same parent), under the active feature set."""
+    return od.parent / name(n)
+
+
+def link_unchanged(dst, src, patterns):
+    """Symlink the composition-independent files of src into dst (skip names with 'composition' and existing files)."""
+    for pat in patterns:
+        for p in src.glob(pat):
+            if "composition" not in p.name and not (dst / p.name).exists():
+                (dst / p.name).symlink_to(p.resolve())
+
+
+def outdir(name_, smoke):
+    d = OUT / ("smoke" if smoke else "") / name(name_)
     d.mkdir(parents=True, exist_ok=True)
+    if SUF and not smoke and name_ in LINK:
+        link_unchanged(d, OUT / name_, LINK[name_])
     return d
 
 
@@ -106,6 +137,8 @@ def load_store(arm):
 
 # ------------------------------------------------------------------ composition (2 kb k-mers, GC and CpG o/e at 200 bp / 1 kb / 5 kb)
 def composition(U, kmax, cache_dir):
+    if FEAT == "c1370" and kmax < 5 and cache_dir.name != "r31":  # the matrix R31 built: k<=5 + 6 window features = 1,370 columns; same layout, columns 4:20 and -6: are the matching features
+        kmax, cache_dir = 5, cache_dir.parent / "r31"; cache_dir.mkdir(exist_ok=True)
     path = cache_dir / f"composition_k{kmax}_n{len(U)}.npy"
     if path.exists():
         return np.load(path)
@@ -128,6 +161,7 @@ def composition(U, kmax, cache_dir):
 
 
 def comp_selfcheck(C, kmax):
+    kmax = 5 if FEAT == "c1370" else kmax
     assert np.isfinite(C).all()
     s1 = C[:, :4].sum(1)
     assert np.mean(np.abs(s1 - 1) < 1e-3) > 0.99, "1-mer frequencies must sum to 1"
@@ -153,6 +187,21 @@ def pca_fold(arm, store, U, f, dim, n_fit, cache_dir):
     mean = m.numpy()
     np.savez(p, mean=mean, V=V)
     return mean, V
+
+
+class _Arr:
+    """In-memory stand-in for EmbeddingStore (dim, load(cpg_ids)) over a matrix with rows in universe order, as pca_fold needs."""
+    def __init__(self, C, U):
+        self.C, self.ids, self.dim = C, U.cpg_idx.to_numpy(), C.shape[1]
+
+    def load(self, q):
+        return self.C[np.searchsorted(self.ids, q)]
+
+
+def comp_design(C, U, f, dim, n_fit, cache_dir, rows=None):
+    """Composition design matrix (all universe rows, or `rows`) for outer fold f. k4: C unchanged. c1370: what a 1,370-wide representation gets, PCA-`dim` fitted on training chromosomes."""
+    X = C if rows is None else C[rows]
+    return X if FEAT == "k4" else project(X, pca_fold("composition_c1370", _Arr(C, U), U, f, dim, n_fit, cache_dir))
 
 
 def project(X, mp):

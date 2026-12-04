@@ -27,7 +27,7 @@ VARIANTS = ("baseline", "embedding", "resid", "joint")
 
 def r19_reference(arm, smoke):
     """R19 per-PC R2 of the embedding probe for this arm (Caduceus: R34 run), or None."""
-    for d in (S.ROOT / "outputs/paper_state_info_v1/r19", S.ROOT / "outputs/paper_state_info_v1/r34/r19"):
+    for d in (S.ROOT / ("outputs/paper_state_info_v1/r19" + S.SUF), S.ROOT / ("outputs/paper_state_info_v1/r34/r19" + S.SUF)):
         f = d / "results.csv"
         if f.exists() and not smoke:
             r = pd.read_csv(f); r = r[r.arm == arm]
@@ -68,7 +68,7 @@ def main():
         a.pca_dim, a.n_fit, a.kmax = 32, 3000, 3; a.arms = a.arms or ["deepcpg_dna_locus"]
     S.selfcheck(); od = S.outdir("r44", a.smoke); od25 = S.outdir("r25", a.smoke); U = S.universe(a.smoke)
     C = S.composition(U, a.kmax, od25); S.comp_selfcheck(C, a.kmax)
-    z = np.load(S.OUT / ("smoke" if a.smoke else "") / "r19" / "loadings.npz"); V = z["V"].astype(np.float64)
+    z = np.load(S.outdir("r19", a.smoke) / "loadings.npz"); V = z["V"].astype(np.float64)
     ok = U.valid.to_numpy(); fold = U.fold.to_numpy(); fv = fold[ok]; chrom = U.chrom.to_numpy()[ok]
     mu, sd = U["mean"].to_numpy(), U.sd.to_numpy(); assert (sd[ok] > 0).all() and np.isfinite(V[ok]).all(), "sd must be positive on valid CpGs"
     print(f"SD min {sd[ok].min():.4g}, std loading abs max {np.abs(V[ok] / sd[ok, None]).max():.3g}", flush=True)
@@ -96,10 +96,10 @@ def main():
         t0 = time.time(); store = X = None
         if arm:
             store = S.load_store(arm); X = store.load(U.cpg_idx.to_numpy())
-        cache = (S.ROOT / "outputs/paper_state_info_v1/r34/r25") if arm and arm.startswith("caduceus") and not a.smoke else od25
+        cache = (S.ROOT / ("outputs/paper_state_info_v1/r34/r25" + S.SUF)) if arm and arm.startswith("caduceus") and not a.smoke else od25
         oof = {v: np.full(Yv.shape, np.nan) for v in VARIANTS}; oof["baseline"] = base
         for f in range(5):
-            Zv = (C[ok] if arm is None else S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, cache))[ok]); Bv = BF[f]
+            Zv = (S.comp_design(C, U, f, a.pca_dim, a.n_fit, od25)[ok] if arm is None else S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, cache))[ok]); Bv = BF[f]
             te, o, _ = S.ridge_fold(Zv, Yv, fv, f); oof["embedding"][te] = o
             te, o, _ = S.ridge_fold(Zv, Yv - Bv, fv, f); oof["resid"][te] = Bv[te] + o
             te, o, _ = S.ridge_fold(np.c_[Zv, Bm], Yv, fv, f); oof["joint"][te] = o

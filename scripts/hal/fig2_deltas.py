@@ -19,13 +19,13 @@ ARMS = ["enformer_latent_native", "sei_latent_native", "alphagenome_locus", "ntv
 
 
 def main():
-    U = S.universe(False); bb = S.boot(); od = S.OUT / "fig2_deltas"; od.mkdir(exist_ok=True); rows = []
+    U = S.universe(False); bb = S.boot(); od = S.outdir("fig2_deltas", False); rows = []
     valid = U.valid.to_numpy(); chrom, fold = U.chrom.to_numpy()[valid], U.fold.to_numpy()[valid]; Y = U[["mean", "sd", "rt"]].to_numpy(np.float64)[valid]; ids = U.cpg_idx.to_numpy()[valid]
     col = R31.tree_columns(None, Y, fold, types.SimpleNamespace(), S.OUT / "r31")  # all fits cached: C is never touched
     tr = R31.stack_oof(None, col, Y, fold, 0); pt, lt, ht, rt = K.r2_ci_chrom(bb, Y[:, 0], tr, chrom)
     print("trees_recal", pt)
     for arm in ARMS:
-        p = (S.ROOT / "outputs/paper_state_info_v1/r34/r25" if arm.startswith("caduceus") else S.OUT / "r25") / f"oof_{arm}.npz"; o = np.load(p)
+        p = (S.OUT / ("r34/r25" + S.SUF) if arm.startswith("caduceus") else S.OUT / S.name("r25")) / f"oof_{arm}.npz"; o = np.load(p)
         assert (o["cpg_idx"] == ids).all(); pa, _, _, ra = K.r2_ci_chrom(bb, Y[:, 0], o["oof"][:, 0], chrom); d = ra - rt
         rows.append(dict(panel="a", arm=arm, value=pa - pt, ci_lo=np.percentile(d, 2.5), ci_hi=np.percentile(d, 97.5), n_boot=len(d)))
     # panel b: same universe, edges and bins as r41_bins_v2.py (target sd = column 0)

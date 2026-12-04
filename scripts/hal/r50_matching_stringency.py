@@ -37,12 +37,12 @@ def match_with_distance(U, C, caliper_q=0.5):
 
 
 def main():
-    od = S.outdir("r50", False); r25 = od.parent / "r25"; U = S.universe(); C = S.composition(U, 4, r25); bb = S.boot()
+    od = S.outdir("r50", False); r25 = S.outdir("r25", False); U = S.universe(); C = S.composition(U, 4, r25); bb = S.boot()
     h, l, d = match_with_distance(U, C)
     h0, l0, _ = R27.match_pairs(U, C); assert np.array_equal(h, h0) and np.array_equal(l, l0), "pairs differ from R27"  # self-check
     sd, chrom, valid = U.sd.to_numpy(), U.chrom.to_numpy(), U.valid.to_numpy()
     Cz = (C - C.mean(0)) / np.where(C.std(0) == 0, 1, C.std(0)); win = list(range(4, 20)) + list(range(C.shape[1] - 6, C.shape[1]))
-    files = {p.name[4:-4]: p for p in r25.glob("oof_*.npz")}; files["caduceus_ph_locus"] = od.parent / "r34/r25/oof_caduceus_ph_locus.npz"
+    files = {p.name[4:-4]: p for p in r25.glob("oof_*.npz")}; files["caduceus_ph_locus"] = S.sib(od, "r34/r25") / "oof_caduceus_ph_locus.npz"
     score = {}
     for arm, p in files.items():
         z = np.load(p); assert np.array_equal(z["cpg_idx"], U.cpg_idx.to_numpy()[valid]); s = np.full(len(U), np.nan); s[valid] = z["oof"][:, 1]; score[arm] = s
@@ -61,7 +61,7 @@ def main():
             dr = rep[row["arm"]][1] - rep["composition"][1]
             row.update(minus_composition=row["pair_auroc"] - rep["composition"][0], mc_lo=float(np.percentile(dr, 2.5)), mc_hi=float(np.percentile(dr, 97.5)))
     R, Bl = pd.DataFrame(rows), pd.DataFrame(bal)
-    ref = pd.read_csv(od.parent / "r27/matched_pairs.csv").set_index("arm").pair_auroc
+    ref = pd.read_csv(S.sib(od, "r27") / "matched_pairs.csv").set_index("arm").pair_auroc
     full = R[R.frac == 1.0].set_index("arm").pair_auroc; common = ref.index.intersection(full.index)
     dmax = float((full[common] - ref[common]).abs().max()); print(f"SELFCHECK vs R27 at 100%: max |AUROC diff| {dmax:.2e}"); assert dmax < 1e-9
     R.to_csv(od / "stringency.csv", index=False); Bl.to_csv(od / "balance.csv", index=False)

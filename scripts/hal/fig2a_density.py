@@ -13,7 +13,7 @@ B = 50
 U = S.universe(False)
 valid = U.valid.to_numpy()
 ids, y, fold = U.cpg_idx.to_numpy()[valid], U["mean"].to_numpy()[valid], U.fold.to_numpy()[valid]
-r25, r31 = S.ROOT / "outputs/paper_state_info_v1/r25", S.ROOT / "outputs/paper_state_info_v1/r31"
+r25, r31 = S.OUT / S.name("r25"), S.OUT / "r31"
 P = {}
 for p in sorted(r25.glob("oof_*.npz")):
     d = np.load(p)
@@ -37,7 +37,7 @@ for arm, p in P.items():
     dens.append(pd.DataFrame(dict(arm=arm, x_bin=xb, y_bin=yb, count=H[xb, yb])))
     summ.append(dict(arm=arm, n=len(y), r2=1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum(), pearson=np.corrcoef(y, p)[0, 1],
                      r2_results_csv=ref.get(arm, np.nan)))
-od = S.ROOT / "outputs/paper_state_info_v1/fig2a_density"; od.mkdir(exist_ok=True)
+od = S.outdir("fig2a_density", False)
 pd.concat(dens).to_csv(od / "density.csv", index=False)
 s = pd.DataFrame(summ); s.drop(columns="r2_results_csv").to_csv(od / "summary.csv", index=False)
 print(s.to_string(index=False))
@@ -50,7 +50,7 @@ assert H.sum() == len(y)
 xb, yb = np.nonzero(H)
 pd.DataFrame(dict(x_bin=xb, y_bin=yb, count=H[xb, yb])).to_csv(od / "mean_sd_density.csv", index=False)
 # R2 of mean alone -> SD and the decile edges are copied from the stored R41 outputs (baseline = GBT on mu, mu(1-mu); identical across arms)
-r41 = S.ROOT / "outputs/paper_state_info_v1/r41"
+r41 = S.OUT / S.name("r41")
 rr = pd.read_csv(r41 / "results.csv"); rr = rr[(rr.target == "sd") & (rr.variant == "baseline") & (rr.metric == "r2")]
 assert rr.value.nunique() == 1 and (rr.n == len(y)).all()
 bv = pd.read_csv(r41 / "bins_v2.csv"); bv = bv[bv.arm == bv.arm.iloc[0]].drop_duplicates("bin").sort_values("bin")

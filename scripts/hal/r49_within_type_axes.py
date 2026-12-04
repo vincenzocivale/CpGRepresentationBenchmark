@@ -29,7 +29,7 @@ ARMS = ["composition", "regulatory_raw2492", "cpgpt_large_locus", "deepcpg_dna_l
 GROUP = {"composition": "composition", "regulatory_raw2492": "measured chromatin", "cpgpt_large_locus": "methylation model", "deepcpg_dna_locus": "methylation model",
          "ntv3_pre_latent_native": "genomic FM", "caduceus_ph_locus": "genomic FM", "ntv3_post_latent_native": "S2F", "alphagenome_locus": "S2F",
          "enformer_latent_native": "S2F", "sei_latent_native": "S2F"}
-ROOT = S.OUT / "r49"
+ROOT = S.OUT / S.name("r49")
 V1 = S.OUT / "within_type_axes_v1"  # first run of the type centring (same code path); self-check target
 
 
@@ -98,6 +98,9 @@ def reps(y, p, chrom, bb):
 
 def run(centring):
     out = ROOT / centring; out.mkdir(parents=True, exist_ok=True)
+    if S.SUF:  # composition-independent files (axes, targets, baselines, other arms) from the k4 run; the composition arm is recomputed
+        S.link_unchanged(out, ROOT.with_name(ROOT.name.removesuffix(S.SUF)) / centring, ("*.npz", "*.csv", "*.json"))
+        (out / "results.csv").unlink(missing_ok=True)
     U, ids, ok, cols = setup(); fold = U.fold.to_numpy(); fv = fold[ok]; chrom = U.chrom.to_numpy()[ok]
     if not (out / "targets.npz").exists():
         axes(centring, out, U, ids, ok, cols)
@@ -112,7 +115,7 @@ def run(centring):
     bf = dict(np.load(cache)); y = Y[ok]; base = np.empty_like(y)
     for f in range(5):
         base[fv == f] = bf[str(f)][fv == f]
-    od25 = S.OUT / "r25"; bb = S.boot()
+    od25 = S.outdir("r25", False); bb = S.boot()
     if not (out / "reps_baseline.npz").exists():
         np.savez(out / "reps_baseline.npz", raw=reps(y[:, :10], base[:, :10], chrom, bb), std=reps(y[:, 10:], base[:, 10:], chrom, bb))
     for arm in ARMS:
@@ -125,8 +128,8 @@ def run(centring):
             store = S.load_store(arm); x = store.load(ids)
         emb = np.empty_like(y); resid = emb.copy()
         for f in range(5):
-            cdir = S.OUT / "r34/r25" if arm.startswith("caduceus") else od25
-            proj = x if store is None else S.project(x, S.pca_fold(arm, store, U, f, 512, 60000, cdir))
+            cdir = S.OUT / ("r34/r25" + S.SUF) if arm.startswith("caduceus") else od25
+            proj = S.comp_design(x, U, f, 512, 60000, od25) if store is None else S.project(x, S.pca_fold(arm, store, U, f, 512, 60000, cdir))
             b = bf[str(f)]
             idx, p, _ = S.ridge_fold(proj[ok], np.column_stack([y, y - b]), fv, f)
             emb[idx] = p[:, :20]; resid[idx] = b[idx] + p[:, 20:]
@@ -135,7 +138,7 @@ def run(centring):
         T = {"raw": y[:, :10], "std": y[:, 10:]}
         pred = {k: {nm: t[:, sl] for nm, t in [("baseline", base), ("embedding", emb), ("resid", resid)]} for k, sl in [("raw", slice(0, 10)), ("std", slice(10, 20))]}
         R = pd.DataFrame(E.score(arm, pred, T, chrom, bb))
-        if centring == "type" and (V1 / file.name).exists():  # self-check vs the first run
+        if centring == "type" and (V1 / file.name).exists() and not (S.SUF and arm == "composition"):  # self-check vs the first run (k4 composition only)
             d = np.abs(R.value.to_numpy() - pd.read_csv(V1 / file.name).value.to_numpy()).max(); print(f"SELFCHECK {arm} vs v1: max diff {d:.2e}", flush=True); assert d < 1e-4
         np.savez(out / f"reps_{arm}.npz", **{f"{k}_{nm}": reps(T[k], pred[k][nm], chrom, bb) for k in T for nm in ("embedding", "resid")})
         R.to_csv(file, index=False); print("done", arm, flush=True)
@@ -152,7 +155,7 @@ def summary(C=("global", "type")):
     for c in C:
         z = np.load(ROOT / c / "targets.npz"); M[c] = dict(V=z["V"][ok], ax=pd.read_csv(ROOT / c / "axes.csv"), co=json.loads((ROOT / c / "cohort.json").read_text()),
                                                          base=np.load(ROOT / c / "reps_baseline.npz"))
-    r19 = np.load(S.OUT / "r19/loadings.npz")["V"][ok]
+    r19 = np.load(S.OUT / S.name("r19") / "loadings.npz")["V"][ok]
     corr = lambda A, Bm: np.abs(np.corrcoef(A.T, Bm.T)[:10, 10:])  # noqa: E731
     ang = lambda A, Bm: np.linalg.svd(np.linalg.qr(A)[0].T @ np.linalg.qr(Bm)[0], compute_uv=False)  # noqa: E731  cosines of principal angles
     rows, pair, delta = [], [], []

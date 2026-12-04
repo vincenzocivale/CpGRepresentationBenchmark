@@ -117,7 +117,7 @@ def main():
         for f in range(5):
             te, o_ = probe_pcs(getZ(f), Vv, fv, f); oof[te] = o_; print(name, f"step {f + 1}/5", flush=True)
         score(name, oof, family, time.time() - t)
-    C4 = S.composition(U, a.kmax_lin, od25); S.comp_selfcheck(C4, a.kmax_lin); ridge_all(lambda f, C=C4[valid]: C, "composition", "composition")
+    C4 = S.composition(U, a.kmax_lin, od25); S.comp_selfcheck(C4, a.kmax_lin); ridge_all(lambda f: S.comp_design(C4, U, f, a.pca_dim, a.n_fit, od25)[valid], "composition", "composition")
     if not a.no_trees:
         C5 = S.composition(U, a.kmax_tree, od31)[valid]; t = time.time(); oof = np.full(Vv.shape, np.nan); n = 0
         for f in range(5):
@@ -125,10 +125,13 @@ def main():
             for j in range(a.k):
                 oof[te, j] = R31.fit_predict(C5, Vv[:, j], fv, [f], te, a); n += 1; print(f"trees step {n}/{5 * a.k}", flush=True)
         score("trees_kmer", oof, "trees", time.time() - t); del C5
-    for arm in a.arms or list(S.ARMS) + list(S.ENCODE):
+    for arm in a.arms if a.arms is not None else list(S.ARMS) + list(S.ENCODE):  # `--arms` with no names: composition (+trees) only
         store = S.load_store(arm); X = store.load(ids)
         ridge_all(lambda f: S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, od25))[valid], arm, S.FAMILY[arm]); del X
-    R = pd.DataFrame(rows); R.to_csv(od / "results.csv", index=False)
+    R = pd.DataFrame(rows); old = S.OUT / "r19" / "results.csv"
+    if S.SUF and not a.smoke and old.exists():  # rows of arms not recomputed here (representations, trees) are composition-independent: carried over from the k4 run
+        o = pd.read_csv(old); R = pd.concat([R, o[~o.arm.isin(R.arm.unique())]], ignore_index=True)
+    R.to_csv(od / "results.csv", index=False)
     piv = R.pivot(index="pc", columns="arm", values="r2").round(3); st = stab.set_index("pc")[["train_var_share", "loading_corr_train_test"]].round(3)
     mean_r2 = R.groupby("arm").r2.mean().round(3).to_string()
     (od / "summary.md").write_text(

@@ -11,7 +11,7 @@ from r27_same_sequence_different_state import match_pairs
 
 
 def main():
-    od = S.outdir("r27", False); r25 = od.parent / "r25"
+    od = S.outdir("r27", False); r25 = S.outdir("r25", False)
     arms = ["composition"] + sorted(p.name[4:-4] for p in r25.glob("oof_*.npz") if p.name != "oof_composition.npz")
     U = S.universe(); C = S.composition(U, 4, r25); h, l, _ = match_pairs(U, C)
     ids, valid = U.cpg_idx.to_numpy(), U.valid.to_numpy(); ref = pd.read_csv(od / "matched_pairs.csv").set_index("arm")

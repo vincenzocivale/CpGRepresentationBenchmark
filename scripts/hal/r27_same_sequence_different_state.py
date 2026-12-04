@@ -51,11 +51,11 @@ def within_family(U, C, E, elem, arms, a, od, bb):
         uel, inv = np.unique(elem[idx], return_inverse=True)
         own, fl = (m[inv] for m in element_features(E, uel))
         Y, fo, ch = U[["mean", "sd"]].to_numpy()[idx], fold[idx], chrom[idx]
-        designs = {"element_own": lambda f: own, "flank_5kb": lambda f: fl, "comp_2kb": lambda f: C[idx],
+        designs = {"element_own": lambda f: own, "flank_5kb": lambda f: fl, "comp_2kb": lambda f: S.comp_design(C, U, f, a.pca_dim, a.n_fit, S.sib(od, "r25"), idx),
                    "element+flank": lambda f: np.c_[own, fl]}
         for arm in arms:
             store = S.load_store(arm); X = store.load(ids[idx])
-            Z = {f: S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, od.parent / "r25")) for f in range(5)}
+            Z = {f: S.project(X, S.pca_fold(arm, store, U, f, a.pca_dim, a.n_fit, S.sib(od, "r25"))) for f in range(5)}
             designs[arm] = lambda f, Z=Z: Z[f]
             designs[arm + "+element+flank"] = lambda f, Z=Z: np.c_[Z[f], own, fl]
         for name, make in designs.items():
@@ -97,7 +97,7 @@ def matched_pairs(U, C, arms, od, bb):
     sel = np.flatnonzero(U.valid.to_numpy() & ((sd >= hi_cut) | (sd <= lo_cut))); ys = sd[sel] >= hi_cut
     rows = []
     for arm in ["composition"] + arms:
-        z = np.load(od.parent / "r25" / (f"oof_{arm}.npz")); s = np.full(len(U), np.nan)
+        z = np.load(S.sib(od, "r25") / (f"oof_{arm}.npz")); s = np.full(len(U), np.nan)
         assert np.array_equal(z["cpg_idx"], U.cpg_idx.to_numpy()[U.valid.to_numpy()])
         s[U.valid.to_numpy()] = z["oof"][:, 1]  # OOF between-sample SD predicted from the embedding (or composition)
         con = (s[h] > s[l]) + 0.5 * (s[h] == s[l])
@@ -116,7 +116,7 @@ def main():
     a = ap.parse_args()
     if a.smoke:
         a.pca_dim, a.n_fit, a.min_n, a.kmax = 32, 3000, 20, 3
-    od = S.outdir("r27", a.smoke); r25 = od.parent / "r25"
+    od = S.outdir("r27", a.smoke); r25 = S.outdir("r25", a.smoke)
     arms = a.arms or sorted(p.name[4:-4] for p in r25.glob("oof_*.npz") if p.name != "oof_composition.npz")
     assert arms, "run R25 first (oof_<arm>.npz files)"
     U = S.universe(a.smoke); C = S.composition(U, a.kmax, r25); S.comp_selfcheck(C, a.kmax); bb = S.boot()

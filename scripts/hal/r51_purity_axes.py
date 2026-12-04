@@ -99,6 +99,6 @@ def selfcheck():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--scheme", choices=["type", "purity"]); ap.add_argument("--summary", action="store_true"); a = ap.parse_args()
-    R49.ROOT = S.OUT / "r51"; R49.V1 = S.OUT / "r51" / "_no_reference"; R49.axes = axes
+    R49.ROOT = S.OUT / S.name("r51"); R49.V1 = S.OUT / S.name("r51") / "_no_reference"; R49.axes = axes
     selfcheck()
     R49.summary(("type", "purity")) if a.summary else R49.run(a.scheme)
