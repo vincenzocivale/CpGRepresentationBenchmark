@@ -27,6 +27,7 @@ import hashlib
 import json
 import os
 import shutil
+import time
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -355,6 +356,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
             with np.load(pf) as z:
                 n_motif_bad += int(z["stats"][0]); n_padded_windows += int(z["stats"][1]); n_padded_loci += int(z["stats"][2]); n_done += int(z["hi"] - z["lo"])
         buf, snap = [], (n_motif_bad, n_padded_windows, n_padded_loci)
+    t_start = time.time()
     for b0 in range(0, n_win, bw):
         if v2:
             if (parts / f"part_{b0 // S:05d}.npz").exists():
@@ -412,9 +414,9 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
                 pass
             import resource
             peak["cpu_maxrss_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
-            log(f"first batch done; peak {peak}")
+            log(f"first batch done ({time.time() - t_start:.0f} s incl. warm-up); peak {peak}")
         if (b0 // bw) % 200 == 0:
-            log(f"{n_done}/{n} loci, {min(b0 + bw, n_win)}/{n_win} windows, motif_bad={n_motif_bad}")
+            log(f"{n_done}/{n} loci, {min(b0 + bw, n_win)}/{n_win} windows, motif_bad={n_motif_bad}, {time.time() - t_start:.0f} s elapsed")
     if v2:  # assemble the store from the shards (all windows are covered: a shard missing here would leave zero rows)
         covered = 0
         for pf in sorted(parts.glob("part_*.npz")):
