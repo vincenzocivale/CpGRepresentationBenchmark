@@ -240,9 +240,8 @@ def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
     info = {"checkpoint": repo, "code_repo": V2_PRE_ID, "torch_version": str(torch.__version__), "transformers_version": _pkg_version("transformers"),
             "inference_dtype": dtype + (" (TF32 disabled)" if dtype == "float32" else " autocast"), "species": SPECIES if post else "none",
             "species_token_id": sid if post else -1}
-    try:
-        from huggingface_hub import model_info
-        info["checkpoint_revision"] = model_info(repo).sha
+    try:  # snapshot directory name = commit sha of the files actually loaded (works offline, e.g. from the bundle's HF cache)
+        info["checkpoint_revision"] = Path(hf_hub_download(repo, "config.json")).parent.name
     except Exception:  # pragma: no cover
         info["checkpoint_revision"] = "unknown"
     return fn, info
@@ -422,7 +421,8 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     desc = {
         "latent": dict(representation=f"ntv3_{variant}" if v2 else f"ntv3_{variant}_latent_native", native_dim=ldim,
                        extraction_mode=f"final deconv-tower embedding ({ldim}-d, 'embedding' output) before LM/bigWig/BED heads, at the CpG base"
-                       + (", species=human conditioning" if variant.endswith("post") else ", no conditioning")),
+                       + (", no species conditioning of the trunk (human token reaches only the skipped head)" if v2 and variant.endswith("post")
+                          else ", species=human conditioning" if variant.endswith("post") else ", no conditioning")),
         "functional": dict(representation="ntv3_post_functional_native", native_dim=N_TRACKS,
                            extraction_mode="all 7362 human bigWig track outputs (softplus head on the 1536-d latent), raw, at the CpG base"),
     }
