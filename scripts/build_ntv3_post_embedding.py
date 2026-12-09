@@ -10,6 +10,8 @@
   v2 (revised checkpoints, 1 Mb, 1024-d latent only; --out is the exact store path; --dry-run prints the plan, loads nothing):
     flock ... python scripts/build_ntv3_post_embedding.py --variant v2_post --out data/cache/representations/ntv3_v2_post_latent_1mb.h5 \
         --dtype float32 --min-free-mib 36000
+  v2_post + predicted tracks (all 7,362 human tracks at the CpG rows, same pass; float16 n x 7362 + <store>.tracks.csv):
+    ... --variant v2_post --out ..._latent_1mb.h5 --save-tracks --out-tracks data/cache/representations/ntv3_v2_post_tracks_1mb.h5 --dtype bfloat16
   Resume: rerun the same command; finished shards (every --shard-windows windows, <out>.parts/) are skipped. The final store is written
   only when all windows are done. --first-windows N: only the CpGs of the first N windows (smoke / timing; use another --out).
   --limit N: random N-CpG subset (smoke; use a different --out-prefix).  --effective-dims STORE: report non-constant dims.
@@ -52,6 +54,8 @@ def main() -> None:
     p.add_argument("--out-prefix")
     p.add_argument("--out", help="v2 only: exact latent store path")
     p.add_argument("--dtype", default="float32", choices=["float32", "bfloat16", "float16"], help="v2 only (autocast)")
+    p.add_argument("--save-tracks", action="store_true", help="v2_post only: also write the 7,362 predicted tracks at the CpG rows to --out-tracks (float16, n x 7362)")
+    p.add_argument("--out-tracks", help="with --save-tracks: exact tracks store path")
     p.add_argument("--min-free-mib", type=int, default=0, help="wait until this much GPU memory is free before loading the model")
     p.add_argument("--dry-run", action="store_true", help="print the window plan and outputs, load nothing")
     p.add_argument("--limit", type=int, default=None)
@@ -78,11 +82,13 @@ def main() -> None:
     out = a.out if v2 else f"{a.out_prefix}_latent_native.h5"
     if v2 and (not a.out or a.batch_windows != 1):
         p.error("v2 needs --out and --batch-windows 1")
+    if a.save_tracks and (a.variant != "v2_post" or not a.out_tracks):
+        p.error("--save-tracks needs --variant v2_post and --out-tracks")
     if a.dry_run:
         t = prepare_table(reg)
         plan = plan_windows(t["chr"].to_numpy(), t["pos"].to_numpy(np.int64), a.window)
         print(json.dumps(dict(variant=a.variant, n_loci=len(t), window=a.window, n_windows=len(plan), read_region=center_len(a.window),
-                              output=out, dtype=a.dtype, min_free_mib=a.min_free_mib, output_exists=Path(out).exists(),
+                              output=out, tracks_output=a.out_tracks if a.save_tracks else None, dtype=a.dtype, min_free_mib=a.min_free_mib, output_exists=Path(out).exists(),
                               finished_shards=len(list(Path(out + ".parts").glob("part_*.npz"))), n_shards=-(-len(plan) // a.shard_windows))))
         return
     if a.min_free_mib:
@@ -98,7 +104,7 @@ def main() -> None:
         if not v2:
             p.error("--dummy is for the v2 variants")
     cfg = dict(variant=a.variant, output_latent=out, window=a.window, dtype=a.dtype, shard_windows=a.shard_windows, fasta_id=a.fasta,
-               batch_windows=a.batch_windows, device=a.device, **({"model": dummy_model(a.variant, V2_LATENT_DIM)} if a.dummy else {}), log=lambda m: print(m, flush=True))
+               batch_windows=a.batch_windows, device=a.device, save_tracks=a.save_tracks, output_functional=a.out_tracks, **({"model": dummy_model(a.variant, V2_LATENT_DIM)} if a.dummy else {}), log=lambda m: print(m, flush=True))
     if a.variant == "post":
         cfg["output_functional"] = f"{a.out_prefix}_functional_native.h5"
     print(json.dumps(extract_locus_representation(reg, fa, cfg), indent=2, default=str))

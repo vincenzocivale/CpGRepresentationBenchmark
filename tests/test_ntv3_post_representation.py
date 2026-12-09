@@ -170,3 +170,32 @@ def test_v2_resume_matches_uninterrupted_and_guards(fasta, tmp_path):
         N.extract_locus_representation(table(), fasta, cfg("mix", m))
     with pytest.raises(RuntimeError, match="different run"):
         N.extract_locus_representation(table(), fasta, cfg("mix", counting()[0], shard=3))
+
+
+def test_v2_save_tracks_shards_resume_and_default_unchanged(fasta, tmp_path):
+    def cfg(name, tracks, model):
+        c = dict(variant="v2_post", output_latent=tmp_path / f"{name}.h5", window=W, model=model, shard_windows=2, save_tracks=tracks)
+        return {**c, "output_functional": tmp_path / f"{name}_trk.h5"} if tracks else c
+    mk = lambda: N.dummy_model("v2_post", N.V2_LATENT_DIM)
+    base = N.extract_locus_representation(table(), fasta, cfg("base", False, mk()))
+    assert "sha256_functional" not in base and not (tmp_path / "base_trk.h5").exists()  # default path: latent only, unchanged
+    fn, info = mk()
+
+    def killer(tok, rows):  # dies on the 4th window: shard 0 done, shard 1 half
+        killer.n += 1
+        if killer.n == 4:
+            raise KeyboardInterrupt
+        return fn(tok, rows)
+    killer.n, killer.latent_dim, killer.track_table = 0, fn.latent_dim, fn.track_table
+    with pytest.raises(KeyboardInterrupt):
+        N.extract_locus_representation(table(), fasta, cfg("t", True, (killer, info)))
+    with pytest.raises(RuntimeError, match="different run"):  # shards of a tracks run are not reusable without tracks
+        N.extract_locus_representation(table(), fasta, cfg("t", False, mk()))
+    N.extract_locus_representation(table(), fasta, cfg("t", True, mk()))  # resume with the same arguments
+    with h5py.File(tmp_path / "t.h5") as a, h5py.File(tmp_path / "t_trk.h5") as f, h5py.File(tmp_path / "base.h5") as b:
+        assert np.array_equal(a["embedding"][:], b["embedding"][:])  # embeddings identical with or without tracks
+        E, F = a["embedding"][:], f["embedding"][:]
+        assert F.shape == (6, N.N_TRACKS) and F.dtype == np.float16 and np.isfinite(F.astype(np.float32)).all() and (F != 0).any(1).all()
+        assert len(f["track_id"]) == N.N_TRACKS and f.attrs["native_dim"] == N.N_TRACKS
+        assert np.array_equal(f["cpg_idx"][:], a["cpg_idx"][:])
+    assert len(pd.read_csv(str(tmp_path / "t_trk.h5") + ".tracks.csv")) == N.N_TRACKS

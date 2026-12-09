@@ -193,10 +193,12 @@ def load_model(variant: str = "post", device: str = "cuda"):
     return fn, info
 
 
-def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
+def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32", tracks: bool = False):
     """v2 checkpoints through AutoModel(trust_remote_code), per the model cards. variant 'v2_pre' | 'v2_post'.
     Returns (fn, info) like load_model; fn.lut / c_ids / g_ids / latent_dim describe the checkpoint's vocabulary.
-    pre: uppercase 11-symbol vocab; post (tracks): soft-masked 16-symbol vocab, species 'human' via conditions_tokens."""
+    pre: uppercase 11-symbol vocab; post (tracks): soft-masked 16-symbol vocab, species 'human' via conditions_tokens.
+    tracks=True (post only): fn also returns the 7,362 human track outputs (softplus) at the read rows: the model's own bigwig head applied to the
+    gathered rows (it is position-wise; the rows lie in the cropped centre), so no (393,216 x 7,362) tensor is ever built."""
     import json as _json
 
     import torch
@@ -204,6 +206,7 @@ def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
     from transformers import AutoModel, AutoTokenizer
 
     post = variant == "v2_post"
+    assert post or not tracks, "tracks need v2_post"
     repo = V2_POST_ID if post else V2_PRE_ID
     model = AutoModel.from_pretrained(repo, trust_remote_code=True).eval().to(device)
     for p in model.parameters():
@@ -216,10 +219,16 @@ def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
     assert tok.unk_token_id not in list(ids.values()) + list((low or {}).values()), "vocab lacks a base token"
     lut = build_lut(ids, low)
     cg = (np.array([ids["C"]] + ([low["C"]] if low else [])), np.array([ids["G"]] + ([low["G"]] if low else [])))
-    sid = None
+    sid, track_table = None, None
     if post:
         meta = _json.load(open(hf_hub_download(repo, "track_metadata.json")))
         sid = int(meta["species_vocabulary"][SPECIES])
+        if tracks:  # head output order = bigwigs_per_file_assembly[hg38]
+            ids = meta["bigwigs_per_file_assembly"]["hg38"]
+            assert len(ids) == N_TRACKS and len(set(ids)) == N_TRACKS
+            desc = pd.read_csv(hf_hub_download(repo, "track_descriptions.csv")).set_index("file_id")
+            track_table = desc.loc[ids].reset_index()
+            track_table.insert(1, "track_mean", meta["track_means_per_file_assembly"]["hg38"])
     ac = dict(device_type=torch.device(device).type, dtype=getattr(torch, dtype), enabled=dtype != "float32")
     one_track = torch.zeros(1, dtype=torch.long, device=device)  # head computed for 1 track only (output unused): no 7,362 x 393,216 tensor
 
@@ -234,9 +243,15 @@ def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
                 out = model(input_ids=x, skip_lm_head=True)
         emb = out["embedding"]  # (B, L, 1024) decoder output
         lat = torch.cat([emb[i, torch.as_tensor(r, device=device)] for i, r in enumerate(rows)], 0)
-        return lat.float().cpu().numpy(), None
+        fun = None
+        if tracks:
+            m = model.model
+            cond = m.embed_conditions([torch.full((1,), sid, device=device)])
+            with torch.autocast(**ac):
+                fun = m.bigwig_head(lat[None], cond if m.config.condition_bigwig_head else [], None)[0].float().cpu().numpy()
+        return lat.float().cpu().numpy(), fun
 
-    fn.lut, fn.c_ids, fn.g_ids, fn.latent_dim, fn.model = lut, cg[0], cg[1], V2_LATENT_DIM, model
+    fn.lut, fn.c_ids, fn.g_ids, fn.latent_dim, fn.model, fn.track_table = lut, cg[0], cg[1], V2_LATENT_DIM, model, track_table
     info = {"checkpoint": repo, "code_repo": V2_PRE_ID, "torch_version": str(torch.__version__), "transformers_version": _pkg_version("transformers"),
             "inference_dtype": dtype + (" (TF32 disabled)" if dtype == "float32" else " autocast"), "species": SPECIES if post else "none",
             "species_token_id": sid if post else -1}
@@ -261,9 +276,11 @@ def dummy_model(variant: str = "post", dim: int = LATENT_DIM) -> tuple[Callable,
             oh = (nb[..., None] == np.arange(6, 11)).reshape(len(r), -1).astype(np.float32)
             outs.append(oh @ Wl)
         lat = np.concatenate(outs, 0)
-        return lat, (np.log1p(np.exp(lat @ Wf)) if variant == "post" else None)
+        return lat, (np.log1p(np.exp(lat @ Wf)) if variant.endswith("post") else None)
 
     fn.latent_dim = dim
+    if variant == "v2_post":
+        fn.track_table = pd.DataFrame({"file_id": [f"dummy{i}" for i in range(N_TRACKS)], "track_mean": 0.0})
     if variant.startswith("v2_"):  # same vocabularies as the real v2 tokenizers (vocab.json): pre uppercase only, post soft-masked
         up, lo = dict(A=6, T=7, C=8, G=9, N=10), dict(A=11, T=12, C=13, G=14, N=15)
         fn.lut = build_lut(up, lo if variant == "v2_post" else None)
@@ -282,7 +299,7 @@ def sha256_file(path: Path, block: int = 1 << 24) -> str:
 def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -> dict:
     """Stream greedy-packed NTv3 windows into chunked float16 HDF5 stores.
 
-    config: variant ('post'|'pre'), output_latent (Path), output_functional (Path, post only), window (65536), batch_windows (1),
+    config: variant ('post'|'pre'), output_latent (Path), output_functional (Path, post only, or v2_post with save_tracks), window (65536), batch_windows (1),
             device, model ((fn, info) for tests), max_motif_mismatch_frac (0.05), log. Never holds N x D in RAM.
     v2 variants are resumable: every `shard_windows` (50) windows are written atomically to <output_latent>.parts/part_*.npz and a
     rerun with the same arguments skips finished shards; the final HDF5 is assembled from the shards (then they are deleted).
@@ -295,13 +312,15 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     n = len(t)
     v2 = variant.startswith("v2_")
     assert not v2 or int(config.get("batch_windows", 1)) == 1, "v2 shards assume one window per forward"
-    fn, info = config.get("model") or (load_model_v2(variant, config.get("device", "cuda"), config.get("dtype", "float32")) if v2
+    save_tracks = bool(config.get("save_tracks", False))
+    assert not save_tracks or variant == "v2_post", "save_tracks is for v2_post"
+    fn, info = config.get("model") or (load_model_v2(variant, config.get("device", "cuda"), config.get("dtype", "float32"), save_tracks) if v2
                                        else load_model(variant, config.get("device", "cuda")))
     lut, c_ids, g_ids = getattr(fn, "lut", _LUT), getattr(fn, "c_ids", [_C]), getattr(fn, "g_ids", [_G])
     ldim = getattr(fn, "latent_dim", LATENT_DIM)
     bw = int(config.get("batch_windows", 1))
     kinds_all = {"latent": ldim, "functional": N_TRACKS}
-    kinds = ["latent", "functional"] if variant == "post" else ["latent"]
+    kinds = ["latent", "functional"] if variant == "post" or save_tracks else ["latent"]
     outs = {k: Path(config[f"output_{k}"]) for k in kinds}
     tmps = {k: p.with_suffix(".tmp.h5") for k, p in outs.items()}
     for p in outs.values():
@@ -324,7 +343,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     peak: dict = {}
     if v2:
         S = int(config.get("shard_windows", 50))
-        ident = dict(n=int(n), window=window, checkpoint=info["checkpoint"], dtype=config.get("dtype", "float32"), shard_windows=S,
+        ident = dict(n=int(n), window=window, checkpoint=info["checkpoint"], dtype=config.get("dtype", "float32"), shard_windows=S, save_tracks=save_tracks,
                      cpg_sha=hashlib.sha1(t.cpg_idx.to_numpy(np.int64).tobytes() + pos.tobytes()).hexdigest())
         parts.mkdir(parents=True, exist_ok=True)
         if (parts / "ident.json").exists():
@@ -359,6 +378,8 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
             rows.append(off)
             spans.append((a, e))
         lat, fun = fn(np.stack(X), rows)
+        if v2 and not save_tracks:
+            fun = None
         bad = not np.isfinite(lat).all() or (fun is not None and not np.isfinite(fun).all())
         if bad:
             raise FloatingPointError(f"non-finite NTv3 output in window batch starting at window {b0}")
@@ -368,10 +389,10 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         r = 0
         for a, e in spans:
             if v2:
-                buf.append((a, e, lat[r : r + e - a].astype(np.float16)))
+                buf.append((a, e, lat[r : r + e - a].astype(np.float16), None if fun is None else fun[r : r + e - a].astype(np.float16)))
             else:
                 dsets["latent"][a:e] = lat[r : r + e - a].astype(np.float16)
-            if fun is not None:
+            if fun is not None and not v2:
                 dsets["functional"][a:e] = fun[r : r + e - a].astype(np.float16)
             r += e - a
         n_done += r
@@ -379,6 +400,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
             tmp = parts / f"part_{b0 // S:05d}.tmp"
             with open(tmp, "wb") as f:
                 np.savez(f, lo=buf[0][0], hi=buf[-1][1], emb=np.concatenate([x[2] for x in buf]),
+                         **({"fun": np.concatenate([x[3] for x in buf])} if save_tracks else {}),
                          stats=np.array([n_motif_bad - snap[0], n_padded_windows - snap[1], n_padded_loci - snap[2]]))
             os.replace(tmp, parts / f"part_{b0 // S:05d}.npz")
             buf, snap = [], (n_motif_bad, n_padded_windows, n_padded_loci)
@@ -398,6 +420,8 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         for pf in sorted(parts.glob("part_*.npz")):
             with np.load(pf) as z:
                 dsets["latent"][int(z["lo"]) : int(z["hi"])] = z["emb"]; covered += int(z["hi"] - z["lo"])
+                if save_tracks:
+                    dsets["functional"][int(z["lo"]) : int(z["hi"])] = z["fun"]
         if covered != n:
             raise RuntimeError(f"shards cover {covered}/{n} loci")
     bad_frac = n_motif_bad / max(n, 1)
@@ -423,11 +447,17 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
                        extraction_mode=f"final deconv-tower embedding ({ldim}-d, 'embedding' output) before LM/bigWig/BED heads, at the CpG base"
                        + (", no species conditioning of the trunk (human token reaches only the skipped head)" if v2 and variant.endswith("post")
                           else ", species=human conditioning" if variant.endswith("post") else ", no conditioning")),
-        "functional": dict(representation="ntv3_post_functional_native", native_dim=N_TRACKS,
-                           extraction_mode="all 7362 human bigWig track outputs (softplus head on the 1536-d latent), raw, at the CpG base"),
+        "functional": dict(representation="ntv3_v2_post_tracks" if v2 else "ntv3_post_functional_native", native_dim=N_TRACKS,
+                           extraction_mode="all 7362 human bigWig track outputs (softplus head on the latent), raw, at the CpG base"
+                           + ("; head applied to the gathered CpG rows (position-wise, rows inside the cropped centre); columns = track_id / <store>.tracks.csv" if v2 else "")),
     }
     summary = {"peak": peak, "n_windows": n_win, "n_windows_with_padding": n_padded_windows, "n_loci_in_padded_windows": n_padded_loci,
                "n_motif_mismatch": n_motif_bad, "n_loci": n}
+    tt = getattr(fn, "track_table", None)
+    if v2 and save_tracks:
+        assert tt is not None and len(tt) == N_TRACKS
+        handles["functional"].create_dataset("track_id", data=tt["file_id"].astype("S32").to_numpy())
+        tt.to_csv(str(outs["functional"]) + ".tracks.csv", index=False)
     for k in outs:
         meta = {**meta_common, **desc[k], "created_utc": datetime.now(timezone.utc).isoformat()}
         handles[k].attrs.update({a: (v if v is not None else "") for a, v in meta.items()})

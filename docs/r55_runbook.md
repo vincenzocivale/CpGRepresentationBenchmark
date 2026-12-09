@@ -41,6 +41,14 @@ With the full 7,362-track head (not used here: `track_indices=[0]`) post would n
 Projections, nothing measured on a GPU. Anchor: the v1 post extraction on hal's A100 (fp32, TF32 off) ran 8.6 h for 47,614 windows of 64 kb, about 10 TFLOP/s effective; other classes scale by fp32 peak
 (A100 19.5, L40S 91.6, RTX PRO 5000 ~70 TFLOP/s) at 30-50% efficiency; bf16 assumes 2.5-4x over fp32. The extractor logs the real `gpu_mem_gb` after the first window: check it in the smoke run.
 
+## 0c. Predicted tracks for Fig 4d (added 2026-12-09, Vincenzo: v2_post also writes the 7,362 tracks, same pass, bf16)
+`--save-tracks --out-tracks <h5>` (v2_post only): the model's own `bigwig_head` (FiLM layer norm + linear + softplus, human species token) is applied to the CpG rows gathered from the
+decoder embedding (the head is position-wise and every CpG lies in the cropped centre 327,680..720,896), so no 393,216 x 7,362 tensor is built (+0.05 GB GPU at most). Same shards (`fun` in each
+`part_*.npz`), same resume (the run identity includes `save_tracks`: shards of a run with tracks are refused without it and vice versa), atomic writes. The embedding store is bit-identical with or without tracks.
+Store: `<out-tracks>` float16 `embedding` (408,399 x 7,362 = 6.0 GB), `cpg_idx`, `chromosome`, `coordinate` (same rows/order as the latent store), `track_id` (7,362 file ids = column order, hg38 head order),
+sidecars `<out-tracks>.json` and `<out-tracks>.tracks.csv` (file_id, track_mean, biosample_type, tissue, assay, strand, experiment_target, species, dataset). Values are softplus outputs (v1 `functional_native` convention).
+CPU check (hal, fp32, window 0): tracks at the CpG rows vs the model's own `bigwig_tracks_logits[:, row - 327,680]`: max |diff| 7e-7 (float32 rounding; gathered vs full-matrix matmul); window 1 (693 CpGs): see journal. Unit test `test_v2_save_tracks_shards_resume_and_default_unchanged`.
+
 ## 1. GPU extraction (any machine with >= 40 GB free GPU memory; see the table in the report)
 Bundle on hal: `/data2/home/vcivale/bundles/ntv3v2_r55/` (code.tar.gz, hg38.fa.gz 0.9 GB, hg38.fa.fai, array_cpg_map.parquet 8 MB, hf_models.tar 5.4 GB, SHA256SUMS, setup.sh).
 Copy it (machines that cannot reach hal: through the iMac). Before launching on a shared machine: check that the GPU has no foreign (or invisible container) processes, pick it with `CUDA_VISIBLE_DEVICES=<n>`
@@ -52,6 +60,7 @@ cd ~/ntv3v2_r55; export PYTHONPATH=$PWD/src HF_HOME=$PWD/hf HF_HUB_OFFLINE=1
 python scripts/build_ntv3_post_embedding.py --variant v2_post --first-windows 3 --out /tmp/smoke_v2_post.h5 --dtype float32
 # full runs, one after the other (the machine's own GPU lock if it has one)
 python scripts/build_ntv3_post_embedding.py --variant v2_post --out data/cache/representations/ntv3_v2_post_latent_1mb.h5 --dtype float32 --min-free-mib 36000 2>&1 | tee ntv3_v2_post.log
+# add  --save-tracks --out-tracks data/cache/representations/ntv3_v2_post_tracks_1mb.h5  to the v2_post command to also write the 7,362 tracks (decision 2026-12-09: yes, with --dtype bfloat16 on one dune A100)
 python scripts/build_ntv3_post_embedding.py --variant v2_pre  --out data/cache/representations/ntv3_v2_pre_latent_1mb.h5  --dtype float32 --min-free-mib 36000 2>&1 | tee ntv3_v2_pre.log
 ```
 Progress lines: `<n>/408399 loci, <k>/5926 windows` every 200 windows (the ETA is read from these). `--dtype bfloat16` = autocast (CPU test: row cosine 0.999996 vs fp32, relative L2 error 0.28%);
@@ -138,6 +147,6 @@ Probes and fixed-fold analyses are deterministic (frozen chromosome folds, boots
 * **Layer sweep (Supp. Fig, NTv3-pre only)**: 51,016 CpGs = 3,085 windows at 1 Mb (52% of the main extraction) and per-layer hooks the extractor does not have (v1: `build_ntv3_layer_embeddings.py`); CPU probes `r17_layer_probe.py` afterwards.
 * **Embedding split (Fig 4c, NTv3-post, 1 seed)**: `r26_step2_split.py --arm ntv3_v2_post` (CPU, PCA-512 + ridge on measured chromatin, ~1 h) then 2 evaluation-network runs (enc128, orth128) = ~7 h GPU.
 * **Feature groups (Fig 4d, NTv3-post)**: part (a) CPU from the latent store; part (b) needs the model's 7,362 predicted tracks at the CpG rows (v1 `ntv3_post_functional_native`): this extractor does not write them.
-  Adding them to the same pass is cheap (head on the read rows, +6 GB store); a later second pass would cost as much as the main extraction: decide before the full run.
+  Decided 2026-12-09: written in the same pass, `--save-tracks` (section 0c); part (b) reads `ntv3_v2_post_tracks_1mb.h5`.
 * After the test read (CPU, scripts recompute all arms, so give them the v2 root or `--extra-arms`): Fig 2d-f per-type skill / type prior (`r18_within_type_gain.py`), error anatomy, tables of `r36_caduceus_test_tables.py` (clone it).
 * Supplementary (EWAS `scripts/ewas_v3/posthoc_foundation.py`, bioval, replication timing in r25, GSE90496 zero-shot): arms resolve through `embedding_eval.load_arm_specs` (registered); not prepared.
