@@ -1,0 +1,34 @@
+# POST-HOC NTv3 v2 latent arms, 1 Mb (auto-written by scripts/register_ntv3_v2_arms.py)
+arms:
+- id: ntv3_v2_pre
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: gLM
+  store_h5: data/cache/representations/ntv3_v2_pre_latent_1mb.h5
+  sha256: f881416cc48e3ae6832f6d8dca0c91aafc4a35ae0988ece7e4f49fd2d190f915
+  dim: 1024
+  dtype: float16
+  provenance:
+    source: InstaDeepAI/NTv3_pretrained decoder 'embedding' (1024-d) at the CpG cytosine,
+      1 bp, 1,048,576 bp window
+    supervision: self-supervised sequence-only pre-training (revised NTv3 backbone;
+      no functional-track supervision)
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38
+- id: ntv3_v2_post
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: sequence_to_function
+  store_h5: data/cache/representations/ntv3_v2_post_latent_1mb.h5
+  sha256: b4e41911a2f2106e1ecd9809fe076cd6972342ce2d22a523f0a6274764b47017
+  dim: 1024
+  dtype: float16
+  provenance:
+    source: InstaDeepAI/NTv3_tracks_1mb decoder 'embedding' (1024-d) at the CpG cytosine,
+      1 bp, 1,048,576 bp window
+    supervision: supervised on 16,262 functional genomics tracks only (revised NTv3
+      tracks model, 1 Mb); species=human at the head only
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38
