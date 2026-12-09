@@ -9,12 +9,13 @@ Outputs in outputs/unseen_chr20_22/:
   python scripts/hal/unseen_loci_summary.py
 """
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "outputs/unseen_chr20_22"
+OUT = ROOT / os.environ.get("UNSEEN_OUT", "outputs/unseen_chr20_22")  # R55: UNSEEN_OUT=outputs/ntv3_v2/unseen_chr20_22 summarises only the v2 runs
 
 
 def main():
@@ -35,9 +36,12 @@ def main():
 
     pp = []
     for f in [OUT / "probe_prior/results.csv", *sorted((OUT / "probe_prior").glob("seed_*/results.csv"))]:
+        if not f.exists():  # no probe-prior run under UNSEEN_OUT (R55)
+            continue
         seed = 17 if f.parent.name == "probe_prior" else int(f.parent.name[5:])
         pp.append(pd.read_csv(f).assign(seed=seed))
-    pd.concat(pp).to_csv(OUT / "summary_probe_prior.csv", index=False)
+    if pp:
+        pd.concat(pp).to_csv(OUT / "summary_probe_prior.csv", index=False)
 
     u = d[(d.view == "unseen") & (d.mask_fraction == 0.5)]
     print(u.pivot(index="arm", columns="seed", values="mac_pcc").round(3).to_string())

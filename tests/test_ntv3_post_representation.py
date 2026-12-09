@@ -127,7 +127,7 @@ def test_v2_dummy_dim_lut_and_softmask(fasta, tmp_path):
     s = N.extract_locus_representation(table(), fasta, cfg)
     assert s["n_motif_mismatch"] == 0 and "sha256_functional" not in s
     with h5py.File(cfg["output_latent"]) as a:
-        assert a["embedding"].shape == (6, 1024) and a.attrs["representation"] == "ntv3v2_post_latent_1mb" and a.attrs["native_dim"] == 1024
+        assert a["embedding"].shape == (6, 1024) and a.attrs["representation"] == "ntv3_v2_post" and a.attrs["native_dim"] == 1024
     lut = N.build_lut(dict(A=1, C=2, G=3, T=4, N=5), dict(A=11, C=12, G=13, T=14, N=15))
     assert [int(lut[ord(c)]) for c in "AcgTnX"] == [1, 12, 13, 4, 15, 5]
     assert int(N.build_lut(dict(A=1, C=2, G=3, T=4, N=5))[ord("c")]) == 2  # uppercase-only vocab folds lowercase
@@ -135,3 +135,38 @@ def test_v2_dummy_dim_lut_and_softmask(fasta, tmp_path):
 
 def test_v2_1mb_window_rule():
     assert N.center_len(N.V2_WINDOW) == 393_216 and N.margin(N.V2_WINDOW) == 327_680 and N.V2_WINDOW % 128 == 0
+
+
+def test_v2_resume_matches_uninterrupted_and_guards(fasta, tmp_path):
+    def counting(fail_at=None):
+        fn, info = N.dummy_model("v2_post", N.V2_LATENT_DIM)
+        calls = []
+
+        def f(tok, rows):
+            if fail_at is not None and len(calls) == fail_at:
+                raise KeyboardInterrupt("simulated kill")
+            calls.append(1)
+            return fn(tok, rows)
+        f.latent_dim = fn.latent_dim
+        return (f, info), calls
+
+    def cfg(name, model, shard=2):
+        return dict(variant="v2_post", output_latent=tmp_path / f"{name}.h5", window=W, model=model, shard_windows=shard)
+
+    m, calls = counting()
+    ref = N.extract_locus_representation(table(), fasta, cfg("ref", m))
+    assert len(calls) == 5 and not (tmp_path / "ref.h5.parts").exists()  # 5 windows, shards removed after assembly
+    m, _ = counting(fail_at=3)
+    with pytest.raises(KeyboardInterrupt):
+        N.extract_locus_representation(table(), fasta, cfg("res", m))
+    assert not (tmp_path / "res.h5").exists() and len(list((tmp_path / "res.h5.parts").glob("part_*.npz"))) == 1
+    m, calls = counting()
+    res = N.extract_locus_representation(table(), fasta, cfg("res", m))
+    assert len(calls) == 3 and res["n_windows"] == 5 and "sha256_latent" in res  # shard 0 (2 windows) skipped
+    with h5py.File(tmp_path / "ref.h5") as a, h5py.File(tmp_path / "res.h5") as b:
+        assert np.array_equal(a["embedding"][:], b["embedding"][:]) and (a["embedding"][:] != 0).any(1).all()
+    m, _ = counting(fail_at=1)  # a stale shard dir from another run (different shard size) must not be mixed in
+    with pytest.raises(KeyboardInterrupt):
+        N.extract_locus_representation(table(), fasta, cfg("mix", m))
+    with pytest.raises(RuntimeError, match="different run"):
+        N.extract_locus_representation(table(), fasta, cfg("mix", counting()[0], shard=3))

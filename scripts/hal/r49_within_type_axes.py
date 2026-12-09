@@ -28,7 +28,7 @@ ARMS = ["composition", "regulatory_raw2492", "cpgpt_large_locus", "deepcpg_dna_l
         "ntv3_post_latent_native", "alphagenome_locus", "enformer_latent_native", "sei_latent_native"]
 GROUP = {"composition": "composition", "regulatory_raw2492": "measured chromatin", "cpgpt_large_locus": "methylation model", "deepcpg_dna_locus": "methylation model",
          "ntv3_pre_latent_native": "genomic FM", "caduceus_ph_locus": "genomic FM", "ntv3_post_latent_native": "S2F", "alphagenome_locus": "S2F",
-         "enformer_latent_native": "S2F", "sei_latent_native": "S2F"}
+         "enformer_latent_native": "S2F", "sei_latent_native": "S2F", "ntv3_v2_pre": "genomic FM", "ntv3_v2_post": "S2F"}  # v2 arms only via --arms (R55)
 ROOT = S.OUT / S.name("r49")
 V1 = S.OUT / "within_type_axes_v1"  # first run of the type centring (same code path); self-check target
 
@@ -149,7 +149,7 @@ def ci(r):
     return float(np.percentile(r, 2.5)), float(np.percentile(r, 97.5))
 
 
-def summary(C=("global", "type")):
+def summary(C=("global", "type"), table_only=False):
     A, B = C
     U, ids, ok, cols = setup(); M = {}
     for c in C:
@@ -180,16 +180,20 @@ def summary(C=("global", "type")):
                                  axes_ci_above0=int((lo_ax > 0).sum()), top_axis=int(np.argmax(ipt)) + 1, top_axis_share=float(ipt.max() / ipt.sum()) if ipt.sum() > 0 else np.nan,
                                  top2_share=float(np.sort(ipt)[-2:].sum() / ipt.sum()) if ipt.sum() > 0 else np.nan, min_leave_one_axis_out=float(min(loo)),
                                  **{f"inc_pc{j + 1}": ipt[j] for j in range(10)}))
-                for arm2 in ARMS:
+                for arm2 in ([] if table_only else ARMS):
                     if arm2 <= arm:
                         continue
                     d = (pts[c, ts, arm, "resid"] - pts[c, ts, arm2, "resid"]).mean(0); dp = (pts[c, ts, arm, "resid", "pt"] - pts[c, ts, arm2, "resid", "pt"]).mean()
                     pair.append(dict(centring=c, tset=ts, A=arm, B=arm2, inc_A_minus_B=dp, lo=ci(d)[0], hi=ci(d)[1]))
+            if table_only:
+                continue
             g = {k: [a for a in ARMS if GROUP[a] == k] for k in set(GROUP.values())}
             gm = lambda k, key: np.mean([pts[(c, ts, a, "resid") + key] for a in g[k]], 0)  # noqa: E731
             for k in ("genomic FM", "methylation model", "measured chromatin", "composition"):
                 d = (gm("S2F", ()) - gm(k, ())).mean(0); dp = (gm("S2F", ("pt",)) - gm(k, ("pt",))).mean()
                 pair.append(dict(centring=c, tset=ts, A="S2F (mean of 4)", B=k, inc_A_minus_B=dp, lo=ci(d)[0], hi=ci(d)[1]))
+    if table_only:  # R55: per-arm table (increment + CI) for a --arms subset; no group / paired / delta tables
+        pd.DataFrame(rows).to_csv(ROOT / "table.csv", index=False); return
     for ts in ("raw", "std"):
         for arm in ARMS + ["S2F (mean of 4)"]:
             sel = [arm] if arm in ARMS else [a for a in ARMS if GROUP[a] == "S2F"]
@@ -240,5 +244,10 @@ def summary(C=("global", "type")):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--centring", choices=["type", "global"]); ap.add_argument("--summary", action="store_true"); a = ap.parse_args()
-    summary() if a.summary else run(a.centring)  # R51 calls summary(("type", "purity")) with ROOT = r51
+    ap = argparse.ArgumentParser(); ap.add_argument("--centring", choices=["type", "global"]); ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--arms", nargs="*", help="R55: only these arms (names as in ARMS/GROUP or the registered ntv3_v2_* arms)")
+    ap.add_argument("--table-only", action="store_true", help="with --summary and --arms: write only table.csv for those arms")
+    a = ap.parse_args()
+    if a.arms:
+        ARMS[:] = a.arms
+    summary(table_only=a.table_only) if a.summary else run(a.centring)  # R51 calls summary(("type", "purity")) with ROOT = r51

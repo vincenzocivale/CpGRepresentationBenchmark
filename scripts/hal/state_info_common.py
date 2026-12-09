@@ -34,9 +34,12 @@ ARMS = {
 # R34 Caduceus-Ph (built by scripts/build_caduceus_embedding.py, which writes configs/posthoc/caduceus_arms.yaml): joins the arm list once its store exists
 if (ROOT / "configs/posthoc/caduceus_arms.yaml").exists():
     ARMS["caduceus_ph_locus"] = 131072
+# R55 NTv3 v2 (revised checkpoints, 1 Mb): joined once scripts/register_ntv3_v2_arms.py has written the yaml; v1 entries untouched
+if (ROOT / "configs/posthoc/ntv3_v2_arms.yaml").exists():
+    ARMS.update({"ntv3_v2_pre": 1048576, "ntv3_v2_post": 1048576})
 ENCODE = ("regulatory_raw2492", "regulatory_histone_dnase_v1")  # reference arms (ENCODE peak tracks, no sequence model)
 FAMILY = {"sei_latent_native": "S2F", "enformer_latent_native": "S2F", "alphagenome_locus": "S2F", "ntv3_post_latent_native": "S2F",
-          "ntv3_pre_latent_native": "gLM", "caduceus_ph_locus": "gLM", "cpgpt_large_locus": "methylation FM", "deepcpg_dna_locus": "methylation FM",
+          "ntv3_pre_latent_native": "gLM", "caduceus_ph_locus": "gLM", "ntv3_v2_pre": "gLM", "ntv3_v2_post": "S2F", "cpgpt_large_locus": "methylation FM", "deepcpg_dna_locus": "methylation FM",
           "regulatory_raw2492": "ENCODE", "regulatory_histone_dnase_v1": "ENCODE"}
 THREADS = int(os.environ.get("OMP_NUM_THREADS", "4"))
 

@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import shutil
 from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
@@ -218,21 +220,23 @@ def load_model_v2(variant: str, device: str = "cuda", dtype: str = "float32"):
     if post:
         meta = _json.load(open(hf_hub_download(repo, "track_metadata.json")))
         sid = int(meta["species_vocabulary"][SPECIES])
-    ac = dict(device_type="cuda", dtype=getattr(torch, dtype), enabled=dtype != "float32")
+    ac = dict(device_type=torch.device(device).type, dtype=getattr(torch, dtype), enabled=dtype != "float32")
+    one_track = torch.zeros(1, dtype=torch.long, device=device)  # head computed for 1 track only (output unused): no 7,362 x 393,216 tensor
 
     @torch.no_grad()
     def fn(tokens: np.ndarray, rows: list[np.ndarray]):
         x = torch.from_numpy(tokens.astype(np.int64)).to(device)
         with torch.autocast(**ac):
-            if post:
-                out = model(input_ids=x, conditions_tokens=[torch.full((x.shape[0],), sid, device=device)])
+            if post:  # trunk is not species-conditioned in v2 (enable_trunk_conditioning false): the token only reaches the head
+                out = model(input_ids=x, conditions_tokens=[torch.full((x.shape[0],), sid, device=device)], skip_lm_head=True,
+                            skip_bed_head=True, track_indices=one_track)
             else:
                 out = model(input_ids=x, skip_lm_head=True)
         emb = out["embedding"]  # (B, L, 1024) decoder output
         lat = torch.cat([emb[i, torch.as_tensor(r, device=device)] for i, r in enumerate(rows)], 0)
         return lat.float().cpu().numpy(), None
 
-    fn.lut, fn.c_ids, fn.g_ids, fn.latent_dim = lut, cg[0], cg[1], V2_LATENT_DIM
+    fn.lut, fn.c_ids, fn.g_ids, fn.latent_dim, fn.model = lut, cg[0], cg[1], V2_LATENT_DIM, model
     info = {"checkpoint": repo, "code_repo": V2_PRE_ID, "torch_version": str(torch.__version__), "transformers_version": _pkg_version("transformers"),
             "inference_dtype": dtype + (" (TF32 disabled)" if dtype == "float32" else " autocast"), "species": SPECIES if post else "none",
             "species_token_id": sid if post else -1}
@@ -261,6 +265,10 @@ def dummy_model(variant: str = "post", dim: int = LATENT_DIM) -> tuple[Callable,
         return lat, (np.log1p(np.exp(lat @ Wf)) if variant == "post" else None)
 
     fn.latent_dim = dim
+    if variant.startswith("v2_"):  # same vocabularies as the real v2 tokenizers (vocab.json): pre uppercase only, post soft-masked
+        up, lo = dict(A=6, T=7, C=8, G=9, N=10), dict(A=11, T=12, C=13, G=14, N=15)
+        fn.lut = build_lut(up, lo if variant == "v2_post" else None)
+        fn.c_ids, fn.g_ids = (np.array([8, 13]), np.array([9, 14])) if variant == "v2_post" else (np.array([8]), np.array([9]))
     return fn, {"checkpoint": "dummy", "checkpoint_revision": "none", "inference_dtype": "float32"}
 
 
@@ -277,6 +285,8 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
 
     config: variant ('post'|'pre'), output_latent (Path), output_functional (Path, post only), window (65536), batch_windows (1),
             device, model ((fn, info) for tests), max_motif_mismatch_frac (0.05), log. Never holds N x D in RAM.
+    v2 variants are resumable: every `shard_windows` (50) windows are written atomically to <output_latent>.parts/part_*.npz and a
+    rerun with the same arguments skips finished shards; the final HDF5 is assembled from the shards (then they are deleted).
     """
     log = config.get("log", lambda *_: None)
     variant = config.get("variant", "post")
@@ -285,6 +295,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     t = prepare_table(cpg_table)
     n = len(t)
     v2 = variant.startswith("v2_")
+    assert not v2 or int(config.get("batch_windows", 1)) == 1, "v2 shards assume one window per forward"
     fn, info = config.get("model") or (load_model_v2(variant, config.get("device", "cuda"), config.get("dtype", "float32")) if v2
                                        else load_model(variant, config.get("device", "cuda")))
     lut, c_ids, g_ids = getattr(fn, "lut", _LUT), getattr(fn, "c_ids", [_C]), getattr(fn, "g_ids", [_G])
@@ -298,6 +309,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         p.parent.mkdir(parents=True, exist_ok=True)
         if p.exists():
             raise FileExistsError(f"{p} exists; refusing to overwrite")
+    parts = outs["latent"].parent / (outs["latent"].name + ".parts") if v2 else None
     handles = {k: h5py.File(tmps[k], "w") for k in kinds}
     dsets = {}
     for k, h in handles.items():
@@ -311,7 +323,24 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
     n_win, n_padded_windows, n_padded_loci, n_motif_bad, n_done = len(plan), 0, 0, 0, 0
     mg = margin(window)
     peak: dict = {}
+    if v2:
+        S = int(config.get("shard_windows", 50))
+        ident = dict(n=int(n), window=window, checkpoint=info["checkpoint"], dtype=config.get("dtype", "float32"), shard_windows=S,
+                     cpg_sha=hashlib.sha1(t.cpg_idx.to_numpy(np.int64).tobytes() + pos.tobytes()).hexdigest())
+        parts.mkdir(parents=True, exist_ok=True)
+        if (parts / "ident.json").exists():
+            if json.loads((parts / "ident.json").read_text()) != ident:
+                raise RuntimeError(f"{parts} belongs to a different run (registry/window/checkpoint/dtype/shard size): delete it or change --out")
+        else:
+            (parts / "ident.json").write_text(json.dumps(ident))
+        for pf in parts.glob("part_*.npz"):  # stats of finished shards
+            with np.load(pf) as z:
+                n_motif_bad += int(z["stats"][0]); n_padded_windows += int(z["stats"][1]); n_padded_loci += int(z["stats"][2]); n_done += int(z["hi"] - z["lo"])
+        buf, snap = [], (n_motif_bad, n_padded_windows, n_padded_loci)
     for b0 in range(0, n_win, bw):
+        if v2:
+            if (parts / f"part_{b0 // S:05d}.npz").exists():
+                continue
         X, rows, spans = [], [], []
         for (a, e, c0) in plan[b0 : b0 + bw]:
             start = window_start(c0, window)
@@ -339,12 +368,22 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
             raise FloatingPointError("value exceeds float16 range")
         r = 0
         for a, e in spans:
-            dsets["latent"][a:e] = lat[r : r + e - a].astype(np.float16)
+            if v2:
+                buf.append((a, e, lat[r : r + e - a].astype(np.float16)))
+            else:
+                dsets["latent"][a:e] = lat[r : r + e - a].astype(np.float16)
             if fun is not None:
                 dsets["functional"][a:e] = fun[r : r + e - a].astype(np.float16)
             r += e - a
         n_done += r
-        if b0 == 0:
+        if v2 and ((b0 + bw) // S != b0 // S or b0 + bw >= n_win):  # last window of a shard: atomic write
+            tmp = parts / f"part_{b0 // S:05d}.tmp"
+            with open(tmp, "wb") as f:
+                np.savez(f, lo=buf[0][0], hi=buf[-1][1], emb=np.concatenate([x[2] for x in buf]),
+                         stats=np.array([n_motif_bad - snap[0], n_padded_windows - snap[1], n_padded_loci - snap[2]]))
+            os.replace(tmp, parts / f"part_{b0 // S:05d}.npz")
+            buf, snap = [], (n_motif_bad, n_padded_windows, n_padded_loci)
+        if not peak:
             try:
                 import torch
                 peak["gpu_mem_gb"] = torch.cuda.max_memory_allocated() / 1e9
@@ -355,13 +394,20 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
             log(f"first batch done; peak {peak}")
         if (b0 // bw) % 200 == 0:
             log(f"{n_done}/{n} loci, {min(b0 + bw, n_win)}/{n_win} windows, motif_bad={n_motif_bad}")
+    if v2:  # assemble the store from the shards (all windows are covered: a shard missing here would leave zero rows)
+        covered = 0
+        for pf in sorted(parts.glob("part_*.npz")):
+            with np.load(pf) as z:
+                dsets["latent"][int(z["lo"]) : int(z["hi"])] = z["emb"]; covered += int(z["hi"] - z["lo"])
+        if covered != n:
+            raise RuntimeError(f"shards cover {covered}/{n} loci")
     bad_frac = n_motif_bad / max(n, 1)
     if bad_frac > config.get("max_motif_mismatch_frac", 0.05):
         for h in handles.values():
             h.close()
         raise RuntimeError(f"coordinate audit failed: {n_motif_bad}/{n} CpG motif mismatches (genome build/offset problem)")
     meta_common = dict(
-        n_loci=int(n), genome_build=GENOME_BUILD, source=info["checkpoint"], context_length=window, resolution_bp=1,
+        n_loci=int(n), genome_build=GENOME_BUILD, source=info["checkpoint"], fasta=str(config.get("fasta_id", "")), context_length=window, resolution_bp=1,
         read_region_bp=center_len(window), min_context_each_side_bp=mg,
         coordinate_convention="1-based position of CpG cytosine; read at that single base (0-based index pos-1)",
         pooling_rule="no pooling: value at the single base of the cytosine (1 bp resolution)",
@@ -374,7 +420,7 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         **dict(info),
     )
     desc = {
-        "latent": dict(representation=f"ntv3v2_{variant[3:]}_latent_1mb" if v2 else f"ntv3_{variant}_latent_native", native_dim=ldim,
+        "latent": dict(representation=f"ntv3_{variant}" if v2 else f"ntv3_{variant}_latent_native", native_dim=ldim,
                        extraction_mode=f"final deconv-tower embedding ({ldim}-d, 'embedding' output) before LM/bigWig/BED heads, at the CpG base"
                        + (", species=human conditioning" if variant.endswith("post") else ", no conditioning")),
         "functional": dict(representation="ntv3_post_functional_native", native_dim=N_TRACKS,
@@ -390,4 +436,6 @@ def extract_locus_representation(cpg_table: pd.DataFrame, fasta, config: dict) -
         meta["sha256"] = sha256_file(outs[k])
         outs[k].with_suffix(outs[k].suffix + ".json").write_text(json.dumps(meta, indent=2, default=str))
         summary[f"sha256_{k}"] = meta["sha256"]
+    if v2:
+        shutil.rmtree(parts)
     return summary
