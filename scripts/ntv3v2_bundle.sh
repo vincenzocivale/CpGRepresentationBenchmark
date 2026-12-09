@@ -10,10 +10,10 @@ build)
   # code: package, extractor, its test, pins, runbook (tracked files of HEAD only)
   git archive --format=tar.gz -o "$OUT/code.tar.gz" HEAD src pyproject.toml scripts/build_ntv3_post_embedding.py scripts/ntv3v2_bundle.sh \
       tests/test_ntv3_post_representation.py tests/test_register_ntv3_v2_arms.py docs/r55_runbook.md docs/r55_requirements.txt
-  cp data/cpg/registries/array_cpg_map.parquet "$OUT/"                                  # 408,399 CpGs (cpg_idx, chr, pos)
-  cp data/external/reference/hg38.fa.gz data/external/reference/hg38.fa.fai "$OUT/"     # UCSC hg38, soft-masked (v2_post needs the lowercase)
+  [ -f "$OUT/array_cpg_map.parquet" ] || cp data/cpg/registries/array_cpg_map.parquet "$OUT/"                                  # 408,399 CpGs (cpg_idx, chr, pos)
+  [ -f "$OUT/hg38.fa.gz" ] || cp data/external/reference/hg38.fa.gz data/external/reference/hg38.fa.fai "$OUT/"     # UCSC hg38, soft-masked (v2_post needs the lowercase)
   H=${HF_HOME:-$HOME/.cache/huggingface}/hub                                            # both checkpoints + remote code, no jax weights
-  tar cf "$OUT/hf_models.tar" -C "$H" models--InstaDeepAI--NTv3_pretrained models--InstaDeepAI--NTv3_tracks_1mb
+  [ -f "$OUT/hf_models.tar" ] || tar cf "$OUT/hf_models.tar" -C "$H" models--InstaDeepAI--NTv3_pretrained models--InstaDeepAI--NTv3_tracks_1mb
   { echo '#!/bin/bash'; echo 'exec bash "$(dirname "$0")/ntv3v2_bundle.sh" setup "$@"'; } > "$OUT/setup.sh"
   cp scripts/ntv3v2_bundle.sh "$OUT/"
   (cd "$OUT" && sha256sum code.tar.gz array_cpg_map.parquet hg38.fa.gz hg38.fa.fai hf_models.tar > SHA256SUMS)
