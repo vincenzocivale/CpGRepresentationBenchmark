@@ -1,0 +1,64 @@
+{
+ "policy": "tcga_ntv3v2_freeze_v1",
+ "created_utc": "2026-12-10T19:09:20Z",
+ "freeze_state": "final",
+ "test_set_authorized": true,
+ "authorization": "Vincenzo Civale, explicit ok in the project chat 2026-12-10 (relayed by the project lead); R55 one test read, seed 17",
+ "checkpoint": "best.pt (min validation MSE at mask 0.50, 120 epochs, selected before any test read)",
+ "shared_files": {
+  "scripts/hal/ntv3v2_test_eval.py": "323964da786daeeae10dd3fc533305e22e5f7dd8759285135198a60063cac844",
+  "scripts/run_b1b2_arm.py": "cfcfdceb34dc45b07cb52ea6ef165d077ec7851b88f6e4607108d0195a2c8be1",
+  "scripts/run_masking_benchmark.py": "96cf5a1150ddd86f101d3109be5416a18552891a33b6883d7df67763022a7f0a",
+  "src/cpg_repr_benchmark/experiments/ntv3v2_gate.py": "c1bffc827366c71d6a150aea4e18eb185e82e24d7daabe7cdc99f81f57d54edb",
+  "src/cpg_repr_benchmark/experiments/eval_layout.py": "9083d61e0e6bb552b6c3c483d2b908f2fbfe0ed16bac5823b11d65014756dff6",
+  "src/cpg_repr_benchmark/experiments/test_confirmation_v2.py": "5048b7c04469e8759b091c87912e6e44467358267bd05d3dd1b7c40a885dfd32",
+  "src/cpg_repr_benchmark/experiments/guards.py": "ee34a10271ac112085eac0886b881e3973cb2b4313555ba0cccc1f2f9eb73275",
+  "src/cpg_repr_benchmark/representations/baselines.py": "4c44e8751719f6a7fda468ff80e51a0612480ab2d2af6556910b242ea6be3ee1",
+  "src/cpg_repr_benchmark/representations/resolver.py": "b8101e594ce682c9c5f9788c9c2e4b94419d59a678ffcd2f58fc4452b524703f",
+  "src/cpg_repr_benchmark/representations/hdf5_store.py": "a0d84254181bbef447dfdca9fd8c182b837acb31338435cfaf049f6621e3e186",
+  "src/cpg_repr_benchmark/training/engine.py": "da9597381aaaef487b59d3224305260a83df3a8830cf402e786fca4b03e44f41",
+  "src/cpg_repr_benchmark/data/splits.py": "c8672313e2772d162550908769ec80e7a409bf2dd6d2fdf5ff30e1c374ffbb3b",
+  "src/cpg_repr_benchmark/data/masking.py": "838c5460d2d2fbd48a60dc672476db29d0612275361c5586d55a93c3ee7037a5",
+  "src/cpg_repr_benchmark/models/model.py": "f175376324699de5e35bef4399faa696c6eb93c3f4aac6c234667f1227d7d887",
+  "outputs/encode_atlas_v1/patients.npz": "73add7f52e3481bd64fd7f247aef276524244b8c257efe4fb577d41327f24d11",
+  "outputs/encode_atlas_v1/loci_seen.npz": "f135a589d4e9c5b7527a81275b3ec943efbae6a479c46bc0907e67adcbf9d07a"
+ },
+ "runs": {
+  "ntv3_v2_pre__seed17": {
+   "arm": "ntv3_v2_pre",
+   "seed": 17,
+   "run_dir": "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31",
+   "best_epoch": 116,
+   "eval_config": "configs/experiments/test_ntv3_v2_v1/ntv3_v2_pre__seed17.yaml",
+   "validation_mse_mask050": 0.01883072406053543,
+   "eval_config_canonical_sha256": "c0a2cd667986e4ce79d98169f5e783131f9b07c90bc8d206806176b1679597b0",
+   "files": {
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31/checkpoints/best.pt": "a67f35448c52f9241778053df7d070ed085cd71a3b00a57615843834a3d6a3cb",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31/resolved_config.yaml": "79bde1643ae359ad44780e23fe3ad35e7daadb662ef410d65e2b75e7db5a54e8",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31/patient_split.npz": "7985553b225c3431882251c61b2d512bfa579b18f3cd1f1c2b68123def9f5b9d",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31/locus_split.npz": "93b778717fefc1ff80ce8b13343408bfe28e3e8e98170ab23b6b3dc113eb5bdf",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_pre/native_frozen/seed_17/20261209T215051Z-2c2b973d31/prior_logit.npy": "1fa46523017c75d8e31a2957c2c5a48d2d203424efb96c81b2f0c36fc7db2641",
+    "data/cache/representations/ntv3_v2_pre_latent_1mb.h5": "f881416cc48e3ae6832f6d8dca0c91aafc4a35ae0988ece7e4f49fd2d190f915",
+    "configs/experiments/test_ntv3_v2_v1/ntv3_v2_pre__seed17.yaml": "3e3858c6b95a6b282177f5384a169c976c8fd72977780f32f4b217f09f322c87"
+   }
+  },
+  "ntv3_v2_post__seed17": {
+   "arm": "ntv3_v2_post",
+   "seed": 17,
+   "run_dir": "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882",
+   "best_epoch": 116,
+   "eval_config": "configs/experiments/test_ntv3_v2_v1/ntv3_v2_post__seed17.yaml",
+   "validation_mse_mask050": 0.013947061263024807,
+   "eval_config_canonical_sha256": "ce76ef3b44fef82c2c45d203229303ece005b09553bc0a809e119e4f5cf4db98",
+   "files": {
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882/checkpoints/best.pt": "5adbd7f4fc8e41898398bd71e9afe0c455ebd21d81f1a89fad3b1159da59e200",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882/resolved_config.yaml": "b04d6934f7ef689b2d9308bf9865f0cf4f4d442004d7065154ea1ce55c87d825",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882/patient_split.npz": "7985553b225c3431882251c61b2d512bfa579b18f3cd1f1c2b68123def9f5b9d",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882/locus_split.npz": "93b778717fefc1ff80ce8b13343408bfe28e3e8e98170ab23b6b3dc113eb5bdf",
+    "outputs/ntv3_v2/masking/benchmark/masking/tcga_array_genomewide/ntv3_v2_post/native_frozen/seed_17/20261210T031639Z-f731b43882/prior_logit.npy": "1fa46523017c75d8e31a2957c2c5a48d2d203424efb96c81b2f0c36fc7db2641",
+    "data/cache/representations/ntv3_v2_post_latent_1mb.h5": "b4e41911a2f2106e1ecd9809fe076cd6972342ce2d22a523f0a6274764b47017",
+    "configs/experiments/test_ntv3_v2_v1/ntv3_v2_post__seed17.yaml": "fd2b154dc41e6bd3910dee7b259dc75e5160d41f8cf09836f646662caa270204"
+   }
+  }
+ }
+}
