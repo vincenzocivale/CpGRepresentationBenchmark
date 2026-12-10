@@ -289,9 +289,9 @@ def functional_groups(store_name):
         hist = (kind == "CHIP") & name.str.match(r"^H[1-4]")
         G = {"dnase_atac": kind.isin(["DNASE", "ATAC"]), "histone": hist, "tf": (kind == "CHIP") & ~hist, "cage": kind == "CAGE"}
         assert sum(int(v.sum()) for v in G.values()) == len(t) == 5313
-    elif store_name in ("sei_functional_native", "ntv3_post_functional_native"):  # R52: groups from scripts/hal/r52_build_tracks.py
+    elif store_name in ("sei_functional_native", "ntv3_post_functional_native", "ntv3_v2_post_functional_native"):  # v2: same 7,362 ids/order and group labels as v1 (R55)  # R52: groups from scripts/hal/r52_build_tracks.py
         t = pd.read_csv(S.ROOT / f"data/cache/representations/{store_name}.tracks.tsv", sep="\t"); assert (t.column.to_numpy() == np.arange(len(t))).all()
-        G = {g: t.group == g for g in t.group.unique()}; assert len(t) == {"sei_functional_native": 21907, "ntv3_post_functional_native": 7362}[store_name]
+        G = {g: t.group == g for g in t.group.unique()}; assert len(t) == {"sei_functional_native": 21907, "ntv3_post_functional_native": 7362, "ntv3_v2_post_functional_native": 7362}[store_name]
     else:
         t = pd.read_csv(S.ROOT / "data/cache/representations/alphagenome_functional_native.tracks.tsv", sep="\t"); assert (t.column.to_numpy() == np.arange(len(t))).all()
         G = {"dnase_atac": t["head"].isin(["ATAC", "DNASE"]), "histone": t["head"] == "CHIP_HISTONE", "tf": t["head"] == "CHIP_TF", "cage_procap": t["head"].isin(["CAGE", "PROCAP"]), "rna_seq": t["head"] == "RNA_SEQ"}
@@ -310,7 +310,7 @@ def pca_cols(d, Xv, cols, f, a):
 
 def mode_b(d, a):
     name = a.store; G = functional_groups(name); store = S.load_store(name); Xv = store.load(d.ids); B = baselines(d); rb = base_reps(d, B); N = Xv.shape[1]
-    T = {f: np.c_[d.Y, d.Y[:, 1:] - B[f]] for f in range(5)}; path = d.od / f"b_{name}.csv"; rng = np.random.default_rng
+    T = {f: np.c_[d.Y, d.Y[:, 1:] - B[f]] for f in range(5)}; path = d.od / (f"b_{name}.csv" if not a.shard else f"shard{a.shard.split('/')[0]}_b_{name}.csv"); rng = np.random.default_rng
     sets = {"all": ("all", "all", np.arange(N), -1)}
     for g, cols in G.items():
         sets[f"only:{g}"] = ("only", g, cols, -1); sets[f"drop:{g}"] = ("drop", g, np.setdiff1d(np.arange(N), cols), -1)
@@ -318,6 +318,8 @@ def mode_b(d, a):
             r = np.sort(rng(46_500 + len(cols) * 10 + k).choice(N, len(cols), replace=False)); sets[f"rand_only:{g}:d{k}"] = ("rand_only", g, r, k)
             sets[f"rand_drop:{g}:d{k}"] = ("rand_drop", g, np.setdiff1d(np.arange(N), r), k)
     names = todo(path, list(sets)); t0 = time.time()
+    if a.shard:  # i/n: every n-th set (processes write separate files, concatenated afterwards; same per-set seeds)
+        i0, n0 = map(int, a.shard.split("/")); names = names[i0::n0]
     for i, nm in enumerate(names):
         kind, g, cols, k = sets[nm]; emb = np.full((d.n, 22), np.nan); res = np.full((d.n, 21), np.nan)
         for f in range(5):
@@ -345,7 +347,7 @@ def mode_summarise(d, a):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("mode", choices=["prep", "direct", "a", "b", "summarise"]); ap.add_argument("--smoke", action="store_true")
-    ap.add_argument("--arms", nargs="*"); ap.add_argument("--store", default="enformer_functional_native"); ap.add_argument("--n-fit", type=int, default=60000)
+    ap.add_argument("--arms", nargs="*"); ap.add_argument("--shard"); ap.add_argument("--store", default="enformer_functional_native"); ap.add_argument("--n-fit", type=int, default=60000)
     ap.add_argument("--pca-dim", type=int, default=512); ap.add_argument("--small-dim", type=int, default=128)
     a = ap.parse_args()
     if a.smoke:

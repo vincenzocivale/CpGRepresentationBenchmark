@@ -1,0 +1,16 @@
+# R55 Fig. 4d: the 7,362 predicted tracks of NTv3-post v2 (same track ids and order as ntv3_post_functional_native)
+arms:
+- id: ntv3_v2_post_functional_native
+  role: posthoc_comparator
+  posthoc_comparator: true
+  family: sequence_to_function
+  store_h5: data/cache/representations/ntv3_v2_post_tracks_1mb.h5
+  sha256: 71eb6dc6d60e9b41d531f4c40ca7b66ccf963c1c462d8f35f49741a7eafbd124
+  dim: 7362
+  dtype: float16
+  provenance:
+    source: InstaDeepAI/NTv3_tracks_1mb, all 7,362 human bigWig track outputs (softplus head), at the CpG base, species=human conditioning
+    supervision: supervised_multimodal_functional_genomics
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    genome_build: GRCh38
