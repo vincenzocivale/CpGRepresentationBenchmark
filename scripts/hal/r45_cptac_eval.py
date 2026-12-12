@@ -39,6 +39,7 @@ LABEL = {"alphagenome_locus": "AlphaGenome", "enformer_latent_native": "Enformer
 NEW_H5 = {a: D / f"r45_emb/{a}.h5" for a in ARMS}
 NEW_H5["alphagenome_locus"] = D / "r45_emb/alphagenome_locus.h5"; NEW_H5["cpgpt_large_locus"] = D / "r45_emb/cpgpt_locus_large.h5"
 SEEDS = [17, 42, 97]
+PAIRS_EXTRA = []  # R58 wrapper appends (arm, reference, label) contrasts
 EPS, N_OBS, OBS_SEED, HALF_SEED = 1e-4, 1024, 17001, 17
 HELDOUT_FOLD = 99
 TISSUE = {"Bronchus and lung": "Lung", "Kidney": "Kidney", "Uterus, NOS": "Uterus", "Brain": "Brain", "Skin": "Skin", "Pancreas": "Pancreas"}
@@ -435,7 +436,7 @@ def cmd_analyze(a):
     pairs = [(x, "cpgpt_large_locus", "S2F vs CpGPT") for x in ("alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native")] + \
             [("ntv3_post_latent_native", "ntv3_pre_latent_native", "NTv3-post vs NTv3-pre"), ("regulatory_raw2492", "cpgpt_large_locus", "ENCODE vs CpGPT (extra)"),
              ("deepcpg_dna_locus", "cpgpt_large_locus", "DeepCpG vs CpGPT (extra, R56)"), ("caduceus_ph_locus", "cpgpt_large_locus", "Caduceus vs CpGPT (extra, R56)"),
-             ("caduceus_ph_locus", "ntv3_pre_latent_native", "Caduceus vs NTv3-pre (extra, R56)")]
+             ("caduceus_ph_locus", "ntv3_pre_latent_native", "Caduceus vs NTv3-pre (extra, R56)")] + PAIRS_EXTRA
     crow = []
     for x, y, fam in pairs:
         if x not in arms or y not in arms:

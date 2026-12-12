@@ -23,7 +23,7 @@ FROZEN = R.OUT
 OUT = ROOT / f"outputs/ewas_v3_posthoc_foundation/{ARM}"  # arm registered in configs/posthoc/*.yaml
 R.OUT, R.ARMS = OUT, (ARM,)  # endpoint_dir() reads the module global -> new tree; fork keeps it in workers
 assert OUT != FROZEN and FROZEN not in OUT.parents
-_reg = {a["id"]: a for f in ("foundation_arms.yaml", "ntv3_arms.yaml") if (ROOT / "configs/posthoc" / f).exists()
+_reg = {a["id"]: a for f in ("foundation_arms.yaml", "ntv3_arms.yaml", "ntv3_v2_arms.yaml") if (ROOT / "configs/posthoc" / f).exists()
         for a in yaml.safe_load((ROOT / "configs/posthoc" / f).read_text())["arms"]}
 STORE = _reg[ARM]["store_h5"]
 SPEC = dict(store=STORE, sha256=_reg[ARM]["sha256"], dim=int(_reg[ARM]["dim"]), dtype=str(_reg[ARM]["dtype"]))

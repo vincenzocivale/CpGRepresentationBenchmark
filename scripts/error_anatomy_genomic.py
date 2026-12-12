@@ -50,6 +50,10 @@ TSS_EDGES = np.log10(np.array([1e3, 5e3, 5e4]))
 TSS_LABELS = ["<1 kb", "1-5 kb", "5-50 kb", ">50 kb"]
 CTX_LABELS = ["island", "shore", "shelf", "open sea"]
 NSTAT = 8
+# R58: NTv3 2026 arms, every arm at seed 17 (the v2 readers have one seed)
+ARMS_V2 = ["ntv3_v2_post", "ntv3_v2_pre", "ntv3_post_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "deepcpg_dna_locus"]
+PAIRS_V2 = [(a, r) for a in ("ntv3_v2_post", "ntv3_v2_pre") for r in ("cpgpt_large_locus", "deepcpg_dna_locus")] + [
+    ("ntv3_v2_post", "ntv3_v2_pre"), ("ntv3_v2_post", "ntv3_post_latent_native"), ("ntv3_v2_pre", "ntv3_pre_latent_native")]
 
 
 def run_dirs(root: Path) -> dict[tuple[str, int], Path]:
@@ -103,10 +107,16 @@ def main():
     ap.add_argument("--root", default="/data2/home/vcivale/projects/methylation/CpGRepresentationBenchmark")
     ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--mask", default="0.50")
+    ap.add_argument("--v2", action="store_true", help="R58: NTv3 2026 arms vs CpGPT/DeepCpG/NTv3 2025 at seed 17; writes outputs/paper_error_anatomy_r58_ntv3v2026")
     a = ap.parse_args()
-    root = Path(a.root); out = root / "outputs/paper_error_anatomy_v2_genomic"; out.mkdir(parents=True, exist_ok=True)
+    global ARMS, SEEDS, PAIRS
+    root = Path(a.root); out = root / ("outputs/paper_error_anatomy_r58_ntv3v2026" if a.v2 else "outputs/paper_error_anatomy_v2_genomic"); out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(20261022)
     rds = run_dirs(root)
+    if a.v2:
+        import json
+        rds |= {(e["arm"], e["seed"]): root / e["run_dir"] for e in json.loads((root / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())["runs"].values()}
+        ARMS, SEEDS, PAIRS = ARMS_V2, [17], PAIRS_V2
 
     # ---- locus annotations, aligned to the columns of the methylation matrix
     with h5py.File(root / "data/methylation/tcga_array_official_full.h5") as h:

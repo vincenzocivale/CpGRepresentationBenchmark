@@ -171,7 +171,7 @@ def main():
     a = ap.parse_args()
     torch.set_num_threads(4)
     out = OUTDIR / ("dryrun_validation" if a.view == "validation" else ""); (out / "runs").mkdir(parents=True, exist_ok=True)
-    cfg0 = yaml.safe_load(next((R.BENCH / "alphagenome_locus").glob("native_frozen/seed_17/*/resolved_config.yaml")).read_text())
+    cfg0 = yaml.safe_load(next((R.BENCH / R.ARMS[0]).glob("native_frozen/seed_17/*/resolved_config.yaml")).read_text())
     _, names = read_axis(ROOT / cfg0["dataset"]["methylation_h5"])
     locus_table = pd.read_parquet(ROOT / "outputs/encode_atlas_v1/loci.parquet")  # block convention of the paper's test statistics
     jobs = [(arm, s) for arm in a.arms for s in (a.seeds or SEEDS_BY_ARM.get(arm, (17,))) if s in SEEDS_BY_ARM.get(arm, (17,))]
@@ -184,7 +184,7 @@ def main():
     rows = [r for f in sorted((out / "runs").glob("*.json")) for r in json.loads(f.read_text())]
     df = pd.DataFrame(rows); df.to_csv(out / ("summary_test.csv" if a.view == "test" else "summary_validation_dryrun.csv"), index=False)
     if a.view == "test":  # next to the validation values (summary_probe_prior.csv, same arms/priors/seeds)
-        v = pd.read_csv(ROOT / "outputs/unseen_chr20_22/summary_probe_prior.csv"); v = v[np.isclose(v.mask_fraction, FRACTION)]
+        v = pd.read_csv(R.OUT.parent / "summary_probe_prior.csv"); v = v[np.isclose(v.mask_fraction, FRACTION)]
         v = v[["arm", "seed", "prior", "mac_pcc", "skill_vs_global_prior", "mae", "mse", "skill_vs_own_prior"]].add_prefix("val_").rename(
             columns={"val_arm": "arm", "val_seed": "seed", "val_prior": "prior"})
         df.merge(v, on=["arm", "seed", "prior"], how="left").to_csv(out / "summary_test_vs_validation.csv", index=False)

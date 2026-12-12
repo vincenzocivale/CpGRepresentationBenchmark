@@ -115,7 +115,11 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--boot", type=int, default=1000)
     ap.add_argument("--min-train", type=int, default=10)
     ap.add_argument("--extra-arms", nargs="*", default=[], help="further arms (saved TEST predictions in the frozen-panel layout) reported next to the 7 standard ones")
+    ap.add_argument("--v2", action="store_true", help="R58: add the NTv3 2026 arms (test predictions, seed 17) and their contrasts; run with STATE_INFO_OUT=<new root>")
     a = ap.parse_args()
+    if a.v2:
+        a.extra_arms = ["ntv3_v2_pre", "ntv3_v2_post"]
+        CONTRASTS.extend([("ntv3_v2_post", CPGPT), ("ntv3_v2_pre", CPGPT), ("ntv3_v2_post", "ntv3_v2_pre"), ("ntv3_v2_post", "ntv3_post_latent_native"), ("ntv3_v2_pre", NTV3PRE)])
     selfcheck(); od = S.outdir("r18", a.smoke); t0 = time.time()
     train, test = K.patients(); types = K.tumour_types(); cpg = K.h5_cpg()
     if a.smoke:

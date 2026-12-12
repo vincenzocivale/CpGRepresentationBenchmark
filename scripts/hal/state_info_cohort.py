@@ -62,6 +62,8 @@ def load_test_predictions(mask="0.50", arms=None):
     rds, Z, ref = E.run_dirs(S.ROOT), {}, None
     if any(x.startswith("caduceus") for x in arms):   # R36: Caduceus test runs (own freeze manifest, authorised 2026-11-19)
         rds |= {(e["arm"], e["seed"]): S.ROOT / e["run_dir"] for e in json.loads((S.ROOT / "configs/experiments/test_caduceus_v1/freeze_manifest.json").read_text())["runs"].values()}
+    if any(x.startswith("ntv3_v2") for x in arms):   # R58: NTv3 2026 test runs (seed 17; own freeze manifest, test read authorised 2026-12-10)
+        rds |= {(e["arm"], e["seed"]): S.ROOT / e["run_dir"] for e in json.loads((S.ROOT / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())["runs"].values()}
     if "kmer_composition" in arms:   # R47: k-mer composition test run (seed 17 only; own freeze manifest)
         rds |= {(e["arm"], e["seed"]): S.ROOT / e["run_dir"] for e in json.loads((S.ROOT / "configs/experiments/test_kmer_v1/freeze_manifest.json").read_text())["runs"].values()}
     for arm in arms:

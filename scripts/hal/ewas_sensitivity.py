@@ -48,7 +48,7 @@ from cpg_repr_benchmark.bioval_v2_launch.embedding_eval import ArmSpec, Embeddin
 PLANES = [("sensitivity", "main"), ("primary", "genomic_context_s1"), ("sensitivity", "genomic_context_s1")]
 REFS = ("cpgpt_large_locus", "deepcpg_dna_locus")
 FROZEN = ROOT / "outputs/ewas_v3/ewas-v3-main-panel-freeze-v1"
-YAMLS = ("alphagenome_arm.yaml", "foundation_arms.yaml", "ntv3_arms.yaml", "dimcontrol_arms.yaml")
+YAMLS = ("alphagenome_arm.yaml", "foundation_arms.yaml", "ntv3_arms.yaml", "dimcontrol_arms.yaml", "ntv3_v2_arms.yaml")
 
 
 class _Rows:  # lazy row access (float16 -> float32), identical to the full-load path
