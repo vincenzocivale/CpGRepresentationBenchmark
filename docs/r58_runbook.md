@@ -56,4 +56,68 @@ Dependencies: 1b after 1a; layer probe after 7; trainings after `push_eval_input
 * Comparators: every 2026 vs 2025 contrast uses the 2025 arm at seed 17 (the 2026 readers have one seed); the published 2025 numbers are 3-seed means.
 * CPTAC: the CPTAC prior/eval split and the oracle prior are the 2025 file (`cptac_common.npz`, symlinked, global logit asserted identical), so 2026 and 2025 rows are paired.
 * PCA of NTv3-post 2026 has total variance 17.8 against 7,759 for NTv3-pre 2026 (post embedding scale 0.3 vs 21): no effect on the ridge/PCA protocols, but raw-scale comparisons across the two arms are not meaningful.
-* Not prepared (Supplementary elements that include the 2025 NTv3 arms and have no 2026 version; scripts exist, arms fixed or need `--arms`): R51 purity axes (`r51_purity_axes.py`: no `--arms`, loops over all arms), R50 matching stringency, R31 trees stacking, R32 per-CpG link, R33 geometry, R35 axis atlas join, genomic-context decodability (`run_genomic_context_decodability.py`: arm choices fixed), mean-beta decodability, bioval_v2 (4DN / FANTOM5 / Loyfer / replication-timing: `bioval_v2/run_evaluation.py --arm` through `load_arm_specs`, ntv3_v2 arms resolve), PCA-128 / split TEST reads, k-NN blend, k-mer comparison tables. Replication timing as a probe target (R25 `rt`) and R49 within-type axes exist for 2026 (r55).
+* Supplementary elements that were not prepared on 2026-12-13 morning (R51, R50, R31, R32, R33, R35 join, genomic context, mean-beta, bioval, controls and split TEST reads, k-mer tables) are covered in the section 'Paper coverage' below.
+
+## Paper coverage (2026-12-13, decision "every experiment of the paper also for NTv3 2026")
+Rule: seed 17 only for the 2026 arms (`ntv3_v2_pre`, `ntv3_v2_post`; the 2025 numbers are 3-seed means, so a 2026 vs 2025 contrast uses the 2025 seed-17 run), composition on c1370, new folders only (2025 files untouched), CPU on hal, GPU on dune GPU 2.
+Status: **exists** = made before this inventory (R55 / R58 step 1) | **done** = made now, finished | **running** = started now in tmux on hal (`nice -n 19`, 4 threads, logs in `outputs/paper_state_info_v1/r58/logs/`) | **Qn** = in the mission queue | **gated** = TEST read, needs Vincenzo's explicit ok (`R58_TEST_OK`) | **n/a** = the 2025 NTv3 arms have no such row either.
+Every new script reproduces the stored 2025 numbers before it is used for 2026 (the "check" column).
+
+| # | Paper item (macros / table / figure) | 2026 equivalent: where, how | Status |
+|---|---|---|---|
+| 1 | Masking reader TEST: Table 1, `mse*/skill*/macpcc*/tumSkill*`, tab_recon_test, Fig 1b, 3e (1 seed) | `outputs/paper_ntv3v2_test_v1/summary_mask050_test_ntv3v2.csv`, `data_bench/r55/test_summary_*` | exists |
+| 2 | Mask sweep 15-90 % (`sweepDrop*`, supplementary sweep figure) | `mask_sweep_seedmean_test_ntv3v2.csv` | exists |
+| 3 | Post vs pre contrast (`relNTpostpre*`) | `paired_delta_mse_test_ntv3v2.csv` | exists |
+| 4 | Contrasts of each NTv3 arm vs CpGPT, DeepCpG, measured chromatin, and 2026 vs 2025 (tab_recon_test "S2F vs encoder", `relVsENCreg*`, `consRecon*`, recon_test_confirmatory_contrasts) | `scripts/hal/r58_test_contrasts.py` -> `outputs/paper_ntv3v2_test_v1/paired_delta_mse_test_ntv3v2_all.csv` (same bootstrap as r55; post vs pre row reproduced); saved test predictions only | done |
+| 5 | Error anatomy: skill by variability decile (`skillDec*`), beta bins, island context, reliability slopes, tails, per-sample | `scripts/hal/r58_error_anatomy.py` (copy of `error_anatomy.py`, arms/manifest/output changed) -> `outputs/paper_error_anatomy_r58_v1/`; per-sample equals r55's to 0.0 | done |
+| 6 | Genomic strata (tab_genomic_strata, sfig1_strata, `gen*`) | `error_anatomy_genomic.py --v2` -> `outputs/paper_error_anatomy_r58_ntv3v2026/` | exists |
+| 7 | Per-tumour-type skill, Fig 2d, sfig_cancer, `error_by_cancer_type` | skill per type: `r55/test_error_by_type.csv` (+ `data_bench/r55/test_per_sample.csv` for make_tables); S2F-mean(2026) minus CpGPT / k-mer / Caduceus with CIs: `scripts/hal/r58_type_deltas.py` -> `error_by_type_s2f2026_{cpgpt,kmer,caduceus}.csv` (check: 2025 group reproduces data_bench kmer_test and caduceus tables) | exists + running (check) |
+| 8 | Type prior R18 (`typeSkill*`, Fig 2e, gain split) | `r18_within_type_gain.py --v2` -> `r58/r18/` | exists |
+| 9 | Gain by variability decile, locus oracle, genomic strata of the gain (`relGain*`, `shareGainTopThirty`, `sharePatientSpecific*`, `relStrata*`) | `scripts/{run_locus_oracle,plot_advantage_by_variability,run_genomic_stratified}.py` with `R58_NTV3_2026=1` (validation predictions, seed 17 for every arm, same panel: `scripts/r58_panel.py`) -> `outputs/r58_recon_gain/`, `outputs/r58_recon_gain_strata/` | done |
+| 10 | PCA-128 controls, validation (tab_controls, Fig 1d, `pca*/nat*/ctl*`) | trainings Q7, Q8; CIs and contrasts `controls_bootstrap.py --v2` -> `outputs/r58_controls_bootstrap_v1/` | Q7, Q8, Q19 |
+| 11 | PCA-128 controls, TEST (Fig 1d test values, `controls/test_summaries.json`) | clone of `controls_test_eval.py` (freeze + one pass): `scripts/hal/r58_controls_test_eval.py`, gate `r58_controls_gate.py`, dune step `run_r58.sh controls_test` | Q21, Q22 gated, Q23 |
+| 12 | Level and variability probes, beyond composition, partition (Fig 1e, 2a,b, 3a,b; `level*/var*/beyond*`) | R55 `beyond_composition_*` | exists |
+| 13 | Boosted-tree baseline and the embedding increment over trees (Fig 3b, `trees/*`) | `r31_nonlinear_sequence_baseline.py --kmax 5 --arms ntv3_v2_*` -> `r58/r31/` (cached 2025 trees: trees R2 0.666 identical) | done |
+| 14 | Fig 2 deltas (embedding minus trees; SD increment minus composition) and density panels | `fig2_deltas.py <arms>`, `fig2a_density.py` -> `r58/fig2_deltas_c1370/`, `r58/fig2a_density_c1370/` | done |
+| 15 | Composition-matched pairs (Fig 3d, `matched*`), pair-difference summary | R55 `matched_pairs.csv`; `r27_pair_differences.py` (matched AUROC reproduced) -> `r55/r27_c1370/pair_differences*.csv` | exists + done |
+| 16 | Matching stringency (tab_matching_stringency, `matchedPostAdv*`) | `r50_matching_stringency.py` (selfcheck vs R27 at 100 %) -> `r58/r50_c1370/` | done |
+| 17 | Layer sweep (Fig 3c, `layer*`) | extraction Q5, probes Q13 (`r17_layer_probe.py` with `--ref-*`) | Q5, Q13 |
+| 18 | Geometry / CKA / probe corrections (supplement, `geomTopPC*`) | `r33_embedding_geometry.py --arms <2026 panel>` (2025 arms linked) -> `r58/r33_c1370/` | running (tmux r58-r33) |
+| 19 | Chromatin decoding (Fig 4a, sfig_chromatin_decoding, `chrom*`) and per-track tables | R55 `chromatin_decoding_results.csv`, `r55/r26/per_track_*` | exists |
+| 20 | Axes of covariation (Fig 4b,d, `covMean*`), atlas arm table (R35 `arm_r2`; the CpG side of the atlas is arm-independent) | R55 `covariation_results.csv` (= R19) | exists |
+| 21 | Axes example (Fig 4 loadings, `axes_examples/loadings_pred.csv`; heatmaps are arm-independent) | `fig4_exports.py` with `R58_NTV3_2026=1` (OOF loading predictions of the 2026 arms) -> `r58/fig4_exports_c1370/` | running (tmux r58-fig4) |
+| 22 | SD beyond the mean (R41, tab_sd_increment, `sdInc*`), within type (R40), loadings beyond mean (R44, `covInc*`), within-type axes (R49, tab_within_axes) | R55 files | exists |
+| 23 | Purity-adjusted axes (R51, tab_purity_axes, `purityInc*`) | `r51_purity_axes.py --arms <10-arm 2026 panel>` (new `--arms`, `--table-only`; other arms linked) -> `r58/r51_c1370/{type,purity}`, table, paired, b_minus_a, summary | done |
+| 24 | Feature groups of predicted tracks (Fig 4d, tab_feature_groups, `fg*`) | R55 `feature_groups_b_ntv3_v2_post_functional_native.csv` | exists |
+| 25 | Embedding split, validation (Fig 5b, `split*`) | trainings Q8 (full), Q9, Q10 | Q8-Q10 |
+| 26 | Held-out chr20-22, validation views and global prior (Fig 5d, `unseenVal*`) and TEST global prior (`unseenPcc*`) | `outputs/ntv3_v2/unseen_chr20_22/`, `r55/unseen_loci_test_summary_test.csv` | exists |
+| 27 | Held-out: probe-prior and oracle rows (Fig 5e, `priorProbe*`), validation | `r58_unseen_probe_prior.py` -> `outputs/ntv3_v2/unseen_chr20_22/summary_probe_prior.csv` | exists |
+| 28 | Held-out: probe/oracle rows on TEST | `r58_unseen_test_probe.py` | Q18 gated |
+| 29 | CPTAC EPIC-only CpGs (R45/R56, Fig 5e,f, `oa*`) | extraction Q1-Q2, readers Q3-Q4 | Q1-Q4 |
+| 30 | GSE90496 regimes A, B, C (tab_gse90496, `gse*`) | Q6, Q11, Q12, Q14; TEST Q15-Q17 | Q6, Q11-Q17 |
+| 31 | EWAS main panel (tab_ewas_auroc, `ewas*`, `ewasWin/Loss*`, `consEwas*`) | `ewas_v3/posthoc_foundation.py` -> `outputs/ewas_v3_posthoc_foundation/ntv3_v2_*` | running (tmux r58-ewas-*; ntv3_v2_pre main done) |
+| 32 | EWAS sensitivity planes (tab_ewas_sens, `sens*/ctx*`) | `hal/ewas_sensitivity.py` | running (same tmux; ~1 day) |
+| 33 | EWAS cross-study tables (tab_ewas_meta, `meta*`, `rank*`, Friedman / Nemenyi, `ewas_meta_sensitivity`) | `scripts/hal/r58_ewas_meta.py` (the original `analysis_cross_arm.py` is in no repository: DL + Hartung-Knapp, Holm families and Nemenyi were recovered; `--check` reproduces all four stored 2025 tables, `--build 2025` reproduces them from hal outputs) -> `outputs/r58_ewas_meta_v1/*_{2026,both}.csv` | Q20 (after the EWAS runs) |
+| 34 | Bioval endpoints: FANTOM5 membership, Micro-C H1, replication timing (tab_probes RT column, `bioRt*`, `biology_endpoints`) | `bioval_v2/run_evaluation.py --arm ntv3_v2_* --out-root outputs/bioval_v2_posthoc_foundation` (the 3 endpoints of the 2025 NTv3 arms) | running (tmux r58-bioval) |
+| 35 | Bioval all-pair contrasts (`consBio*`, derived/bioval_all_pair_contrasts) | `scripts/hal/r58_bioval_pairs.py` (check: the 2025 panel reproduces the 84 stored rows incl. Holm over the 3 endpoints) -> `outputs/r58_bioval_pairs/pairs_{2026,both}.csv` | script done; runs after bioval (lane r58-bioval) |
+| 36 | Genomic-context decodability (CpG context, gene region, TSS; `ctx*` of tab_probes) | `run_genomic_context_decodability.py` with `GCD_OUT` (new folder, 2025 oof linked) -> `outputs/r58_genomic_context_v1/` | running (tmux r58-gcd) |
+| 37 | Mean-beta decodability, full width (tab_probes, `bioMb*`, paired contrasts) | `run_mean_beta_decodability.py` with `MBD_OUT` -> `outputs/r58_mean_beta_v1/` (2025 R2 reproduced) | done |
+| 38 | Same-sequence example (Fig 1a, AluY pairs, OOF mean-beta columns) | `r27_alu_example.py` (v2 arms added when their R25 files exist) -> `r58/r27_example_c1370/` | done |
+| 39 | Per-CpG link (R32) | `r32_per_cpg_link.py --v2` (other arms reproduce the 2025 rho exactly) -> `r58/r32_c1370/` | done |
+| 40 | Fig 1a locus export, UMAPs, k-NN blend, CpGPT/DeepCpG/Sei-only analyses | no NTv3 arm in the 2025 version | n/a |
+| 41 | Loyfer endpoints | not run for the 2025 NTv3 arms either (their runs used the three endpoints above) | n/a |
+| 42 | Split-network TEST read | the 2025 split (Fig 5b) is validation only | n/a |
+| 43 | tab_representations (NTv3-pre/post rows), window sizes | text of the manuscript: add the 2026 rows (1,024-d, 1 Mb / 1 bp) | manuscript |
+
+Comparability notes: (a) the 2026 readers have one seed, the 2025 numbers are 3-seed means; (b) in the paired recon-gain analyses all arms are at seed 17 (the 2025 analyses use the three seeds); (c) per-arm validation predictions exist twice for several 2025 arms (Oct runs and later re-evaluations on another panel of masked entries): `find()` of the 2025 scripts now picks the later one for some arms, so re-running those scripts unchanged would not reproduce the 2025 files; the 2026 runs use the Oct panel (`scripts/r58_panel.py`, the panel of the frozen runs and of the 2026 readers); (d) `controls_bootstrap.py --v2` checks the pairing of every arm with the first native arm and stops otherwise.
+
+## New commands (hal, repo root; every step also prints with `R58_DRY=1 bash scripts/hal/r58_run.sh <step>`)
+```
+bash scripts/hal/r58_run.sh dirs            # read-only links into the 2025 / R55 folders (run once; idempotent)
+bash scripts/hal/r58_run.sh r31 | fig2 | pairs | r50 | r51 | r33 | r32 | fig4 | recon_gain | anatomy | test_contrasts | types
+bash scripts/hal/r58_run.sh bioval | bioval_pairs | gcd | mbd
+bash scripts/hal/r58_run.sh ewas_meta        # after the v2 EWAS runs (Q20)
+bash scripts/hal/r58_run.sh controls_boot    # after pull_runs (Q19)
+bash scripts/hal/r58_run.sh push_controls_test_code ; [dune] env R58_TEST_OK="<who/when>" bash run_r58.sh controls_test ; bash scripts/hal/r58_run.sh pull_controls_test && bash scripts/hal/r58_run.sh controls_test_collect   # GATED (Q21-Q23)
+```
+Do not edit `r58_run.sh` in place while a step runs (bash reads the file lazily): write a new file and `mv` it over.

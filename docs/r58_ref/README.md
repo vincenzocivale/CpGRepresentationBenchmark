@@ -1,0 +1,1 @@
+Copies of the manuscript's 2025 derived tables (CpGRepresentationPaper data_bench/derived, ewas_v3/sensitivity, kmer_test, caduceus; 2026-12-13), used only as reproduction targets by the --check options of scripts/hal/r58_*.py.

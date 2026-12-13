@@ -24,7 +24,7 @@ from pyfaidx import Fasta
 
 import state_info_common as S
 
-ARMS = ["composition", "alphagenome_locus", "ntv3_post_latent_native", "enformer_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus"]
+ARMS = ["composition", "alphagenome_locus", "ntv3_post_latent_native", "enformer_latent_native", "ntv3_pre_latent_native", "cpgpt_large_locus", "ntv3_v2_pre", "ntv3_v2_post"]  # R58: the v2 arms only where their R25 files exist
 FLANK, MIN_NONMISSING, MIN_DIST = 50, 0.9, 1_000_000
 RC = str.maketrans("ACGT", "TGCA")
 ROOT = S.ROOT
@@ -111,7 +111,7 @@ def main():
     top["role"] = ["top"] * 5 + ["median"]
 
     oof = {}
-    for arm in ARMS:
+    for arm in [x for x in ARMS if (r25 / f"oof_{x}.npz").exists()]:
         z = np.load(r25 / f"oof_{arm}.npz"); oof[arm] = pd.Series(z["oof"][:, 0], index=z["cpg_idx"])
     cancer = pd.read_parquet(CANCER).drop_duplicates("Sample").set_index("Sample").Cancer
     with h5py.File(H5) as f:
@@ -125,7 +125,7 @@ def main():
                 d = dict(rank=p["rank"], role=p.role, side=s, cpg_idx=c.cpg_idx, chrom=c.chrom, pos=c.pos, alu_strand=c.strand, subfamily=c.subfamily,
                          element=f"{c.chrom}:{c.el_start}-{c.el_end}", n_edits=p.n_edits, n_mismatch_ungapped=p.n_mismatch_ungapped, mean_beta=c["mean"], sd_beta=c.sd,
                          frac_nonmissing=c.frac_nonmissing, abs_delta_mean=p.abs_delta_mean)
-                d.update({f"oof_mean_{arm}": oof[arm].get(c.cpg_idx, np.nan) for arm in ARMS}); rows.append(d)
+                d.update({f"oof_mean_{arm}": oof[arm].get(c.cpg_idx, np.nan) for arm in oof}); rows.append(d)
             xa, ya, mark, offs = align(ab["A"].seq, ab["B"].seq); assert len(offs) == p.n_edits or len(offs) >= p.n_edits  # end gaps may add marks
             for s_, al in (("A", xa), ("B", ya)):
                 seqrows.append(dict(rank=p["rank"], side=s_, cpg_idx=ab[s_].cpg_idx, seq_oriented=ab[s_].seq, seq_aligned=al, edit_marks=mark,

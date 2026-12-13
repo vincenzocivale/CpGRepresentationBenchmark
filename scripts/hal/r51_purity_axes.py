@@ -98,7 +98,9 @@ def selfcheck():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--scheme", choices=["type", "purity"]); ap.add_argument("--summary", action="store_true"); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--scheme", choices=["type", "purity"]); ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--arms", nargs="*", help="R58: only these arms (the registered ntv3_v2_* arms are accepted)"); ap.add_argument("--table-only", action="store_true"); a = ap.parse_args()
+    if a.arms: R49.ARMS[:] = a.arms
     R49.ROOT = S.OUT / S.name("r51"); R49.V1 = S.OUT / S.name("r51") / "_no_reference"; R49.axes = axes
     selfcheck()
-    R49.summary(("type", "purity")) if a.summary else R49.run(a.scheme)
+    R49.summary(("type", "purity"), table_only=a.table_only) if a.summary else R49.run(a.scheme)

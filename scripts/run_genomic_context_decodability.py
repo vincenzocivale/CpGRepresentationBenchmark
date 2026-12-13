@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -30,7 +31,8 @@ from cpg_repr_benchmark.bioval_v2_launch.block_bootstrap import (
 from cpg_repr_benchmark.bioval_v2_launch.embedding_eval import ArmSpec, EmbeddingStore, load_arm_specs
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "outputs/genomic_context_decodability_v1"
+OUT = ROOT / os.environ.get("GCD_OUT", "outputs/genomic_context_decodability_v1")  # R58: a new folder (2025 oof files are linked in, never rewritten)
+gcd.SUPPLEMENTARY_ARMS = (*gcd.SUPPLEMENTARY_ARMS, "ntv3_v2_pre", "ntv3_v2_post")  # R58: NTv3 2026 arms (post-hoc, registered in configs/posthoc/ntv3_v2_arms.yaml)
 CHROMS = [f"chr{i}" for i in range(1, 23)]
 LABEL = {"regulatory_histone_dnase_v1": "Histone+DNase", "cpgpt_large_locus": "CpGPT-large",
          "deepcpg_dna_locus": "DeepCpG-DNA", "functional_annotations_pca": "Functional PCA (legacy)", "alphagenome_locus": "AlphaGenome (post-hoc)", "regulatory_raw2492": "Raw 2,492 tracks (post-hoc)",

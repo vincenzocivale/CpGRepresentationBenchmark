@@ -1,0 +1,105 @@
+category,task,trait,arm,label,class,auroc,ci_lo,ci_hi,n_matched
+Cancer,melanoma,Cutaneous melanoma versus nevi,cpgpt_large_locus,CpGPT,Methyl. model,0.55599609375,0.5159825733432755,0.5923425276183684,320
+Cancer,melanoma,Cutaneous melanoma versus nevi,deepcpg_dna_locus,DeepCpG,Methyl. model,0.588525390625,0.5530926335302166,0.6279166682691724,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,cpgpt_large_locus,CpGPT,Methyl. model,0.510873338623289,0.4806894696654172,0.5432107491475938,284
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,deepcpg_dna_locus,DeepCpG,Methyl. model,0.5823249355286649,0.5411611196533481,0.6285782865261987,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),cpgpt_large_locus,CpGPT,Methyl. model,0.6157378235198021,0.5717558417041926,0.6494565837715277,414
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),deepcpg_dna_locus,DeepCpG,Methyl. model,0.5570725104436509,0.5029339110677428,0.6110573865694321,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),cpgpt_large_locus,CpGPT,Methyl. model,0.5299151234567901,0.4854006152722369,0.5890594186352328,360
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),deepcpg_dna_locus,DeepCpG,Methyl. model,0.5786111111111111,0.54996004708609,0.6120988246435332,360
+Cancer,lung_cancer,Incident Lung Cancer,cpgpt_large_locus,CpGPT,Methyl. model,0.7621962026094511,0.7447150534799666,0.7799411242401475,1976
+Cancer,lung_cancer,Incident Lung Cancer,deepcpg_dna_locus,DeepCpG,Methyl. model,0.5738366982740252,0.5532171911301207,0.5935421357365112,1976
+Immune/inflammatory,ibd_family,Crohn's disease,cpgpt_large_locus,CpGPT,Methyl. model,0.6918862269367998,0.6787924858320511,0.7035662494828329,3994
+Immune/inflammatory,ibd_family,Crohn's disease,deepcpg_dna_locus,DeepCpG,Methyl. model,0.6437352573677743,0.6337817379447837,0.653930703806956,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,cpgpt_large_locus,CpGPT,Methyl. model,0.6939385163733571,0.6625541120829628,0.7258987892186248,670
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,deepcpg_dna_locus,DeepCpG,Methyl. model,0.6462396970372021,0.6125104853313527,0.6758538573260484,670
+Immune/inflammatory,psoriasis,Psoriasis,cpgpt_large_locus,CpGPT,Methyl. model,0.5173691296272639,0.4786570649865734,0.5509365167599904,319
+Immune/inflammatory,psoriasis,Psoriasis,deepcpg_dna_locus,DeepCpG,Methyl. model,0.5446487357632098,0.5117689755399839,0.5812613727710458,319
+Immune/inflammatory,graves_disease,Graves' disease,cpgpt_large_locus,CpGPT,Methyl. model,0.6361686824018328,0.5829637528527939,0.6877365956132295,274
+Immune/inflammatory,graves_disease,Graves' disease,deepcpg_dna_locus,DeepCpG,Methyl. model,0.5923863817997762,0.5535151613357641,0.6418820533889888,274
+Cardiometabolic,adiposity_bmi,Body mass index,cpgpt_large_locus,CpGPT,Methyl. model,0.6679773888210844,0.6633053514260608,0.6721537940725931,48071
+Cardiometabolic,adiposity_bmi,Body mass index,deepcpg_dna_locus,DeepCpG,Methyl. model,0.6260376902115978,0.6199267947606101,0.6323074478101659,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,cpgpt_large_locus,CpGPT,Methyl. model,0.7249018160911542,0.7154867188699812,0.7337569974285248,10269
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,deepcpg_dna_locus,DeepCpG,Methyl. model,0.6825037895547924,0.673610004681238,0.6915541748315419,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,cpgpt_large_locus,CpGPT,Methyl. model,0.6310635734678858,0.626849825243033,0.6353722494700257,48936
+Cardiometabolic,lipid_hdl,HDL cholesterol,deepcpg_dna_locus,DeepCpG,Methyl. model,0.5994037351391477,0.5941378069955561,0.6055115702077036,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,cpgpt_large_locus,CpGPT,Methyl. model,0.7075503141208269,0.6818880984036277,0.7306286101580359,936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,deepcpg_dna_locus,DeepCpG,Methyl. model,0.6470603678135729,0.6284615181914183,0.666472187060115,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,enformer_latent_native,Enformer,S2F,0.63744140625,0.6036406344775515,0.6679553789378395,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,enformer_latent_native,Enformer,S2F,0.5480435429478279,0.5139941884484651,0.5775327725282738,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),enformer_latent_native,Enformer,S2F,0.7637926205979136,0.7252255382048673,0.7983583318591642,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),enformer_latent_native,Enformer,S2F,0.5957716049382716,0.5459609329089616,0.6372715659021216,360
+Cancer,lung_cancer,Incident Lung Cancer,enformer_latent_native,Enformer,S2F,0.8195772088954089,0.7996525910585508,0.8387632615002737,1976
+Immune/inflammatory,ibd_family,Crohn's disease,enformer_latent_native,Enformer,S2F,0.7450943252635588,0.7318450438663138,0.761967565629534,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,enformer_latent_native,Enformer,S2F,0.8032189797282245,0.7801568263684727,0.8251285587822119,670
+Immune/inflammatory,psoriasis,Psoriasis,enformer_latent_native,Enformer,S2F,0.5837059384243473,0.5435968648428467,0.623939230783572,319
+Immune/inflammatory,graves_disease,Graves' disease,enformer_latent_native,Enformer,S2F,0.6764478661622889,0.6415260977860465,0.713898571642543,274
+Cardiometabolic,adiposity_bmi,Body mass index,enformer_latent_native,Enformer,S2F,0.741256739102022,0.7342040121190173,0.7472823176890306,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,enformer_latent_native,Enformer,S2F,0.7758424963097792,0.7651697802666892,0.7850182455908009,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,enformer_latent_native,Enformer,S2F,0.6860929511674277,0.6811325632963675,0.6918783901994107,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,enformer_latent_native,Enformer,S2F,0.7680608061217036,0.7351515210175723,0.7988692294877134,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,sei_latent_native,Sei,S2F,0.619833984375,0.5889323437215378,0.6570474681257144,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,sei_latent_native,Sei,S2F,0.5219822455861932,0.4752235774737929,0.5702695814057575,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),sei_latent_native,Sei,S2F,0.7100165698149316,0.6665448745614573,0.7547092543570147,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),sei_latent_native,Sei,S2F,0.5553086419753086,0.5240838683271446,0.587661656859896,360
+Cancer,lung_cancer,Incident Lung Cancer,sei_latent_native,Sei,S2F,0.7465002602075104,0.7286901990448394,0.7627780337834653,1976
+Immune/inflammatory,ibd_family,Crohn's disease,sei_latent_native,Sei,S2F,0.6703948010147419,0.6522555904476794,0.6905518394154289,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,sei_latent_native,Sei,S2F,0.7253575406549343,0.697099368906062,0.7539635158913992,670
+Immune/inflammatory,psoriasis,Psoriasis,sei_latent_native,Sei,S2F,0.5293776594176551,0.5028031027107747,0.5553040826399019,319
+Immune/inflammatory,graves_disease,Graves' disease,sei_latent_native,Sei,S2F,0.6204512760402792,0.5741833566803536,0.6642921094991382,274
+Cardiometabolic,adiposity_bmi,Body mass index,sei_latent_native,Sei,S2F,0.6592726918137838,0.6543856647599849,0.6637310086206913,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,sei_latent_native,Sei,S2F,0.6974427722865304,0.6907353182697978,0.7042402031185793,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,sei_latent_native,Sei,S2F,0.6202817436159673,0.6153377832543511,0.6250063746508527,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,sei_latent_native,Sei,S2F,0.7213844144933889,0.69673029912764,0.7487165740132374,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,alphagenome_locus,AlphaGenome,S2F,0.59732421875,0.5757848212179473,0.6200696988661242,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,alphagenome_locus,AlphaGenome,S2F,0.5982815909541758,0.5680307332757981,0.633291498895211,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),alphagenome_locus,AlphaGenome,S2F,0.791261172956195,0.7666385922061457,0.816728336158791,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),alphagenome_locus,AlphaGenome,S2F,0.6214506172839506,0.586067768467289,0.6677580029852498,360
+Cancer,lung_cancer,Incident Lung Cancer,alphagenome_locus,AlphaGenome,S2F,0.8425946888983593,0.8248001128749667,0.8583268229261491,1976
+Immune/inflammatory,ibd_family,Crohn's disease,alphagenome_locus,AlphaGenome,S2F,0.7764375030246923,0.761223529255897,0.7923968529943556,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,alphagenome_locus,AlphaGenome,S2F,0.8235932278903988,0.8043955906956584,0.844394367639354,670
+Immune/inflammatory,psoriasis,Psoriasis,alphagenome_locus,AlphaGenome,S2F,0.5830033116812925,0.543608234849743,0.6226929162020874,319
+Immune/inflammatory,graves_disease,Graves' disease,alphagenome_locus,AlphaGenome,S2F,0.6527785177686611,0.5986330435957736,0.7017782789618939,274
+Cardiometabolic,adiposity_bmi,Body mass index,alphagenome_locus,AlphaGenome,S2F,0.7660812229033187,0.7623906119228723,0.7695709278711302,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,alphagenome_locus,AlphaGenome,S2F,0.8134948254027238,0.8065500650173351,0.8206006595306521,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,alphagenome_locus,AlphaGenome,S2F,0.7117605513564721,0.707649981109137,0.7170935559738054,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,alphagenome_locus,AlphaGenome,S2F,0.7802489681496092,0.7560767948105369,0.8008332086850126,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,ntv3_post_latent_native,NTv3-post,S2F,0.6283984375,0.5992765531615487,0.6597756849249387,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,ntv3_post_latent_native,NTv3-post,S2F,0.5999305693314818,0.5724180611912584,0.6305746578898169,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),ntv3_post_latent_native,NTv3-post,S2F,0.7888982239958926,0.7568171756460386,0.8194307483426087,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),ntv3_post_latent_native,NTv3-post,S2F,0.6357947530864198,0.5906302295650906,0.678236749740931,360
+Cancer,lung_cancer,Incident Lung Cancer,ntv3_post_latent_native,NTv3-post,S2F,0.8436032491107869,0.8215894974073176,0.861360748711689,1976
+Immune/inflammatory,ibd_family,Crohn's disease,ntv3_post_latent_native,NTv3-post,S2F,0.7739731780946332,0.7604709334978232,0.7874056641951368,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,ntv3_post_latent_native,NTv3-post,S2F,0.829590109155714,0.8094266655792389,0.8504184324351273,670
+Immune/inflammatory,psoriasis,Psoriasis,ntv3_post_latent_native,NTv3-post,S2F,0.5931250675602637,0.5408771271902566,0.6457872379314097,319
+Immune/inflammatory,graves_disease,Graves' disease,ntv3_post_latent_native,NTv3-post,S2F,0.6599712291544568,0.6091317079977621,0.7015250660860755,274
+Cardiometabolic,adiposity_bmi,Body mass index,ntv3_post_latent_native,NTv3-post,S2F,0.758199252955478,0.7539848662250406,0.7624088916633919,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,ntv3_post_latent_native,NTv3-post,S2F,0.8029700349715262,0.7956861002038729,0.8103483189165621,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,ntv3_post_latent_native,NTv3-post,S2F,0.703816957569186,0.6987685297923096,0.7096590557709175,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,ntv3_post_latent_native,NTv3-post,S2F,0.7672800697640442,0.7411420024739592,0.7939096917552007,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.62521484375,0.5959586455384919,0.6496561609973225,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.5762373536996628,0.5521630398419991,0.6055523866373344,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7707589441993978,0.7352846827215271,0.8078164410801486,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.6318518518518519,0.5919777417769162,0.6696023023622634,360
+Cancer,lung_cancer,Incident Lung Cancer,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.8248770160959858,0.8029366300834265,0.8458661383004771,1976
+Immune/inflammatory,ibd_family,Crohn's disease,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7412779472162676,0.7265692132507525,0.7555077687616683,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7924727110715082,0.7694802631282938,0.8187863465492202,670
+Immune/inflammatory,psoriasis,Psoriasis,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.58166684682737,0.5429568526960937,0.6253652179849778,319
+Immune/inflammatory,graves_disease,Graves' disease,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.639192285151047,0.6053289243512397,0.6727046971092309,274
+Cardiometabolic,adiposity_bmi,Body mass index,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7118619041949428,0.7071896362145687,0.7166920247083024,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7448732655687055,0.7383420296994166,0.7517230543404115,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.6594846541030367,0.6546927740520162,0.6652921266999587,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,regulatory_raw2492,ENCODE chromatin,Measured chromatin,0.7500684856454087,0.7201478967023363,0.7758884944803114,936
+Cancer,melanoma,Cutaneous melanoma versus nevi,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.559833984375,0.5194145143873911,0.6003634149081193,320
+Cancer,oral_pharyngeal_scc,Oral or pharyngeal squamous cell carcinoma,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.5481551279508035,0.49245857037748786,0.5998802473742397,284
+Cancer,breast_cancer,Prevalent Breast Cancer (Self-report),ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.5085532917921072,0.46819263764282065,0.5506049972989278,414
+Cancer,colorectal_cancer,Prevalent Colorectal Cancer (Self-report),ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6156635802469136,0.5923973611875883,0.6458004877021476,360
+Cancer,lung_cancer,Incident Lung Cancer,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6093752561097543,0.5870990464527918,0.6299261118203641,1976
+Immune/inflammatory,ibd_family,Crohn's disease,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6282966638239783,0.612894632214953,0.6431424079866233,3994
+Immune/inflammatory,rheumatoid_arthritis,Rheumatoid arthritis,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.650813098685676,0.6186063800192311,0.680229344590424,670
+Immune/inflammatory,psoriasis,Psoriasis,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.5230294513615236,0.4884348951913092,0.5579372599931272,319
+Immune/inflammatory,graves_disease,Graves' disease,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6241941499280729,0.5900195780067187,0.6580078760703247,274
+Cardiometabolic,adiposity_bmi,Body mass index,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6536836878317138,0.6496145130011773,0.658227169285549,48071
+Cardiometabolic,glycemic_t2d,Incident Type 2 Diabetes,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.703717435022626,0.6958789027127525,0.7110941920895687,10269
+Cardiometabolic,lipid_hdl,HDL cholesterol,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6248768308987496,0.6203416455427363,0.6292101276707252,48936
+Cardiometabolic,cardiovascular_ihd,Incident Ischemic Heart Disease,ntv3_pre_latent_native,NTv3-pre,Genomic FM,0.6532069544890058,0.6219264318358275,0.6784189793940897,936

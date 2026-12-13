@@ -7,20 +7,27 @@ Matched analysis: 972 cells = context x gene3 x GC3 x density3 x variance3 x pri
 (all arms are scored on identical entries); we report the share of cells with positive advantage, the advantage heterogeneity explained by the cells,
 and the advantage restricted to cells (a) island/promoter-like (b) open-sea/intergenic, with patient bootstrap CIs.
 Output: outputs/genomic_stratified/"""
-import glob, json
+import glob, json, os, sys
 from pathlib import Path
 import numpy as np, pandas as pd, h5py
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import r58_panel as _p58  # R58: same validation panel for every arm
 ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "outputs/genomic_stratified"; OUT.mkdir(parents=True, exist_ok=True)
 FUNC = ["regulatory_raw2492", "alphagenome_locus", "enformer_latent_native", "sei_latent_native"]
 SEQ = ["deepcpg_dna_locus", "cpgpt_large_locus", "ntv3_pre_latent_native"]
 OTHER = ["ntv3_post_latent_native", "regulatory_histone_dnase"]
 ARMS = FUNC + SEQ + OTHER; SEEDS = (17, 42, 97); NB = 500
+NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: NTv3 2026 readers (ntv3_v2_*, one seed: 17) in place of NTv3 2025; outputs go to outputs/r58_recon_gain (2025 files untouched)
+_sw = lambda l: [{"ntv3_pre_latent_native": "ntv3_v2_pre", "ntv3_post_latent_native": "ntv3_v2_post"}.get(a, a) for a in l]
+if NT26:
+    SEQ, OTHER = _sw(SEQ), _sw(OTHER); ARMS = FUNC + SEQ + OTHER; SEEDS = (17,); OUT = ROOT / "outputs/r58_recon_gain_strata"; OUT.mkdir(exist_ok=True)
 H5 = ROOT / "data/methylation/tcga_array_official_full.h5"
 
 def find(arm, seed):
     h = glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) \
+        + glob.glob(str(ROOT / f"outputs/*/masking/benchmark/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) \
         + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz"))
-    h = sorted(x for x in h if "verify_" not in x); return h[-1]
+    h = sorted(x for x in h if "verify_" not in x); return (_p58.pick(ROOT, h, seed) if NT26 else h)[-1]
 
 def train_var(cols_all):
     f = OUT / "train_locus_var.npz"
@@ -76,7 +83,7 @@ def main():
             SSE[arm, seed] = np.bincount(flat, m, sz).reshape(-1, NC); PSE[arm, seed] = np.bincount(flat, p, sz).reshape(-1, NC)
             CNT[arm, seed] = np.bincount(flat, None, sz).reshape(-1, NC)
             if arm == ARMS[0]: ref = CNT[arm, seed]
-            else: assert (CNT[arm, seed] == ref).all(), "entries differ across arms"
+            else: assert (CNT[arm, seed] == ref).all(), f"entries differ across arms: {arm} seed {seed} ({int((CNT[arm, seed] != ref).sum())} patient x cell counts)"
     rng = np.random.default_rng(17); P = len(pats)
     def stat(w):
         mse = {a: 0 for a in ARMS}; pr = 0
@@ -91,7 +98,7 @@ def main():
     rows = []
     for j, (v, lv, _) in enumerate(strata):
         A = np.array([adv(m)[j] for m, _ in reps]); a0 = adv(mse0)[j]
-        row = dict(variable=v, level=lv, n_entries=int(sum((CNT[ARMS[0], s].sum(0) @ G)[j] for s in SEEDS) / 3), prior_mse=pr0[j],
+        row = dict(variable=v, level=lv, n_entries=int(sum((CNT[ARMS[0], s].sum(0) @ G)[j] for s in SEEDS) / len(SEEDS)), prior_mse=pr0[j],
                    mse_func=np.mean([mse0[a][j] for a in FUNC]), mse_seq=np.mean([mse0[a][j] for a in SEQ]), advantage=a0,
                    adv_lo=np.percentile(A, 2.5), adv_hi=np.percentile(A, 97.5), rel_advantage=a0 / np.mean([mse0[a][j] for a in SEQ]),
                    skill_func=1 - np.mean([mse0[a][j] for a in FUNC]) / pr0[j], skill_seq=1 - np.mean([mse0[a][j] for a in SEQ]) / pr0[j])

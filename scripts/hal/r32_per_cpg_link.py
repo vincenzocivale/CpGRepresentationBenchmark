@@ -86,6 +86,11 @@ def selfcheck():
     print("selfcheck r32 ok", flush=True)
 
 
+def oof_file(od25, arm):
+    p = od25 / f"oof_{arm}.npz"  # R58: the folder of an NTv3-2026 run holds composition + v2 arms only; the others are read from the 2025 run (read-only)
+    return p if p.exists() else S.ROOT / "outputs/paper_state_info_v1" / S.name("r25") / f"oof_{arm}.npz"
+
+
 def advantages(U, h5cpg, od25):
     """{arm or 'composition': (n_h5_columns, 2) advantage for mean beta and SD, NaN where the CpG is not a valid R25 CpG}."""
     valid = U.valid.to_numpy(); ids = U.cpg_idx.to_numpy()[valid]; Y = U[["mean", "sd"]].to_numpy(np.float64)[valid]
@@ -93,7 +98,7 @@ def advantages(U, h5cpg, od25):
     comp = np.load(od25 / "oof_composition.npz"); assert (comp["cpg_idx"] == ids).all()
     out = {}
     for arm in ["composition"] + S2F + [REF, "regulatory_raw2492"]:
-        z = np.load(od25 / f"oof_{arm}.npz"); assert (z["cpg_idx"] == ids).all(), arm
+        z = np.load(oof_file(od25, arm)); assert (z["cpg_idx"] == ids).all(), arm
         a = np.full((len(h5cpg), 2), np.nan); a[pos] = (Y - comp["oof"][:, :2]) ** 2 - (Y - z["oof"][:, :2]) ** 2; out[arm] = a
     assert np.nanmax(np.abs(out["composition"])) == 0, "composition advantage must be zero by construction"
     return out
@@ -101,7 +106,10 @@ def advantages(U, h5cpg, od25):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--smoke", action="store_true"); ap.add_argument("--boot", type=int, default=1000)
+    ap.add_argument("--v2", action="store_true", help="R58: NTv3-post 2026 (ntv3_v2_post, seed 17) in the S2F group instead of NTv3-post 2025")
     a = ap.parse_args()
+    if a.v2:
+        S2F[:] = [x if x != "ntv3_post_latent_native" else "ntv3_v2_post" for x in S2F]
     if a.smoke:
         a.boot = 20  # shortcut: smoke uses the real inputs with 20 bootstrap draws (timing and plumbing only; never for results)
     selfcheck()

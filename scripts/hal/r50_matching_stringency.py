@@ -42,7 +42,8 @@ def main():
     h0, l0, _ = R27.match_pairs(U, C); assert np.array_equal(h, h0) and np.array_equal(l, l0), "pairs differ from R27"  # self-check
     sd, chrom, valid = U.sd.to_numpy(), U.chrom.to_numpy(), U.valid.to_numpy()
     Cz = (C - C.mean(0)) / np.where(C.std(0) == 0, 1, C.std(0)); win = list(range(4, 20)) + list(range(C.shape[1] - 6, C.shape[1]))
-    files = {p.name[4:-4]: p for p in r25.glob("oof_*.npz")}; files["caduceus_ph_locus"] = S.sib(od, "r34/r25") / "oof_caduceus_ph_locus.npz"
+    files = {p.name[4:-4]: p for p in r25.glob("oof_*.npz")}; cad = S.sib(od, "r34/r25") / "oof_caduceus_ph_locus.npz"
+    if cad.exists(): files["caduceus_ph_locus"] = cad  # R58: absent in a run with the NTv3 2026 arms only
     score = {}
     for arm, p in files.items():
         z = np.load(p); assert np.array_equal(z["cpg_idx"], U.cpg_idx.to_numpy()[valid]); s = np.full(len(U), np.nan); s[valid] = z["oof"][:, 1]; score[arm] = s

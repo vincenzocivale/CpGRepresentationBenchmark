@@ -18,6 +18,8 @@ import state_info_cohort as K
 import state_info_common as S
 
 ARMS = ["alphagenome_locus", "ntv3_pre_latent_native", "cpgpt_large_locus"]
+NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: only the OOF loading predictions of the NTv3 2026 arms (axis heatmaps are arm-independent, not redone)
+if NT26: ARMS = ["ntv3_v2_pre", "ntv3_v2_post"]
 N_PAT, N_TOP, N_SUB, AXES = 200, 60, 20000, (1, 2)
 
 
@@ -30,7 +32,7 @@ def main():
     cov = pd.read_parquet(S.ROOT / "data/derived/bioval_v2/covariates/universe_covariates.parquet").set_index("cpg_idx").reindex(ids)
     h5cpg = K.h5_cpg(); o = np.argsort(h5cpg); cols_all = o[np.searchsorted(h5cpg[o], ids)]; assert (h5cpg[cols_all] == ids).all()
     # ---- 1. heatmaps
-    for ax in AXES:
+    for ax in ([] if NT26 else AXES):
         j = ax - 1; vv = np.where(valid, V[:, j], np.nan); order = np.argsort(vv)  # NaN last
         nv = int(valid.sum()); sel = np.r_[order[:N_TOP], order[nv - N_TOP:nv]]  # lowest then highest loading among valid CpGs
         pi = np.argsort(scores[:, j])[np.round(np.linspace(0, len(train) - 1, N_PAT)).astype(int)]; prow = train[pi]  # patients at 200 evenly spaced score ranks
@@ -57,7 +59,7 @@ def main():
         for k in range(len(AXES)):
             oof[te, k] = R31.fit_predict(C5, Vv[:, k], fv, [f], te, a); n += 1; print(f"trees step {n}/{5 * len(AXES)}", flush=True)
     oofs["trees_kmer"] = oof
-    r19 = pd.read_csv(S.OUT / "r19/results.csv"); sub = np.sort(np.random.default_rng(2026).choice(len(Vv), N_SUB, replace=False)); rows = []
+    r19 = pd.read_csv(S.OUT / S.name("r19") / "results.csv"); sub = np.sort(np.random.default_rng(2026).choice(len(Vv), N_SUB, replace=False)); rows = []
     r2 = lambda y, p: 1 - ((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum()  # noqa: E731
     for k, ax in enumerate(AXES):
         d = pd.DataFrame({"cpg_idx": ids[valid][sub], "chrom": chrom[sub], "axis": ax, "true_loading": Vv[sub, k]})

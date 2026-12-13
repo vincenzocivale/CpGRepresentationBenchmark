@@ -4,19 +4,26 @@ Compare each arm's MSE (saved validation predictions, mask 0.50, seen) with prio
   prior_mse - oracle_mse  : recoverable by a perfect locus-level (intrinsic) model
   oracle_mse - model_mse  : necessarily patient-specific (beats every locus-constant predictor)
 Output: outputs/locus_vs_individual/oracle.csv. Validation patients only; test untouched."""
-import glob, sys
+import glob, os, sys
 from pathlib import Path
 import numpy as np, pandas as pd, h5py
 ROOT = Path(__file__).resolve().parents[1]
 ARMS = ["deepcpg_dna_locus","cpgpt_large_locus","ntv3_pre_latent_native","ntv3_post_latent_native","regulatory_raw2492","alphagenome_locus","enformer_latent_native","sei_latent_native","regulatory_histone_dnase"]
 sys.path.insert(0, str(ROOT / "scripts"))
+import r58_panel as _p58  # R58: same validation panel for every arm
+NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: NTv3 2026 readers (ntv3_v2_*, one seed: 17) in place of NTv3 2025; outputs go to outputs/r58_recon_gain (2025 files untouched)
+_sw = lambda l: [{"ntv3_pre_latent_native": "ntv3_v2_pre", "ntv3_post_latent_native": "ntv3_v2_post"}.get(a, a) for a in l]
+SEEDS, OUT = (17, 42, 97), ROOT / "outputs/locus_vs_individual"
+if NT26: ARMS, SEEDS, OUT = _sw(ARMS), (17,), ROOT / "outputs/r58_recon_gain"; OUT.mkdir(exist_ok=True)
 def find(arm, seed):
-    h = sorted(glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")))
-    h = [x for x in h if "verify_" not in x]; return h[-1] if h else None
+    h = sorted(glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/*/masking/benchmark/masking/tcga_array_genomewide/{arm}/native_frozen/seed_{seed}/*/evaluation/validation/seen/mask_0.50/predictions.npz")))
+    h = [x for x in h if "verify_" not in x]
+    if NT26: h = _p58.pick(ROOT, h, seed)
+    return h[-1] if h else None
 rows = []
 beta = h5py.File(ROOT / "data/methylation/tcga_array_official_full.h5")["beta"]
 cache = {}
-for seed in (17, 42, 97):
+for seed in SEEDS:
     for arm in ARMS:
         f = find(arm, seed)
         if not f: continue
@@ -34,6 +41,6 @@ for seed in (17, 42, 97):
         rows.append(dict(arm=arm, seed=seed, mse=m, prior_mse=pm, oracle_mse=om, locus_recoverable=pm-om, patient_specific=om-m, gain=pm-m,
                          share_patient_specific=(om-m)/(pm-m), beats_oracle=m<om, index_check=float(chk)))
         print(rows[-1], flush=True)
-df = pd.DataFrame(rows); df.to_csv(ROOT/"outputs/locus_vs_individual/oracle_runs.csv", index=False)
+df = pd.DataFrame(rows); df.to_csv(OUT/"oracle_runs.csv", index=False)
 a = df.groupby("arm").mean(numeric_only=True).loc[[x for x in ARMS if x in set(df.arm)]]
-a.to_csv(ROOT/"outputs/locus_vs_individual/oracle.csv"); print(a.round(5).to_string())
+a.to_csv(OUT/"oracle.csv"); print(a.round(5).to_string())

@@ -4,6 +4,7 @@
 (b) mean over the 10 equal-count mean-beta bins of [R2(resid) - R2(baseline)] of sd (R41 view A, saved OOF), arm minus composition; whole statistic bootstrapped, paired.
 Output: outputs/paper_state_info_v1/fig2_deltas/deltas.csv.   python scripts/hal/fig2_deltas.py
 """
+import sys
 import types
 
 import numpy as np
@@ -14,7 +15,7 @@ import r41_r40_sd_vs_mean as R41
 import state_info_cohort as K
 import state_info_common as S
 
-ARMS = ["enformer_latent_native", "sei_latent_native", "alphagenome_locus", "ntv3_post_latent_native", "regulatory_raw2492",
+ARMS = sys.argv[1:] or ["enformer_latent_native", "sei_latent_native", "alphagenome_locus", "ntv3_post_latent_native", "regulatory_raw2492",
         "cpgpt_large_locus", "deepcpg_dna_locus", "ntv3_pre_latent_native", "caduceus_ph_locus"]
 
 

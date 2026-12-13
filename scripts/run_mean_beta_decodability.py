@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Mean-beta decodability runner. Usage: build-target | fit --arm ID | analyze. Outputs: outputs/mean_beta_decodability_v1/."""
-import argparse, json, sys, time
+import argparse, json, os, sys, time
 from pathlib import Path
 import numpy as np, pandas as pd, yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from cpg_repr_benchmark import mean_beta_decodability as M
 from cpg_repr_benchmark.bioval_v2_launch.embedding_eval import ArmSpec, EmbeddingStore, load_arm_specs
-OUT = ROOT / "outputs/mean_beta_decodability_v1"
+OUT = ROOT / os.environ.get("MBD_OUT", "outputs/mean_beta_decodability_v1")  # R58: a new folder (2025 results are linked in, never rewritten)
 TARGET = OUT / "target_train_mean_beta.npz"
 EXISTING = ("regulatory_histone_dnase_v1", "cpgpt_large_locus", "deepcpg_dna_locus", "alphagenome_locus", "regulatory_raw2492")
 YAMLS = ("configs/posthoc/foundation_arms.yaml", "configs/posthoc/ntv3_arms.yaml")

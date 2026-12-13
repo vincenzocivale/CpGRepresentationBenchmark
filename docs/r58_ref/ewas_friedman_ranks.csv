@@ -1,0 +1,9 @@
+arm,label,class,mean_rank,mean_auroc,n_tasks,friedman_chi2,friedman_p,iman_davenport_F,iman_davenport_p,nemenyi_cd_0.05
+alphagenome_locus,AlphaGenome,S2F,2.000,0.7199,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+enformer_latent_native,Enformer,S2F,3.077,0.7034,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+sei_latent_native,Sei,S2F,6.000,0.6460,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+ntv3_post_latent_native,NTv3-post,S2F,1.692,0.7220,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+cpgpt_large_locus,CpGPT,MSM,6.154,0.6343,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+deepcpg_dna_locus,DeepCpG,MSM,6.923,0.6048,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+ntv3_pre_latent_native,NTv3-pre,gLM,6.538,0.6080,13,69.231,2.11e-12,38.163,1.59e-23,2.912
+regulatory_raw2492,ENCODE annotations,Measured,3.615,0.6961,13,69.231,2.11e-12,38.163,1.59e-23,2.912

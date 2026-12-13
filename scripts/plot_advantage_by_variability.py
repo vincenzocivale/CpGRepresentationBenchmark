@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Functional-vs-sequence advantage as a function of locus variability (train-patient beta variance, deciles).
 Validation / seen / mask 0.50 / 3 seeds, saved predictions; patient bootstrap 95% CI. Output: outputs/locus_vs_individual/fig_advantage_by_variability.{png,pdf}"""
-import glob
+import glob, os, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import r58_panel as _p58  # R58: same validation panel for every arm
 from pathlib import Path
 import numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
@@ -9,9 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]; OUT = ROOT / "outputs/locus_vs_indiv
 FUNC = ["regulatory_raw2492", "alphagenome_locus", "enformer_latent_native", "sei_latent_native"]
 SEQ = ["deepcpg_dna_locus", "cpgpt_large_locus", "ntv3_pre_latent_native"]
 SEEDS, ND, NB = (17, 42, 97), 10, 300
+NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: NTv3 2026 readers (ntv3_v2_*, one seed: 17) in place of NTv3 2025; outputs go to outputs/r58_recon_gain (2025 files untouched)
+_sw = lambda l: [{"ntv3_pre_latent_native": "ntv3_v2_pre", "ntv3_post_latent_native": "ntv3_v2_post"}.get(a, a) for a in l]
+if NT26: SEQ, SEEDS, OUT = _sw(SEQ), (17,), ROOT / "outputs/r58_recon_gain"; OUT.mkdir(exist_ok=True)
 def find(a, s):
-    h = glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz"))
-    return sorted(x for x in h if "verify_" not in x)[-1]
+    h = glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/*/masking/benchmark/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz"))
+    h = sorted(x for x in h if "verify_" not in x)
+    return (_p58.pick(ROOT, h, s) if NT26 else h)[-1]
 var = np.load(ROOT / "outputs/genomic_stratified/train_locus_var.npz")["var"]
 dec = np.searchsorted(np.quantile(var, np.linspace(0, 1, ND + 1)[1:-1]), var)   # 0 = least variable decile
 S, C, P = {}, {}, {}; pats = None

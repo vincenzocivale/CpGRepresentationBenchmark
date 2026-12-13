@@ -15,6 +15,7 @@ Outputs (--out-dir): controls_skill.csv (skill and 95% CI per arm), controls_con
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -30,6 +31,7 @@ FUN128 = ["b2_ntv3_post_latent_native_pca128", "b2_alphagenome_locus_pca128", "b
           "b2_regulatory_raw2492_pca128", "b2_sei_latent_native_pca128"]
 SEQ128 = ["b2_cpgpt_large_locus_pca128", "b2_ntv3_pre_latent_native_pca128"]
 CONTROLS = FUN128 + SEQ128 + ["b1_lookup", "b2_gauss_d128", "b1_constant"]
+CTL2 = "outputs/r58_controls/runs/masking/tcga_array_genomewide"  # R58: PCA-128 controls of the NTv3 2026 arms
 
 
 def contrasts():
@@ -83,15 +85,22 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--replicates", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=17)
+    ap.add_argument("--v2", action="store_true", help="R58: NTv3 2026 arms (ntv3_v2_*, validation, seed 17) and their PCA-128 controls in place of NTv3 2025")
     a = ap.parse_args()
+    if a.v2:
+        sw = lambda s: s.replace("ntv3_post_latent_native", "ntv3_v2_post").replace("ntv3_pre_latent_native", "ntv3_v2_pre")
+        g = globals()
+        for k in ("NATIVE", "FUN128", "SEQ128"): g[k] = [sw(x) for x in g[k]]
+        g["CONTROLS"] = g["FUN128"] + g["SEQ128"] + ["b1_lookup", "b2_gauss_d128", "b1_constant"]
     root = Path(a.root); sys.path.insert(0, str(root / "src"))
     from cpg_repr_benchmark.data.methylation import read_axis
     from cpg_repr_benchmark.data.splits import patient_id
     out = root / a.out_dir; out.mkdir(parents=True, exist_ok=True)
 
     man = yaml.safe_load((root / a.manifest).read_text())
-    files = {arm: root / man["runs"][f"{arm}__seed17"]["run_dir"] / "evaluation/validation/seen/mask_0.50/predictions.npz" for arm in NATIVE}
-    files.update({arm: one_run(root / CTL / arm / "native_frozen/seed_17") for arm in CONTROLS})
+    man2 = json.loads((root / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())["runs"] if a.v2 else {}
+    files = {arm: root / (man2 if arm.startswith("ntv3_v2") else man["runs"])[f"{arm}__seed17"]["run_dir"] / "evaluation/validation/seen/mask_0.50/predictions.npz" for arm in NATIVE}
+    files.update({arm: one_run(root / (CTL2 if arm.startswith("b2_ntv3_v2") else CTL) / arm / "native_frozen/seed_17") for arm in CONTROLS})
     cfg = yaml.safe_load((files[NATIVE[0]].parents[4] / "resolved_config.yaml").read_text())
     _, names = read_axis(root / cfg["dataset"]["methylation_h5"])
     names = np.asarray([patient_id(x) for x in names])
