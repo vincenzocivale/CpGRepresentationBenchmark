@@ -121,3 +121,273 @@ bash scripts/hal/r58_run.sh controls_boot    # after pull_runs (Q19)
 bash scripts/hal/r58_run.sh push_controls_test_code ; [dune] env R58_TEST_OK="<who/when>" bash run_r58.sh controls_test ; bash scripts/hal/r58_run.sh pull_controls_test && bash scripts/hal/r58_run.sh controls_test_collect   # GATED (Q21-Q23)
 ```
 Do not edit `r58_run.sh` in place while a step runs (bash reads the file lazily): write a new file and `mv` it over.
+
+## Three 2026 outputs added 2026-12-13 (CPU, nice, 4 threads; each reproduces its 2025 file exactly before the 2026 run)
+selfcheck r18 ok
+type priors for 33 types in 0s (training patients per type {np.str_('TCGA-ACC'): np.int64(65), np.str_('TCGA-BLCA'): np.int64(322), np.str_('TCGA-BRCA'): np.int64(623), np.str_('TCGA-CESC'): np.int64(251), np.str_('TCGA-CHOL'): np.int64(29), np.str_('TCGA-COAD'): np.int64(232), np.str_('TCGA-DLBC'): np.int64(42), np.str_('TCGA-ESCA'): np.int64(155), np.str_('TCGA-GBM'): np.int64(40), np.str_('TCGA-HNSC'): np.int64(421), np.str_('TCGA-KICH'): np.int64(50), np.str_('TCGA-KIRC'): np.int64(251), np.str_('TCGA-KIRP'): np.int64(223), np.str_('TCGA-LAML'): np.int64(119), np.str_('TCGA-LGG'): np.int64(407), np.str_('TCGA-LIHC'): np.int64(302), np.str_('TCGA-LUAD'): np.int64(367), np.str_('TCGA-LUSC'): np.int64(281), np.str_('TCGA-MESO'): np.int64(70), np.str_('TCGA-OV'): np.int64(7), np.str_('TCGA-PAAD'): np.int64(143), np.str_('TCGA-PCPG'): np.int64(139), np.str_('TCGA-PRAD'): np.int64(397), np.str_('TCGA-READ'): np.int64(82), np.str_('TCGA-SARC'): np.int64(203), np.str_('TCGA-SKCM'): np.int64(374), np.str_('TCGA-STAD'): np.int64(294), np.str_('TCGA-TGCT'): np.int64(114), np.str_('TCGA-THCA'): np.int64(415), np.str_('TCGA-THYM'): np.int64(91), np.str_('TCGA-UCEC'): np.int64(340), np.str_('TCGA-UCS'): np.int64(52), np.str_('TCGA-UVM'): np.int64(59)})
+entries kept 889852/940032; test samples kept 869/918
+# R18 within-type gain
+
+Entries: labelled test samples with a type of >= 10 training patients (32 types); skill against the global prior (skill_g) and against the per-CpG x tumour-type training mean (skill_q); between_share_of_skill = part of the arm's gain over the global prior from moving along the type shift of the prior.
+
+```
+                    arm   mse  skill_g  skill_q  slope  between_share_of_skill
+ enformer_latent_native 0.012    0.469    0.143  0.730                   0.753
+      sei_latent_native 0.012    0.460    0.128  0.703                   0.756
+      alphagenome_locus 0.013    0.442    0.099  0.662                   0.764
+ntv3_post_latent_native 0.013    0.412    0.051  0.626                   0.795
+      cpgpt_large_locus 0.016    0.314   -0.107  0.429                   0.818
+ ntv3_pre_latent_native 0.018    0.200   -0.292  0.245                   0.819
+     regulatory_raw2492 0.013    0.450    0.111  0.691                   0.767
+            ntv3_v2_pre 0.018    0.206   -0.283  0.261                   0.841
+           ntv3_v2_post 0.013    0.412    0.051  0.649                   0.811
+```
+
+S2F - reference gain, all entries (negative rel_delta_mse = S2F better; gain_mse = per-entry MSE gain = between + within):
+
+```
+                      A                       B  rel_delta_mse  gain_mse  between_mse  within_mse  share_between  dskill_global  dskill_type
+ enformer_latent_native       cpgpt_large_locus         -0.226     0.004        0.002       0.001          0.622          0.155        0.250
+      sei_latent_native       cpgpt_large_locus         -0.212     0.003        0.002       0.001          0.623          0.146        0.235
+      alphagenome_locus       cpgpt_large_locus         -0.187     0.003        0.002       0.001          0.630          0.128        0.207
+ntv3_post_latent_native       cpgpt_large_locus         -0.143     0.002        0.002       0.001          0.723          0.098        0.158
+     regulatory_raw2492       cpgpt_large_locus         -0.197     0.003        0.002       0.001          0.650          0.135        0.218
+                   S2F4       cpgpt_large_locus         -0.192     0.003        0.002       0.001          0.643          0.132        0.213
+ntv3_post_latent_native  ntv3_pre_latent_native         -0.265     0.005        0.004       0.001          0.773          0.212        0.342
+           ntv3_v2_post       cpgpt_large_locus         -0.143     0.002        0.002       0.000          0.788          0.098        0.158
+            ntv3_v2_pre       cpgpt_large_locus          0.158    -0.002       -0.002      -0.001          0.775         -0.109       -0.175
+           ntv3_v2_post             ntv3_v2_pre         -0.260     0.005        0.004       0.001          0.781          0.206        0.334
+           ntv3_v2_post ntv3_post_latent_native         -0.000     0.000        0.000      -0.000        106.047          0.000        0.000
+            ntv3_v2_pre  ntv3_pre_latent_native         -0.007     0.000        0.000      -0.000          1.608          0.006        0.009
+                 S2F4v2       cpgpt_large_locus         -0.192     0.003        0.002       0.001          0.655          0.132        0.213
+```
+
+S2F4 vs CpGPT by island-context x variability cell:
+
+```
+              group  rel_delta_mse  rel_delta_mse_lo  rel_delta_mse_hi  share_between  dskill_global  dskill_type
+   island / var low         -0.135            -0.158            -0.117          0.325          0.126        0.157
+   island / var mid         -0.155            -0.166            -0.145          0.632          0.110        0.165
+  island / var high         -0.187            -0.196            -0.178          0.561          0.115        0.193
+    shore / var low         -0.117            -0.132            -0.100          0.256          0.103        0.132
+    shore / var mid         -0.142            -0.151            -0.133          0.637          0.105        0.155
+   shore / var high         -0.193            -0.201            -0.184          0.642          0.128        0.211
+    shelf / var low         -0.107            -0.134            -0.080          0.330          0.078        0.108
+    shelf / var mid         -0.155            -0.167            -0.142          0.692          0.114        0.168
+   shelf / var high         -0.227            -0.239            -0.214          0.660          0.151        0.255
+ open sea / var low         -0.115            -0.133            -0.097          0.417          0.092        0.125
+ open sea / var mid         -0.162            -0.172            -0.152          0.691          0.121        0.179
+open sea / var high         -0.232            -0.240            -0.225          0.684          0.157        0.271
+```
+
+CIs for every column are in arm_skill.csv / gain_split.csv.
+
+total 3 s
+# r49_c1370: type vs global residual axes (same TCGA patients)
+
+Cohort: 6953 training / 869 test TCGA patients, 32 types (>= 10 training patients), 405786 CpGs in the probe. Share of the global-centred training variance removed by type: 0.375.
+Missing: train 0.0191, test 0.0186 of cells (-> 0 after centring); site x type means NaN (< 3 observed): 6959 of 13068768 (1636 on probe CpGs), 5922 observed cells excluded. Max |training residual mean| over 13061809 site x type combos: 1.15e-07.
+
+## Axes
+
+type (share of its residual variance):
+```
+ pc  train_share  test_share  stability  slope_test_on_train
+  1        0.128       0.122      0.987                1.002
+  2        0.058       0.062      0.986                0.994
+  3        0.031       0.031      0.980                1.005
+  4        0.027       0.026      0.973                1.003
+  5        0.014       0.013      0.926                1.032
+  6        0.012       0.011      0.945                1.001
+  7        0.010       0.011      0.948                0.999
+  8        0.009       0.009      0.925                0.988
+  9        0.009       0.009      0.900                0.989
+ 10        0.008       0.007      0.888                0.994
+```
+global (share of its residual variance):
+```
+ pc  train_share  test_share  stability  slope_test_on_train
+  1        0.155       0.142      0.995                0.996
+  2        0.076       0.083      0.992                0.995
+  3        0.054       0.058      0.991                1.003
+  4        0.045       0.046      0.991                1.002
+  5        0.031       0.030      0.985                1.010
+  6        0.028       0.028      0.980                1.000
+  7        0.023       0.024      0.979                0.985
+  8        0.019       0.018      0.975                1.001
+  9        0.017       0.018      0.964                0.999
+ 10        0.016       0.015      0.959                1.000
+```
+Top-10 share: type 0.307 (test 0.300); global 0.465 (test 0.464).
+|r| between loadings, rows type PCs 1-10, columns global PCs 1-10:
+```
+      1     2     3     4     5     6     7     8     9     10
+1   0.83  0.01  0.27  0.03  0.03  0.06  0.15  0.12  0.05  0.02
+2   0.52  0.84  0.34  0.08  0.06  0.13  0.13  0.11  0.15  0.04
+3   0.08  0.13  0.16  0.75  0.40  0.15  0.18  0.20  0.13  0.09
+4   0.16  0.29  0.61  0.33  0.34  0.21  0.22  0.09  0.21  0.03
+5   0.25  0.01  0.36  0.14  0.34  0.00  0.25  0.11  0.03  0.19
+6   0.19  0.12  0.11  0.33  0.15  0.63  0.30  0.03  0.06  0.06
+7   0.11  0.23  0.17  0.09  0.20  0.02  0.32  0.25  0.46  0.27
+8   0.07  0.01  0.06  0.04  0.38  0.08  0.14  0.10  0.43  0.13
+9   0.17  0.08  0.13  0.01  0.18  0.08  0.25  0.21  0.16  0.20
+10  0.01  0.06  0.12  0.01  0.03  0.08  0.05  0.36  0.01  0.27
+```
+Principal-angle cosines, type vs global 10-d loading subspaces: [0.9929999709129333, 0.9829999804496765, 0.9459999799728394, 0.9160000085830688, 0.8610000014305115, 0.8009999990463257, 0.7419999837875366, 0.5149999856948853, 0.4869999885559082, 0.017999999225139618]
+global vs R19 (full cohort): best |r| per PC [0.998, 0.982, 0.934, 0.927, 0.956, 0.99, 0.966, 0.855, 0.909, 0.978]; principal-angle cosines [1.0, 1.0, 1.0, 1.0, 1.0, 0.9990000128746033, 0.9980000257492065, 0.9940000176429749, 0.9729999899864197, 0.8999999761581421]
+
+## Probe, mean over the 10 axes (increment = baseline+embedding minus baseline, 95% chromosome-bootstrap CI)
+```
+                            inc_hi        inc_lo        increment        r2_baseline_plus_emb        r2_embedding       
+centring                    global   type global   type    global   type               global   type       global   type
+tset arm                                                                                                                
+raw  alphagenome_locus       0.337  0.372  0.324  0.358     0.331  0.366                0.451  0.568        0.430  0.533
+     caduceus_ph_locus       0.048  0.091  0.040  0.078     0.044  0.085                0.163  0.287        0.094  0.172
+     composition             0.048  0.085  0.042  0.073     0.045  0.080                0.165  0.282        0.091  0.155
+     cpgpt_large_locus       0.038  0.061  0.033  0.052     0.035  0.057                0.155  0.259        0.079  0.127
+     deepcpg_dna_locus       0.019  0.048  0.017  0.040     0.018  0.045                0.137  0.247        0.054  0.103
+     enformer_latent_native  0.312  0.361  0.294  0.343     0.304  0.353                0.424  0.555        0.403  0.521
+     ntv3_v2_post            0.349  0.381  0.327  0.365     0.338  0.374                0.458  0.576        0.439  0.545
+     ntv3_v2_pre             0.048  0.087  0.040  0.073     0.044  0.081                0.164  0.283        0.097  0.170
+     regulatory_raw2492      0.272  0.296  0.262  0.286     0.267  0.292                0.387  0.494        0.361  0.447
+     sei_latent_native       0.190  0.224  0.180  0.209     0.186  0.217                0.305  0.419        0.262  0.343
+std  alphagenome_locus       0.304  0.323  0.294  0.312     0.299  0.319                0.479  0.597        0.469  0.584
+     caduceus_ph_locus       0.045  0.077  0.038  0.066     0.042  0.072                0.221  0.350        0.135  0.224
+     composition             0.046  0.073  0.041  0.062     0.044  0.068                0.223  0.346        0.129  0.201
+     cpgpt_large_locus       0.034  0.051  0.029  0.043     0.032  0.048                0.211  0.326        0.113  0.173
+     deepcpg_dna_locus       0.017  0.041  0.015  0.033     0.016  0.037                0.195  0.315        0.088  0.149
+     enformer_latent_native  0.283  0.313  0.266  0.297     0.275  0.306                0.455  0.584        0.444  0.570
+     ntv3_v2_post            0.317  0.332  0.298  0.318     0.308  0.326                0.487  0.604        0.480  0.595
+     ntv3_v2_pre             0.046  0.075  0.038  0.062     0.042  0.069                0.222  0.347        0.139  0.224
+     regulatory_raw2492      0.241  0.254  0.232  0.247     0.237  0.251                0.416  0.529        0.397  0.499
+     sei_latent_native       0.175  0.198  0.166  0.186     0.171  0.192                0.351  0.471        0.310  0.405
+```
+## Is the advantage spread over axes? (type)
+```
+tset                    arm  increment  axes_ci_above0  top_axis  top_axis_share  top2_share  min_leave_one_axis_out
+ raw            composition      0.080              10         9           0.234       0.392                   0.068
+ raw     regulatory_raw2492      0.292              10         4           0.156       0.288                   0.273
+ raw      cpgpt_large_locus      0.057              10         9           0.207       0.348                   0.050
+ raw      deepcpg_dna_locus      0.045              10         9           0.335       0.559                   0.033
+ raw      caduceus_ph_locus      0.085              10         9           0.254       0.406                   0.071
+ raw enformer_latent_native      0.353              10         4           0.144       0.273                   0.336
+ raw      sei_latent_native      0.217              10         9           0.135       0.265                   0.208
+ raw      alphagenome_locus      0.366              10         4           0.139       0.269                   0.350
+ raw            ntv3_v2_pre      0.081              10         9           0.265       0.410                   0.066
+ raw           ntv3_v2_post      0.374              10         4           0.139       0.268                   0.357
+ std            composition      0.068              10         9           0.225       0.383                   0.058
+ std     regulatory_raw2492      0.251              10         4           0.154       0.289                   0.236
+ std      cpgpt_large_locus      0.048              10         9           0.207       0.351                   0.042
+ std      deepcpg_dna_locus      0.037              10         9           0.344       0.576                   0.027
+ std      caduceus_ph_locus      0.072              10         9           0.249       0.406                   0.060
+ std enformer_latent_native      0.306              10         4           0.141       0.275                   0.292
+ std      sei_latent_native      0.192              10         3           0.133       0.265                   0.185
+ std      alphagenome_locus      0.319              10         3           0.137       0.273                   0.306
+ std            ntv3_v2_pre      0.069              10         9           0.258       0.403                   0.057
+ std           ntv3_v2_post      0.326              10         4           0.136       0.270                   0.313
+```
+Per-axis increments, type, raw:
+```
+                   arm  inc_pc1  inc_pc2  inc_pc3  inc_pc4  inc_pc5  inc_pc6  inc_pc7  inc_pc8  inc_pc9  inc_pc10
+           composition    0.048    0.080    0.058    0.118    0.049    0.038    0.054    0.039    0.186     0.126
+    regulatory_raw2492    0.131    0.241    0.383    0.456    0.176    0.248    0.324    0.339    0.344     0.277
+     cpgpt_large_locus    0.041    0.077    0.071    0.072    0.033    0.018    0.030    0.027    0.117     0.080
+     deepcpg_dna_locus    0.032    0.063    0.017    0.034    0.019    0.010    0.008    0.014    0.149     0.100
+     caduceus_ph_locus    0.063    0.089    0.060    0.129    0.063    0.023    0.036    0.046    0.217     0.128
+enformer_latent_native    0.158    0.267    0.457    0.507    0.240    0.325    0.372    0.422    0.427     0.356
+     sei_latent_native    0.094    0.185    0.280    0.279    0.126    0.214    0.240    0.197    0.294     0.261
+     alphagenome_locus    0.162    0.274    0.476    0.508    0.239    0.346    0.387    0.419    0.450     0.396
+           ntv3_v2_pre    0.059    0.099    0.050    0.111    0.050    0.027    0.039    0.043    0.214     0.117
+          ntv3_v2_post    0.160    0.279    0.481    0.519    0.248    0.362    0.399    0.433    0.453     0.401
+```
+## type minus global (paired, same chromosome bootstrap)
+```
+tset                          arm     quantity  b_minus_a     lo     hi
+ raw                  composition    increment      0.034  0.030  0.038
+ raw                  composition r2_embedding      0.064  0.059  0.067
+ raw           regulatory_raw2492    increment      0.025  0.023  0.027
+ raw           regulatory_raw2492 r2_embedding      0.086  0.084  0.087
+ raw            cpgpt_large_locus    increment      0.021  0.018  0.024
+ raw            cpgpt_large_locus r2_embedding      0.048  0.045  0.051
+ raw            deepcpg_dna_locus    increment      0.027  0.024  0.029
+ raw            deepcpg_dna_locus r2_embedding      0.049  0.046  0.052
+ raw            caduceus_ph_locus    increment      0.042  0.037  0.045
+ raw            caduceus_ph_locus r2_embedding      0.078  0.072  0.082
+ raw       enformer_latent_native    increment      0.049  0.045  0.053
+ raw       enformer_latent_native r2_embedding      0.118  0.114  0.122
+ raw            sei_latent_native    increment      0.031  0.028  0.034
+ raw            sei_latent_native r2_embedding      0.081  0.078  0.084
+ raw            alphagenome_locus    increment      0.034  0.031  0.037
+ raw            alphagenome_locus r2_embedding      0.103  0.100  0.106
+ raw                  ntv3_v2_pre    increment      0.037  0.032  0.040
+ raw                  ntv3_v2_pre r2_embedding      0.073  0.067  0.076
+ raw                 ntv3_v2_post    increment      0.035  0.031  0.040
+ raw                 ntv3_v2_post r2_embedding      0.106  0.102  0.109
+ raw              S2F (mean of 4)    increment      0.038  0.034  0.041
+ raw              S2F (mean of 4) r2_embedding      0.102  0.099  0.105
+ raw                     baseline  r2_baseline      0.082  0.081  0.084
+ std                  composition    increment      0.024  0.021  0.027
+ std                  composition r2_embedding      0.072  0.067  0.075
+ std           regulatory_raw2492    increment      0.014  0.011  0.017
+ std           regulatory_raw2492 r2_embedding      0.102  0.100  0.104
+ std            cpgpt_large_locus    increment      0.016  0.013  0.018
+ std            cpgpt_large_locus r2_embedding      0.060  0.056  0.062
+ std            deepcpg_dna_locus    increment      0.021  0.019  0.024
+ std            deepcpg_dna_locus r2_embedding      0.061  0.057  0.064
+ std            caduceus_ph_locus    increment      0.030  0.027  0.034
+ std            caduceus_ph_locus r2_embedding      0.089  0.083  0.093
+ std       enformer_latent_native    increment      0.030  0.026  0.035
+ std       enformer_latent_native r2_embedding      0.127  0.122  0.130
+ std            sei_latent_native    increment      0.021  0.018  0.024
+ std            sei_latent_native r2_embedding      0.095  0.091  0.098
+ std            alphagenome_locus    increment      0.019  0.016  0.022
+ std            alphagenome_locus r2_embedding      0.116  0.112  0.118
+ std                  ntv3_v2_pre    increment      0.027  0.023  0.030
+ std                  ntv3_v2_pre r2_embedding      0.085  0.079  0.088
+ std                 ntv3_v2_post    increment      0.018  0.014  0.023
+ std                 ntv3_v2_post r2_embedding      0.115  0.111  0.118
+ std              S2F (mean of 4)    increment      0.022  0.019  0.026
+ std              S2F (mean of 4) r2_embedding      0.113  0.110  0.116
+ std                     baseline  r2_baseline      0.099  0.097  0.101
+ raw         gap S2F - genomic FM    increment     -0.002 -0.004  0.001
+ raw  gap S2F - methylation model    increment      0.014  0.012  0.016
+ raw gap S2F - measured chromatin    increment      0.013  0.011  0.015
+ raw        gap S2F - composition    increment      0.003  0.001  0.005
+ std         gap S2F - genomic FM    increment     -0.006 -0.009 -0.004
+ std  gap S2F - methylation model    increment      0.004  0.001  0.006
+ std gap S2F - measured chromatin    increment      0.008  0.006  0.010
+ std        gap S2F - composition    increment     -0.002 -0.004  0.000
+```
+## S2F (mean of 4) minus each group, increment
+```
+centring tset               A                  B  inc_A_minus_B    lo    hi
+  global  raw S2F (mean of 4)         genomic FM          0.246 0.240 0.252
+  global  raw S2F (mean of 4)  methylation model          0.263 0.256 0.269
+  global  raw S2F (mean of 4) measured chromatin          0.023 0.019 0.026
+  global  raw S2F (mean of 4)        composition          0.244 0.239 0.250
+  global  std S2F (mean of 4)         genomic FM          0.221 0.216 0.226
+  global  std S2F (mean of 4)  methylation model          0.240 0.234 0.245
+  global  std S2F (mean of 4) measured chromatin          0.026 0.024 0.029
+  global  std S2F (mean of 4)        composition          0.220 0.215 0.224
+    type  raw S2F (mean of 4)         genomic FM          0.244 0.240 0.249
+    type  raw S2F (mean of 4)  methylation model          0.277 0.272 0.281
+    type  raw S2F (mean of 4) measured chromatin          0.036 0.032 0.039
+    type  raw S2F (mean of 4)        composition          0.248 0.243 0.252
+    type  std S2F (mean of 4)         genomic FM          0.215 0.211 0.219
+    type  std S2F (mean of 4)  methylation model          0.243 0.239 0.248
+    type  std S2F (mean of 4) measured chromatin          0.035 0.032 0.037
+    type  std S2F (mean of 4)        composition          0.218 0.214 0.222
+```
+All pairwise arm differences in paired.csv.
+
+940032 masked entries in 918 test samples
+stratum pmd: done
+stratum rt: done
+stratum tss: done
+stratum density: done
+stratum gc: done
+stratum probe: done
+stratum ctx_x_var: done
+stratum pmd_x_var: done
+wrote ['README.txt', 'contrasts_genomic.csv', 'levels.csv', 'strata_genomic.csv']
+R51 2026 check: the panel (PANEL51) holds no 2025 NTv3 arm, so "S2F (mean of 4)" of r58/r51_c1370 = enformer, sei, alphagenome, ntv3_v2_post.

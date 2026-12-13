@@ -83,7 +83,7 @@ def report(T, labels, W):
             r["between_share_of_skill"] = d["between"][gi] / d["total"][gi]
             rows_a.append(r)
     rows_c = []
-    pooled = {"S2F4": S2F}
+    pooled = {"S2F4": S2F, "S2F4v2": [x if x != "ntv3_post_latent_native" else "ntv3_v2_post" for x in S2F] if "ntv3_v2_post" in R else None}
     for A, B in CONTRASTS:
         side = pooled.get(A, [A])
         pt = contrast_rows([R[x][0] for x in side], R[B][0], len(side)); bs = contrast_rows([R[x][1] for x in side], R[B][1], len(side))
@@ -119,7 +119,7 @@ def main():
     a = ap.parse_args()
     if a.v2:
         a.extra_arms = ["ntv3_v2_pre", "ntv3_v2_post"]
-        CONTRASTS.extend([("ntv3_v2_post", CPGPT), ("ntv3_v2_pre", CPGPT), ("ntv3_v2_post", "ntv3_v2_pre"), ("ntv3_v2_post", "ntv3_post_latent_native"), ("ntv3_v2_pre", NTV3PRE)])
+        CONTRASTS.extend([("ntv3_v2_post", CPGPT), ("ntv3_v2_pre", CPGPT), ("ntv3_v2_post", "ntv3_v2_pre"), ("ntv3_v2_post", "ntv3_post_latent_native"), ("ntv3_v2_pre", NTV3PRE), ("S2F4v2", CPGPT)])  # S2F4v2 = S2F4 with ntv3_v2_post in place of ntv3_post (R58)
     selfcheck(); od = S.outdir("r18", a.smoke); t0 = time.time()
     train, test = K.patients(); types = K.tumour_types(); cpg = K.h5_cpg()
     if a.smoke:
