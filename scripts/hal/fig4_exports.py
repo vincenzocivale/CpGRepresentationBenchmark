@@ -65,7 +65,7 @@ def main():
         d = pd.DataFrame({"cpg_idx": ids[valid][sub], "chrom": chrom[sub], "axis": ax, "true_loading": Vv[sub, k]})
         for arm, p in oofs.items():
             d[f"pred_{arm}"] = p[sub, k]
-            ref = r19[(r19.arm == arm) & (r19.pc == ax)].r2.iloc[0]; full_r2 = r2(Vv[:, k], p[:, k])
+            rr = r19[(r19.arm == arm) & (r19.pc == ax)].r2; ref = rr.iloc[0] if len(rr) else np.nan; full_r2 = r2(Vv[:, k], p[:, k])
             rows.append(dict(axis=ax, arm=arm, r2_full=full_r2, r2_r19=ref, abs_diff=abs(full_r2 - ref), r2_subsample=r2(Vv[sub, k], p[sub, k])))
         rows_d = d; (rows_d.to_csv(od / "loadings_pred.csv", index=False, float_format="%.6g") if k == 0 else rows_d.to_csv(od / "loadings_pred.csv", mode="a", header=False, index=False, float_format="%.6g"))
     chk = pd.DataFrame(rows); chk.to_csv(od / "r2_check.csv", index=False); print(chk.round(4).to_string(index=False))
