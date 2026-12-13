@@ -3,6 +3,7 @@
 # steps: pull_epic pull_layers cptac layer_probe push_eval_inputs pull_runs gse_valcheck gse_c_valcheck unseen_probe
 #   paper coverage (docs/r58_runbook.md): dirs r31 fig2 pairs r50 r51 r33 r32 bioval bioval_pairs gcd mbd test_contrasts anatomy recon_gain controls_boot push_controls_test_code pull_controls_test controls_test_collect fig4 types ewas_meta
 set -euo pipefail
+{  # whole body in one compound command: bash parses it fully before running, so editing this file during a run cannot corrupt it
 R=/data2/home/vcivale/projects/methylation/CpGRepresentationBenchmark; cd $R
 PY=~/miniconda3/envs/cpg-repr-benchmark/bin/python
 export PYTHONPATH=$R/src:$R/scripts/hal STATE_INFO_OUT=outputs/paper_state_info_v1/r58 COMP_FEATURES=c1370
@@ -116,3 +117,4 @@ case "$1" in
     run $PY scripts/hal/r58_ewas_meta.py --build 2025; run $PY scripts/hal/r58_ewas_meta.py --build 2026; run $PY scripts/hal/r58_ewas_meta.py --build both ;;
   *) echo "unknown step $1"; exit 2 ;;
 esac
+}; exit $?
