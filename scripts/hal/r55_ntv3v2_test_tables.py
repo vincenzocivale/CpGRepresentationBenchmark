@@ -20,29 +20,31 @@ import pandas as pd
 import yaml
 
 import state_info_common as S
+import r58_ms  # R58 multi-seed: R58_MS=1 reads seeds 17/42/97 of the 2026 readers and writes outputs/paper_ntv3v2_test_v1_ms
 
 sys.path.insert(0, str(S.ROOT / "scripts"))
 import analyze_test_confirmation_v2 as A  # noqa: E402
 import error_anatomy_genomic as E  # noqa: E402
 
 R = S.ROOT
-OUT = R / "outputs/paper_ntv3v2_test_v1"
+OUT = r58_ms.sfx(R / "outputs/paper_ntv3v2_test_v1")
 ANA = R / "outputs/test_confirmation_v2/analysis"
 PRE, POST = "ntv3_v2_pre", "ntv3_v2_post"
 V2 = [PRE, POST]
 M5 = ["mse", "mae", "mas_pcc", "mac_pcc", "skill_vs_prior"]
-runs = {e["arm"]: R / e["run_dir"] for e in json.loads((R / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())["runs"].values()}
-assert sorted(runs) == sorted(V2)
+runs = r58_ms.v2_runs(R)   # (arm, seed) -> run dir
+assert sorted(runs) == sorted((a, s) for a in V2 for s in r58_ms.SEEDS)
+runs17 = {a: d for (a, s), d in runs.items() if s == 17}
 OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. metrics, summary, sweep
 old = pd.read_csv(ANA / "metrics_all_masks_test.csv")
 rows = []
-for arm, d in runs.items():
+for (arm, seed), d in runs.items():
     for m in A.MASKS:
         j = json.loads((d / f"evaluation/test/seen/mask_{m}/metrics.json").read_text())
         assert j["patient_view"] == "test"
-        rows.append({"arm": arm, "seed": 17, "mask": float(m), **{k: j[k] for k in ["mse", "mae", "mas_pcc", "mac_pcc", "prior_mse", "skill_vs_prior", "n_pairs"]}})
+        rows.append({"arm": arm, "seed": seed, "mask": float(m), **{k: j[k] for k in ["mse", "mae", "mas_pcc", "mac_pcc", "prior_mse", "skill_vs_prior", "n_pairs"]}})
 met = pd.concat([old, pd.DataFrame(rows)], ignore_index=True)
 met.to_csv(OUT / "metrics_all_masks_test.csv", index=False)
 summ = met[met["mask"] == 0.5].groupby("arm").agg(**{f"{k}_mean": (k, "mean") for k in M5}, mse_min=("mse", "min"), mse_max=("mse", "max"))
@@ -73,33 +75,35 @@ rds = E.run_dirs(R)
 chk = pd.DataFrame(per_sample_rows("enformer_latent_native", {s: rds[("enformer_latent_native", s)] for s in E.SEEDS}))
 ref = ps[(ps.arm == "enformer_latent_native") & (ps["mask"] == "0.50")].reset_index(drop=True)
 pd.testing.assert_frame_equal(chk[ref.columns], ref, check_exact=False, rtol=1e-9)   # same code reproduces the stored rows
-new = pd.concat([pd.DataFrame(per_sample_rows(a, {17: runs[a]})) for a in V2])
+new = pd.concat([pd.DataFrame(per_sample_rows(a, {s: runs[(a, s)] for s in r58_ms.SEEDS})) for a in V2])
 txt = (R / "outputs/paper_error_anatomy_v1/per_sample.csv").read_text()   # raw text kept: pandas parsing is not bit-exact
 assert txt.endswith("\n")
 (OUT / "per_sample.csv").write_text(txt + "".join(f"{r.mask},{r.arm},{r.sample_index},{r.n},{r.mse!r},{r.mse_ref!r},{r.skill!r}\n" for r in new.itertuples()))
 
-# 3. paired contrast post vs pre (delta MSE = post - pre), v2 and v1 (seed 17), same code and bootstrap as the v1 P2 rows
-from cpg_repr_benchmark.data.methylation import read_axis  # noqa: E402
-from cpg_repr_benchmark.encode_atlas.statistics import prediction_table  # noqa: E402
-cfg0 = yaml.safe_load((runs[PRE] / "resolved_config.yaml").read_text())
-_, names = read_axis(R / cfg0["dataset"]["methylation_h5"])
-registry = pd.read_parquet(R / "outputs/encode_atlas_v1/loci.parquet")
-def tab(rd):
-    with np.load(rd / "evaluation/test/seen/mask_0.50/predictions.npz") as h:
-        return prediction_table({x: h[x] for x in h.files}, registry, names)
-res = []
-for label, ref_rd, alt_rd, a_name, r_name in (("v2", runs[PRE], runs[POST], POST, PRE),
-                                              ("v1", rds[(A.NTV3_PRE, 17)], rds[(A.NTV3_POST, 17)], A.NTV3_POST, A.NTV3_PRE)):
-    c = A.cells(tab(ref_rd), tab(alt_rd))
-    pt, base, est = A.boot_cells(c, 2000, 17)
-    ci, p = A.ci_p(pt, est)
-    res.append({"version": label, "arm": a_name, "reference": r_name, "seed": 17, "delta_mse": pt, "rel_delta_mse": pt / base, "ci_lo": ci[0], "ci_hi": ci[1],
-                "p_boot": p, "n_pairs": c["n_pairs"], "n_obs": c["n_obs"]})
-pv = pd.read_csv(ANA / "paired_delta_mse_test.csv")
-r1 = pv[(pv.arm == A.NTV3_POST) & (pv.reference == A.NTV3_PRE) & (pv.seed.astype(str) == "17")].iloc[0]
-assert np.isclose(res[1]["delta_mse"], r1.delta_mse, rtol=1e-9) and np.isclose(res[1]["ci_lo"], r1.ci_lo, rtol=1e-9), "v1 P2 seed-17 row not reproduced"
-pd.DataFrame(res).to_csv(OUT / "paired_delta_mse_test_ntv3v2.csv", index=False)
-print(pd.DataFrame(res).round(5).to_string())
+if not r58_ms.MS:   # multi-seed: per-seed rows and the seed mean come from r58_test_contrasts.py
+    # 3. paired contrast post vs pre (delta MSE = post - pre), v2 and v1 (seed 17), same code and bootstrap as the v1 P2 rows
+    from cpg_repr_benchmark.data.methylation import read_axis  # noqa: E402
+    from cpg_repr_benchmark.encode_atlas.statistics import prediction_table  # noqa: E402
+    cfg0 = yaml.safe_load((runs17[PRE] / "resolved_config.yaml").read_text())
+    _, names = read_axis(R / cfg0["dataset"]["methylation_h5"])
+    registry = pd.read_parquet(R / "outputs/encode_atlas_v1/loci.parquet")
+    def tab(rd):
+        with np.load(rd / "evaluation/test/seen/mask_0.50/predictions.npz") as h:
+            return prediction_table({x: h[x] for x in h.files}, registry, names)
+    res = []
+    for label, ref_rd, alt_rd, a_name, r_name in (("v2", runs17[PRE], runs17[POST], POST, PRE),
+                                                  ("v1", rds[(A.NTV3_PRE, 17)], rds[(A.NTV3_POST, 17)], A.NTV3_POST, A.NTV3_PRE)):
+        c = A.cells(tab(ref_rd), tab(alt_rd))
+        pt, base, est = A.boot_cells(c, 2000, 17)
+        ci, p = A.ci_p(pt, est)
+        res.append({"version": label, "arm": a_name, "reference": r_name, "seed": 17, "delta_mse": pt, "rel_delta_mse": pt / base, "ci_lo": ci[0], "ci_hi": ci[1],
+                    "p_boot": p, "n_pairs": c["n_pairs"], "n_obs": c["n_obs"]})
+    pv = pd.read_csv(ANA / "paired_delta_mse_test.csv")
+    r1 = pv[(pv.arm == A.NTV3_POST) & (pv.reference == A.NTV3_PRE) & (pv.seed.astype(str) == "17")].iloc[0]
+    assert np.isclose(res[1]["delta_mse"], r1.delta_mse, rtol=1e-9) and np.isclose(res[1]["ci_lo"], r1.ci_lo, rtol=1e-9), "v1 P2 seed-17 row not reproduced"
+    pd.DataFrame(res).to_csv(OUT / "paired_delta_mse_test_ntv3v2.csv", index=False)
+    print(pd.DataFrame(res).round(5).to_string())
+
 
 # 4. per tumour type
 meta = pd.read_csv(R / "outputs/encode_atlas_v1/sample_metadata_gdc.csv", keep_default_na=False)
@@ -121,3 +125,8 @@ for ct in sorted({lab[s] for s in samples} - {"NA"}):
                 "v1_lo": b1[24], "v1_hi": b1[974]})
 t = pd.DataFrame(out); t.to_csv(OUT / "error_by_type.csv", index=False)
 print(t.round(3).to_string()); print("types", len(t))
+
+if r58_ms.MS:   # Table 1 with the seed SD of the 2026 arms (rows of the 2025 arms are in the same folder, as in test_confirmation_v2/analysis)
+    import subprocess
+    subprocess.run([sys.executable, str(R / "scripts/make_table1_seed_sd.py"), str(OUT)], check=True, stdout=subprocess.DEVNULL, cwd=R)
+    t1 = pd.read_csv(OUT / "table1_seed_sd.csv"); t1[t1.arm.isin(V2)].to_csv(OUT / "table1_seed_sd_ntv3v2.csv", index=False); print(t1[t1.arm.isin(V2)].round(5).to_string())

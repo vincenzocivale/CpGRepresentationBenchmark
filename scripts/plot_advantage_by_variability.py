@@ -14,7 +14,7 @@ SEQ = ["deepcpg_dna_locus", "cpgpt_large_locus", "ntv3_pre_latent_native"]
 SEEDS, ND, NB = (17, 42, 97), 10, 300
 NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: NTv3 2026 readers (ntv3_v2_*, one seed: 17) in place of NTv3 2025; outputs go to outputs/r58_recon_gain (2025 files untouched)
 _sw = lambda l: [{"ntv3_pre_latent_native": "ntv3_v2_pre", "ntv3_post_latent_native": "ntv3_v2_post"}.get(a, a) for a in l]
-if NT26: SEQ, SEEDS, OUT = _sw(SEQ), (17,), ROOT / "outputs/r58_recon_gain"; OUT.mkdir(exist_ok=True)
+if NT26: SEQ, SEEDS, OUT = _sw(SEQ), _p58.SEEDS_MS or (17,), ROOT / ("outputs/r58_recon_gain_ms" if _p58.SEEDS_MS else "outputs/r58_recon_gain"); OUT.mkdir(exist_ok=True)
 def find(a, s):
     h = glob.glob(str(ROOT / f"outputs/*/benchmark/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz")) + glob.glob(str(ROOT / f"outputs/*/masking/benchmark/masking/tcga_array_genomewide/{a}/native_frozen/seed_{s}/*/evaluation/validation/seen/mask_0.50/predictions.npz"))
     h = sorted(x for x in h if "verify_" not in x)

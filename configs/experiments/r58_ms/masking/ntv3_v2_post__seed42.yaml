@@ -1,0 +1,77 @@
+dataset:
+  cpg_registry: data/cpg/registries/array_cpg_map.parquet
+  methylation_h5: data/methylation/tcga_array_official_full.h5
+  name: tcga_array_genomewide
+  patient_protocol: outputs/encode_atlas_v1/patients.npz
+  patient_split:
+  - 0.8
+  - 0.1
+  - 0.1
+  patient_split_seed: 20260925
+evaluation:
+  allow_overwrite_split_dir: false
+  batch_size: 8
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  mask_seed: 17001
+  num_workers: 0
+  output_layout: split_dirs
+  panel_repeats: 1
+  panel_size: 2048
+  patient_view: validation
+  require_patient_view: validation
+  save_predictions: true
+  selection_mask_fraction: 0.5
+experiment:
+  locus_split:
+    heldout_fraction: 0.0
+    protocol_path: outputs/encode_atlas_v1/loci_seen.npz
+    seed: 17001
+  name: ntv3_v2_post_masking__seed42
+  output_root: outputs/ntv3_v2/masking/benchmark
+  task: masking
+model:
+  hidden_dim: 512
+  locus_latent_dim: 256
+  patient_dim: 256
+  token_dim: 256
+representation:
+  component: locus_only
+  family: genomic_fm
+  mode: precomputed
+  name: ntv3_v2_post
+  provenance:
+    dim: 1024
+    locus_fit_scope: external_pretrained
+    patient_specific: false
+    role: posthoc
+    sha256: b4e41911a2f2106e1ecd9809fe076cd6972342ce2d22a523f0a6274764b47017
+    supervision: supervised on 16,262 functional genomics tracks only (revised NTv3
+      tracks model, 1 Mb); species=human at the head only
+  source: InstaDeepAI/NTv3_tracks_1mb decoder 'embedding' (1024-d) at the CpG cytosine,
+    1 bp, 1,048,576 bp window
+  store_h5: data/cache/representations/ntv3_v2_post_latent_1mb.h5
+  track: native_frozen
+training:
+  batch_size: 8
+  beta_epsilon: 0.0001
+  device: cuda
+  early_stopping: false
+  epochs: 120
+  learning_rate: 0.0001
+  mask_fractions:
+  - 0.15
+  - 0.3
+  - 0.5
+  - 0.7
+  - 0.9
+  mixed_precision: true
+  num_workers: 8
+  panel_size: 2048
+  save_epoch_checkpoints: false
+  seed: 42
+  weight_decay: 0.0001

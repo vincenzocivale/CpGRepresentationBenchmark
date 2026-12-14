@@ -34,16 +34,16 @@ import pandas as pd
 import yaml
 
 ARMS = ["ntv3_v2_post", "ntv3_v2_pre"]  # R58: the two NTv3 2026 readers (one seed); copy of outputs/paper_error_anatomy_v1/error_anatomy.py, only arms, seeds, manifest and output folder differ
-SEEDS = [17]
+import r58_ms  # noqa: E402
+SEEDS = list(r58_ms.SEEDS)   # (17,) unless R58_MS=1 (then 17/42/97 like the 2025 arms)
 BETA_EDGES = np.linspace(0, 1, 11)                    # 10 bins of observed beta
 ABS_EDGES = np.array([0, .05, .1, .2, .3, .5, 1.01])  # |error| thresholds for the tail table
 NCAL = 20                                             # bins of d_pred for the reliability curve
 
 
 def run_dirs(root: Path) -> dict[tuple[str, int], Path]:
-    man = json.loads((root / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())
-    out = {(e["arm"], e["seed"]): root / e["run_dir"] for e in man["runs"].values()}
-    assert sorted(out) == [(a, 17) for a in sorted(ARMS)], sorted(out)
+    out = r58_ms.v2_runs(root)
+    assert sorted(out) == sorted((a, s) for a in ARMS for s in SEEDS), sorted(out)
     return out
 
 
@@ -83,7 +83,7 @@ def main():
     ap.add_argument("--masks", nargs="+", default=["0.50"])
     ap.add_argument("--boot", type=int, default=1000)
     a = ap.parse_args()
-    root = Path(a.root); out = root / "outputs/paper_error_anatomy_r58_v1"; out.mkdir(parents=True, exist_ok=True)
+    root = Path(a.root); out = r58_ms.sfx(root / "outputs/paper_error_anatomy_r58_v1"); out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(20261019)
     rds = run_dirs(root)
     var = np.load(root / "outputs/genomic_stratified/train_locus_var.npz")["var"]

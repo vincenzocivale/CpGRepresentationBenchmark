@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src")); sys.path.insert(0, str(ROOT / "scripts/hal"))
 import gse90496_contrasts as GC  # noqa: E402
 import gse90496_regimes as G  # noqa: E402
+import r58_ms  # noqa: E402  (R58_MS=1: regimes A/B at seeds 17/42/97 like the 2025 arms; regime C stays seed 17 as in 2025)
 
 V2 = ["ntv3_v2_pre", "ntv3_v2_post"]
 LABEL = {"ntv3_v2_pre": "NTv3-pre 2026", "ntv3_v2_post": "NTv3-post 2026", **GC.LABEL}
@@ -39,6 +40,7 @@ PAIRS = [(a, r) for a in V2 for r in (GC.CPGPT, GC.DEEP)] + [("ntv3_v2_post", "n
 def gate(split, out):
     if split != "test":
         return
+    out = Path(out)
     ok = os.environ.get("R58_TEST_OK", "").strip()
     if not ok:
         sys.exit("TEST split of GSE90496 refused: set R58_TEST_OK='<who/when authorised>' only after Vincenzo's explicit ok")
@@ -100,7 +102,8 @@ def _save(d, ch, m, split, regime, force=False):
 def cmd_infer(a):
     ctx = _ctx(); torch, T, Store = ctx[0], ctx[5], ctx[6]
     tag = "" if a.split == "test" else "_valcheck"
-    gate(a.split, ROOT / OUT / "regimeA")
+    seeds = a.seeds; V2R = r58_ms.v2_runs(ROOT, seeds)
+    gate(a.split, ROOT / OUT / "regimeA" if seeds == [17] else ROOT / OUT / "regimeA" / V2[0] / f"seed_{seeds[0]}")   # one-shot per seed: a seed whose folder exists is refused
     with h5py.File(H5, "r") as g:
         gid = g["cpg_idx"][:].astype(np.int64)
     rows = np.asarray(np.load(PAT)[a.split]); assert len(rows) == 280
@@ -109,17 +112,17 @@ def cmd_infer(a):
     cfg0 = yaml.safe_load((ROOT / v1_tcga / "resolved_config.yaml").read_text())
     prior_tcga = T.reindex_prior(np.load(ROOT / v1_tcga / "prior_logit.npy"), T.read_cpg_idx(ROOT / cfg0["dataset"]["methylation_h5"]), gid)
     dev = torch.device(a.device)
-    for k, arm in enumerate(V2, 1):
-        t0 = time.time(); rd = ROOT / runs()[f"{arm}__seed17"]["run_dir"]
+    for k, (arm, seed) in enumerate([(x, s) for x in V2 for s in seeds], 1):
+        t0 = time.time(); rd = V2R[(arm, seed)]
         cfg = yaml.safe_load((rd / "resolved_config.yaml").read_text())
         assert np.allclose(np.load(rd / "prior_logit.npy"), np.load(ROOT / v1_tcga / "prior_logit.npy"), atol=1e-5), "TCGA prior of the 2026 reader differs from the 2025 one"
         store = Store(ROOT / cfg["representation"]["store_h5"], gid); assert store.coverage_mask[columns].all()
         model, _ = T.load_frozen_model(rd / "checkpoints/best.pt", store.dim, cfg.get("model")); model.to(dev)
         for regime, prior in (("A", prior_tcga), ("B", prior_cns)):
             ch, m = _predict(model, store, prior, rows, columns, dev, ctx)
-            _save(ROOT / OUT / f"regime{regime}{tag}" / arm / "seed_17/mask_0.50", ch, m, a.split, regime)
-            print(f"{arm} regime {regime} {a.split}: mse {m['mse']:.6f} prior {m['prior_mse']:.6f} mac {m['mac_pcc']:.4f}", flush=True)
-        print(f"step {k}/{len(V2)} {arm} {time.time() - t0:.0f}s", flush=True); store.close()
+            _save(ROOT / OUT / f"regime{regime}{tag}" / arm / f"seed_{seed}/mask_0.50", ch, m, a.split, regime)
+            print(f"{arm} seed {seed} regime {regime} {a.split}: mse {m['mse']:.6f} prior {m['prior_mse']:.6f} mac {m['mac_pcc']:.4f}", flush=True)
+        print(f"step {k}/{len(V2) * len(seeds)} {arm} seed {seed} {time.time() - t0:.0f}s", flush=True); store.close()
 
 
 def cmd_infer_c(a):
@@ -147,7 +150,42 @@ def cmd_infer_c(a):
         print(msg, flush=True); print(f"step {k}/{len(V2)} {arm} {time.time() - t0:.0f}s", flush=True); store.close()
 
 
+def cmd_analyze_ms(a):
+    """Regimes A/B with the 2026 readers at the seeds of the 2025 arms (per-seed rows + seed mean, same draw), 2025 comparators at the same seeds; C = seed 17 (2025 had one seed)."""
+    SD = list(r58_ms.SEEDS)
+    with h5py.File(H5, "r") as g:
+        names = np.asarray([x.decode() if isinstance(x, bytes) else str(x) for x in g["sample_name"][:]])
+        registry = pd.DataFrame({"chr": [x.decode() if isinstance(x, bytes) else str(x) for x in g["chrom"][:]], "pos": g["pos"][:].astype(np.int64)})
+    out = ROOT / a.out_dir; out.mkdir(parents=True, exist_ok=True); summ, ctr = [], []
+    f = lambda base, r, arm, s: base / f"regime{r}" / arm / f"seed_{s}/mask_0.50/predictions.npz"  # noqa: E731
+    for r in "ABC":
+        sd = [17] if r == "C" else SD
+        files = {(arm, s): f(ROOT / OUT, r, arm, s) for arm in V2 for s in sd}
+        if r == "C" and not all(p.exists() for p in files.values()):
+            print("regime C test files missing: skipped"); continue
+        files |= {(arm, s): f(V1, r, arm, s) for arm in COMP for s in sd}
+        S = GC.Setting(f"regime{r}", files, registry, names, a.replicates, a.seed, "test")
+        assert S.P == 280 and S.n_entries == 286720
+        for arm in V2 + COMP:
+            pts = np.array([S.mse((arm, s))[0] for s in sd]); bs = np.mean([S.mse((arm, s))[1] for s in sd], 0); p = pts.mean()
+            for s, q in zip(sd, pts):
+                assert abs(q - S.metrics[(arm, s)]["mse"]) < 2e-6, (arm, s, q)
+            summ.append({"regime": r, "arm": arm, "label": LABEL[arm], "n_seeds": len(sd), "mse": p, "mse_ci_lo": np.quantile(bs, .025), "mse_ci_hi": np.quantile(bs, .975), "mse_seed_sd": pts.std(ddof=1) if len(sd) > 1 else np.nan,
+                         "prior_mse": S.prior_point, "skill": 1 - p / S.prior_point, "skill_ci_lo": np.quantile(1 - bs / S.prior_boot, .025), "skill_ci_hi": np.quantile(1 - bs / S.prior_boot, .975),
+                         "mac_pcc": float(np.mean([S.metrics[(arm, s)]["mac_pcc"] for s in sd]))})
+        for x, y in PAIRS:
+            e = {s: (S.mse((x, s))[0] - S.mse((y, s))[0], S.mse((y, s))[0], S.mse((x, s))[1] - S.mse((y, s))[1], S.mse((y, s))[1]) for s in sd}
+            tags = [(str(s), e[s]) for s in sd] + ([("mean", tuple(np.mean([e[s][i] for s in sd], 0) for i in range(4)))] if len(sd) > 1 else [])
+            for tag, (d, base, de, be) in tags:
+                ci, pv = GC.ci_p(d, de); rci, _ = GC.ci_p(d / base, de / be)
+                ctr.append({"regime": r, "arm": x, "reference": y, "seed": tag, "delta_mse": d, "rel_delta_mse": d / base, "rel_ci_lo": rci[0], "rel_ci_hi": rci[1], "p_boot": pv})
+    pd.DataFrame(summ).to_csv(out / "summary.csv", index=False); pd.DataFrame(ctr).to_csv(out / "contrasts.csv", index=False)
+    pd.set_option("display.width", 250); print(pd.DataFrame(summ).round(5).to_string(index=False)); print(pd.DataFrame(ctr).round(4).to_string(index=False))
+
+
 def cmd_analyze(a):
+    if r58_ms.MS:
+        return cmd_analyze_ms(a)
     with h5py.File(H5, "r") as g:
         names = np.asarray([x.decode() if isinstance(x, bytes) else str(x) for x in g["sample_name"][:]])
         registry = pd.DataFrame({"chr": [x.decode() if isinstance(x, bytes) else str(x) for x in g["chrom"][:]], "pos": g["pos"][:].astype(np.int64)})
@@ -178,5 +216,6 @@ if __name__ == "__main__":
     sub.add_parser("configs").set_defaults(fn=cmd_configs)
     for n, f in (("infer", cmd_infer), ("infer-c", cmd_infer_c), ("analyze", cmd_analyze)):
         p = sub.add_parser(n); p.add_argument("--device", default="cuda"); p.add_argument("--split", default="validation", choices=["validation", "test"])
-        p.add_argument("--replicates", type=int, default=2000); p.add_argument("--seed", type=int, default=17); p.add_argument("--out-dir", default=f"{OUT}/analysis"); p.set_defaults(fn=f)
+        p.add_argument("--seeds", nargs="*", type=int, default=[17], help="infer only: training seeds of the frozen TCGA readers (42/97 need R58_MS=1)")
+        p.add_argument("--replicates", type=int, default=2000); p.add_argument("--seed", type=int, default=17); p.add_argument("--out-dir", default=f"{OUT}/analysis_ms" if r58_ms.MS else f"{OUT}/analysis"); p.set_defaults(fn=f)
     a = ap.parse_args(); a.fn(a)

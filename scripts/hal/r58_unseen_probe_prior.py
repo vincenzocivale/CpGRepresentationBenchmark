@@ -19,5 +19,5 @@ R.ARMS = ["ntv3_v2_pre", "ntv3_v2_post"]
 
 if __name__ == "__main__":
     R.main()
-    if "--smoke" not in sys.argv:  # same table the test script merges against (columns of the 2025 summary_probe_prior.csv + seed)
+    if "--smoke" not in sys.argv and R.SEED == 17:  # same table the test script merges against (columns of the 2025 summary_probe_prior.csv + seed); seeds 42/97 (R58_MS): unseen_loci_summary.py with UNSEEN_WRITE
         pd.read_csv(R.OUT / "results.csv").assign(seed=17).to_csv(R.OUT.parent / "summary_probe_prior.csv", index=False)

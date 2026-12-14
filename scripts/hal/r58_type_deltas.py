@@ -9,12 +9,14 @@ Inputs: outputs/paper_ntv3v2_test_v1/per_sample.csv (8 v1 arms + 2 v2 arms), pap
 """
 import argparse
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-R = Path(__file__).resolve().parents[2]; OUT = R / "outputs/paper_ntv3v2_test_v1"
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import r58_ms  # noqa: E402
+R = Path(__file__).resolve().parents[2]; OUT = r58_ms.sfx(R / "outputs/paper_ntv3v2_test_v1")
 S2F = {"2025": ["alphagenome_locus", "enformer_latent_native", "ntv3_post_latent_native", "sei_latent_native"],
        "2026": ["alphagenome_locus", "enformer_latent_native", "ntv3_v2_post", "sei_latent_native"]}
 REFS = {"kmer": ("kmer_composition", "paper_kmer_test_v1"), "caduceus": ("caduceus_ph_locus", "paper_caduceus_test_v1"), "cpgpt": ("cpgpt_large_locus", None)}

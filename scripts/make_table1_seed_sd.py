@@ -15,6 +15,8 @@ META = {
     "cpgpt_large_locus": ("CpGPT-large", 512, "sequence foundation"),
     "deepcpg_dna_locus": ("DeepCpG-DNA", 128, "sequence-derived"),
     "caduceus_ph_locus": ("Caduceus-Ph", 256, "sequence foundation"),
+    "ntv3_v2_post": ("NTv3-post 2026", 1024, "sequence-to-function"),
+    "ntv3_v2_pre": ("NTv3-pre 2026", 1024, "sequence foundation"),
 }
 M = ["mse", "mae", "mas_pcc", "mac_pcc", "skill_vs_prior"]
 d = pd.read_csv(A / "metrics_all_masks_test.csv")

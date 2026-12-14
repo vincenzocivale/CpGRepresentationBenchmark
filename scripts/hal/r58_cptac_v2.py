@@ -26,6 +26,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import r45_cptac_eval as M  # noqa: E402
+import r58_ms  # noqa: E402  (R58_MS=1: seeds 17/42/97 of the frozen TCGA readers, as the 2025 arms; outputs in outputs/paper_r58_cptac_v1_ms)
 
 V2 = {"ntv3_v2_pre": "NTv3-pre 2026", "ntv3_v2_post": "NTv3-post 2026"}
 OLD = M.OUT
@@ -33,10 +34,11 @@ COMPARATORS = ["ntv3_pre_latent_native", "ntv3_post_latent_native", "cpgpt_large
                "deepcpg_dna_locus", "caduceus_ph_locus", "regulatory_raw2492"]
 MAN = M.ROOT / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json"
 
-M.ARMS = list(V2); M.LABEL.update(V2); M.SEEDS = [17]
-M.OUT = M.ROOT / os.environ.get("R58_OUT", "outputs/paper_r58_cptac_v1")
+M.ARMS = list(V2); M.LABEL.update(V2); M.SEEDS = list(r58_ms.SEEDS)
+M.OUT = M.ROOT / os.environ.get("R58_OUT", "outputs/paper_r58_cptac_v1_ms" if r58_ms.MS else "outputs/paper_r58_cptac_v1")
+OLD58 = M.ROOT / "outputs/paper_r58_cptac_v1"   # seed-17 products of the 2026 arms (probe, deltas), linked into the multi-seed folder
 M.NEW_H5 = {a: M.D / os.environ.get("R58_EMB", "r58_emb") / f"{a}.h5" for a in V2}
-M.runs = lambda: json.loads(MAN.read_text())["runs"]   # v2 readers only (global prior is the same for every arm: same train patients)
+M.runs = lambda: {f"{a}__seed{s}": {"run_dir": str(d.relative_to(M.ROOT))} for (a, s), d in r58_ms.v2_runs(M.ROOT).items()}   # v2 readers only (global prior is the same for every arm: same train patients)
 M.PAIRS_EXTRA += [("ntv3_v2_post", "cpgpt_large_locus", "NTv3-post 2026 vs CpGPT"), ("ntv3_v2_pre", "cpgpt_large_locus", "NTv3-pre 2026 vs CpGPT"),
                   ("ntv3_v2_post", "ntv3_v2_pre", "NTv3-post vs NTv3-pre 2026"), ("ntv3_v2_post", "ntv3_post_latent_native", "NTv3-post 2026 vs 2025"),
                   ("ntv3_v2_pre", "ntv3_pre_latent_native", "NTv3-pre 2026 vs 2025")]
@@ -56,6 +58,10 @@ def cmd_link(a):
     for c in COMPARATORS:
         links += [(OLD / f"probe_{c}.npz", M.OUT / f"probe_{c}.npz"), (OLD / "infer" / c, M.OUT / "infer" / c)]
     (M.OUT / "infer").mkdir(exist_ok=True)
+    if r58_ms.MS and M.OUT != OLD58:   # per-file links: new seeds are written next to the seed-17 deltas, never into the seed-17 folder
+        for arm in V2:
+            (M.OUT / "infer" / arm).mkdir(parents=True, exist_ok=True)
+            links += [(OLD58 / f"probe_{arm}.npz", M.OUT / f"probe_{arm}.npz"), (OLD58 / "infer" / arm / "seed_17.npz", M.OUT / "infer" / arm / "seed_17.npz")]
     for src, dst in links:
         if src.exists() and not dst.exists():
             dst.symlink_to(src)

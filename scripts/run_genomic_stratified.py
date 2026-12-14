@@ -20,7 +20,7 @@ ARMS = FUNC + SEQ + OTHER; SEEDS = (17, 42, 97); NB = 500
 NT26 = os.environ.get("R58_NTV3_2026") == "1"  # R58: NTv3 2026 readers (ntv3_v2_*, one seed: 17) in place of NTv3 2025; outputs go to outputs/r58_recon_gain (2025 files untouched)
 _sw = lambda l: [{"ntv3_pre_latent_native": "ntv3_v2_pre", "ntv3_post_latent_native": "ntv3_v2_post"}.get(a, a) for a in l]
 if NT26:
-    SEQ, OTHER = _sw(SEQ), _sw(OTHER); ARMS = FUNC + SEQ + OTHER; SEEDS = (17,); OUT = ROOT / "outputs/r58_recon_gain_strata"; OUT.mkdir(exist_ok=True)
+    SEQ, OTHER = _sw(SEQ), _sw(OTHER); ARMS = FUNC + SEQ + OTHER; SEEDS = _p58.SEEDS_MS or (17,); OUT = ROOT / ("outputs/r58_recon_gain_strata_ms" if _p58.SEEDS_MS else "outputs/r58_recon_gain_strata"); OUT.mkdir(exist_ok=True)
 H5 = ROOT / "data/methylation/tcga_array_official_full.h5"
 
 def find(arm, seed):

@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 
 _REF = {}
+import os
+SEEDS_MS = (17, 42, 97) if os.environ.get('R58_MS') == '1' else None  # R58 multi-seed: the NTv3 2026 readers at the seeds of the 2025 arms
 
 
 def pick(root, cands, seed):

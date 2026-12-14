@@ -15,7 +15,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / os.environ.get("UNSEEN_OUT", "outputs/unseen_chr20_22")  # R55: UNSEEN_OUT=outputs/ntv3_v2/unseen_chr20_22 summarises only the v2 runs
+OUT = ROOT / os.environ.get("UNSEEN_OUT", "outputs/unseen_chr20_22")
+W = ROOT / os.environ.get("UNSEEN_WRITE", os.environ.get("UNSEEN_OUT", "outputs/unseen_chr20_22"))  # R58 multi-seed: UNSEEN_WRITE = new folder, the seed-17 tables are not rewritten  # R55: UNSEEN_OUT=outputs/ntv3_v2/unseen_chr20_22 summarises only the v2 runs
 
 
 def main():
@@ -32,7 +33,7 @@ def main():
                              mask_fraction=r["mask_fraction"], skill_vs_prior=r["skill_vs_prior"], prior_policy=r["prior_policy"], mae=r["mae"],
                              mac_pcc=r["mac_pcc"], mas_pcc=r["mas_pcc"], mse=r["mse"], n_pairs=r["n_pairs"]))
     d = pd.DataFrame(rows).sort_values(["arm", "seed", "view", "mask_fraction"])
-    d.to_csv(OUT / "summary_runs.csv", index=False)
+    W.mkdir(parents=True, exist_ok=True); d.to_csv(W / "summary_runs.csv", index=False)
 
     pp = []
     for f in [OUT / "probe_prior/results.csv", *sorted((OUT / "probe_prior").glob("seed_*/results.csv"))]:
@@ -41,7 +42,7 @@ def main():
         seed = 17 if f.parent.name == "probe_prior" else int(f.parent.name[5:])
         pp.append(pd.read_csv(f).assign(seed=seed))
     if pp:
-        pd.concat(pp).to_csv(OUT / "summary_probe_prior.csv", index=False)
+        pd.concat(pp).to_csv(W / "summary_probe_prior.csv", index=False)
 
     u = d[(d.view == "unseen") & (d.mask_fraction == 0.5)]
     print(u.pivot(index="arm", columns="seed", values="mac_pcc").round(3).to_string())

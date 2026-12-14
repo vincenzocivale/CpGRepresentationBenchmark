@@ -391,3 +391,66 @@ stratum ctx_x_var: done
 stratum pmd_x_var: done
 wrote ['README.txt', 'contrasts_genomic.csv', 'levels.csv', 'strata_genomic.csv']
 R51 2026 check: the panel (PANEL51) holds no 2025 NTv3 arm, so "S2F (mean of 4)" of r58/r51_c1370 = enformer, sei, alphagenome, ntv3_v2_post.
+
+## Multi-seed (decision Vincenzo 2026-12-14: "do everything multi-seed for consistency")
+Rule: every NTv3-2026 analysis uses the SAME seeds as the 2025 NTv3 arms of that analysis (three seeds = 17/42/97 where 2025 had three, nothing to add where 2025 had one). The seeds set only the initialisation of the
+evaluation network (same split, panels and masks, mask seed 17001). Code switch: `R58_MS=1` (helper `scripts/hal/r58_ms.py`; `R58_SEEDS=17` restricts to seed 17 for equivalence checks); every multi-seed output goes to a `*_ms` folder, the seed-17 files
+and the R55 freeze (`configs/experiments/test_ntv3_v2_v1`, final) are never rewritten. Steps: `scripts/hal/r58_ms_run.sh <step>` (hal, `R58_DRY=1` prints), `run_r58_ms.sh <train|test>` (dune GPU 2, new file, `run_r58.sh` untouched).
+
+### Inventory (2025 seeds from the run dirs / test tables on hal and the paper text: Supplementary Note on implementation, "three seeds ... CPTAC and GSE90496 without retraining used these networks")
+| Analysis (2026 arm) | 2025 NTv3 seeds | 2026 seeds now | To add |
+|---|---|---|---|
+| Main masking network: validation, one test read, mask sweep, Table 1 | pre 17/42/97, post 17/42/97 | 17 | **42, 97 for both arms: 4 trainings + 4 test reads** |
+| Paired test contrasts (11 confirmatory, post vs pre, 2026 vs 2025), per-sample table, per-type skill and S2F-minus-reference deltas, error anatomy, genomic strata, R18 type prior and gain split, Table 1 seed SD | derived from the 3-seed test predictions (seed mean; contrasts per seed + mean) | seed 17 | CPU only: recompute from seeds 17/42/97 (`ms_tables`) |
+| Reconstruction gain: locus oracle, gain by variability decile, genomic strata of the gain (validation predictions, `relGain*`, `relStrata*`) | 3 seeds | seed 17 for every arm | CPU only (same step) |
+| Held-out chr20-22: validation rows, probe-prior / oracle rows, test rows (Fig 5b-e) | **NTv3-pre 17/42/97; NTv3-post 17 only** (paper: "three seeds ... for AlphaGenome, NTv3-pre and the CpGPT DNA encoder") | 17, both arms | **NTv3-pre 2026: 42, 97 (2 trainings, held-out loci)**; NTv3-post-2026 nothing (2025 had one seed) |
+| CPTAC EPIC-only CpGs (frozen TCGA readers per seed, Fig 5e,f) | 17/42/97 both arms | 17 | CPU only: frozen readers of seeds 42/97 on the EPIC stores (`cptac_ms`) |
+| GSE90496 regimes A, B (frozen TCGA readers) | 17/42/97 both arms | 17 | CPU only, gated test read of the 280 GSE samples per new seed (`gse_ms`) |
+| GSE90496 regime C (retrained in GSE90496) | 17 only | 17 | nothing |
+| PCA-128 controls (validation and test) | NTv3 17 only (b2 ntv3 runs: seed_17) | 17 | nothing |
+| Chromatin split enc/orth (Fig 4c / 5b) | NTv3-post 17 only | 17 | nothing |
+| Seed-free (no evaluation network): probes of level / SD / beyond composition, matched pairs, covariation, chromatin decoding, layer sweep, EWAS (main, sensitivity, meta), bioval, genomic context, mean-beta, geometry, trees, R49-R51, feature groups | no seeds | - | nothing |
+Not needed: GSE40279 external reconstruction (3 seeds in 2025 outputs, not in the paper), validation-only controls bootstrap (seed 17 for every arm in 2025 too).
+Held-out asymmetry to confirm with Vincenzo: the literal rule gives NTv3-pre-2026 three seeds and NTv3-post-2026 one seed there (as 2025). Adding post 42/97 would cost 2 more trainings (~2.8 GPU-h) and is not in the queue.
+
+### What was prepared (all on branch mission/state-info-analyses, hal repo; dune files new)
+* Configs: `scripts/hal/r58_ms_make_configs.py` writes `configs/experiments/r58_ms/{masking,unseen_chr20_22}/<arm>__seed{42,97}.yaml` (copy of the seed-17 config; only `experiment.name` and `training.seed` differ, plus
+  `save_epoch_checkpoints: false` for masking to spare the dune disk). The output root is the same as seed 17 (`outputs/ntv3_v2/{masking,unseen_chr20_22}/benchmark`): the new run dirs are `.../seed_42`, `.../seed_97` next to `seed_17`
+  (every script finds runs by arm and seed in that layout); seed 17 is not touched. `run_masking_benchmark.py --dry-run` OK on hal and on dune (cpu copies of the configs; no GPU touched).
+* Test read of the new seeds: `scripts/hal/r58_ms_test_eval.py` + `src/cpg_repr_benchmark/experiments/r58_ms_gate.py` (clones of `r58_controls_*`; policy `tcga_ntv3v2_ms_freeze_v1`, manifest `configs/experiments/test_ntv3_v2_ms_v1/freeze_manifest.json`, seeds 42/97).
+  `freeze` hashes best.pt, configs, splits, prior, store and the code; the manifest is final only if `R58_TEST_OK` is set (value for these reads: `Vincenzo-2026-12-14-multiseed`, recorded in the manifest); `run --execute` refuses without it, never overwrites,
+  and prints `step k/4`. Dry check done: `freeze` on the seed-17 runs stops at "evaluation/test already exists" and writes no manifest (the clone is not able to touch a finished test read).
+* Analysis scripts made seed-aware with the helper (default behaviour unchanged): `state_info_cohort.load_test_predictions`, `error_anatomy_genomic.py --v2`, `r58_error_anatomy.py`, `r55_ntv3v2_test_tables.py`, `r58_test_contrasts.py` (per-seed rows + `mean` row with the same draw,
+  `tend_to_flag`, Holm per seed), `r58_type_deltas.py`, `run_locus_oracle.py` / `plot_advantage_by_variability.py` / `run_genomic_stratified.py` (via `r58_panel.SEEDS_MS`), `r58_cptac_v2.py`, `r58_gse90496_v2.py` (`--seeds`, `analyze` multi-seed), `r58_unseen_probe_prior.py`,
+  `r58_unseen_test_probe.py`, `unseen_loci_summary.py` (`UNSEEN_WRITE` = new folder), `make_table1_seed_sd.py` (rows of the 2026 arms).
+* Equivalence checks (R58_MS=1 R58_SEEDS=17 must give the stored seed-17 files): see "Checks" below.
+
+### Commands (queue Q24-Q38 of the mission file; hal repo root, dune cwd /raid/DATASETS/cpg-representation-paper)
+```
+bash scripts/hal/r58_ms_run.sh push_ms                                                   # configs + gated test code -> dune eval/
+bash run_r58_ms.sh train r58_ms/masking/ntv3_v2_pre__seed42.yaml                         # dune GPU 2, one at a time (also post__seed42, pre__seed97, post__seed97)
+bash run_r58_ms.sh train r58_ms/unseen_chr20_22/ntv3_v2_pre__seed42.yaml --prior-workers 1   # (and seed97), as R55
+bash scripts/hal/r58_ms_run.sh pull_ms && bash scripts/hal/r58_ms_run.sh val_ms          # run dirs -> hal, validation table, stops if a seed is >5% from seed 17 or not 120 epochs
+bash scripts/hal/r58_ms_run.sh unseen_val                                                # chr20-22 validation + probe/oracle rows of NTv3-pre-2026 seeds 42/97, stacked tables in outputs/ntv3_v2/unseen_chr20_22_ms
+bash scripts/hal/r58_ms_run.sh cptac_ms                                                  # links, accept (3 seeds), infer 42/97, analyze -> outputs/paper_r58_cptac_v1_ms
+env R58_TEST_OK=Vincenzo-2026-12-14-multiseed bash run_r58_ms.sh test                    # dune: freeze (final) + one-shot TEST read of the 4 main runs
+bash scripts/hal/r58_ms_run.sh pull_ms_test
+env R58_TEST_OK=Vincenzo-2026-12-14-multiseed bash scripts/hal/r58_ms_run.sh unseen_test # chr20-22 TEST rows (global/probe/oracle) of NTv3-pre-2026 seeds 42/97 -> test_eval_probe_oracle_ms
+env R58_TEST_OK=Vincenzo-2026-12-14-multiseed bash scripts/hal/r58_ms_run.sh gse_ms      # GSE90496 A/B test read for seeds 42/97, then the multi-seed summary -> outputs/r58_gse90496_v1/analysis_ms
+bash scripts/hal/r58_ms_run.sh ms_tables                                                 # seed means, contrasts, strata, R18, per-type, recon gain -> *_ms folders
+```
+Outputs: `outputs/paper_ntv3v2_test_v1_ms` (metrics_all_masks, summary_mask050, mask_sweep, table1_seed_sd, per_sample, error_by_type, paired_delta_mse_test_ntv3v2_all, error_by_type_s2f2026_*), `outputs/paper_error_anatomy_r58_v1_ms`, `outputs/paper_error_anatomy_r58_ntv3v2026_ms`,
+`outputs/paper_state_info_v1/r58_ms/r18`, `outputs/r58_recon_gain_ms`, `outputs/r58_recon_gain_strata_ms`, `outputs/paper_r58_cptac_v1_ms`, `outputs/r58_gse90496_v1/analysis_ms`, `outputs/ntv3_v2/unseen_chr20_22_ms`, `outputs/ntv3_v2/unseen_chr20_22/test_eval_probe_oracle_ms`.
+Order and gates: validation of every training first (`val_ms` after the seed-42 trainings and again after all six); the TEST reads (dune `test`, `unseen_test`, `gse_ms`) only after that, under the ok of 2026-12-14; GSE `infer` refuses a seed whose output folder exists.
+
+### Cost (L40S, dune GPU 2; unmeasured for 1,024-d networks, scaled from measured runs)
+Measured: R55 main networks on the A100 of GPU 0 (shared) 5.2 h each (pre 22:52 -> 04:05, post 04:17 -> 09:29), held-out 2.1-2.2 h; PCA-128 on the L40S 1.8 h vs 2.9 h on the A100 in 2025 (ratio 0.62).
+Estimate: main network 3.3 h (range 3-5.5 h), held-out 1.4 h (1.3-2.2 h), test read 0.25 h per run => 4 x 3.3 + 2 x 1.4 + 1.0 = **17.0 GPU-h** (worst case 27). One training at a time (dune RAM: 15 GB TCGA matrix per training); GPU memory of the networks not measured (R58 PCA-128 runs showed < 1 GB; `min_free_gb: 8` as Q7-Q12).
+Hal CPU: cptac_ms ~1 h, unseen_val ~0.3 h, unseen_test ~0.5 h, gse_ms ~0.7 h, ms_tables ~2 h (bootstraps of 3 seeds), pulls minutes. Wall time: about 17 h GPU + 4-5 h CPU in series ~ 22 h, plus the guard's waiting time for GPU 2 (10 h on 2026-12-13/14).
+
+### Checks (2026-12-14, hal CPU, `R58_MS=1 R58_SEEDS=17` must reproduce the stored seed-17 files; outputs deleted afterwards)
+* byte-identical: `r55_ntv3v2_test_tables.py` (metrics_all_masks, summary_mask050, mask sweep, per_sample, error_by_type), `r58_test_contrasts.py` (paired_delta_mse_test_ntv3v2_all incl. the assertion against the r55 post-vs-pre row),
+  `r58_type_deltas.py` (kmer, caduceus, cpgpt tables), `r58_error_anatomy.py` (strata, reliability, tails, per_sample), CPTAC (`results`, `results_per_seed`, `contrasts`, `per_tissue`, `prior_only`).
+* numerically identical (max |diff| 0.0): GSE90496 `analyze` (summary, contrasts), `error_anatomy_genomic.py --v2` (all 294 + 343 stored rows; the stored folder predates later added arms, the new run has 441 + 490 rows), R18 (`arm_skill.csv`; stored `gain_split.csv` is a byte prefix of the new one: rows added by the later S2F4v2 commit).
+* `tests/test_r58_ms.py` (2 tests: seeds, manifests, output suffix). `r58_ms_run.sh <step>` with `R58_DRY=1` for all steps; `run_r58_ms.sh` dry-run on dune; `run_masking_benchmark.py --dry-run` OK on hal and dune for a masking and a held-out config (cpu copies, no GPU; the dry-run dirs they leave in the seed folders were deleted).
+* NOT verifiable before the runs exist: seeds 42/97 end to end (`freeze` / `run --execute` of `r58_ms_test_eval.py` beyond the refusal on seed-17 runs, `pull_ms`, `val_ms`, `unseen_val`, `unseen_test`, CPTAC `infer` of new seeds, `gse_ms infer`, the 3-seed paths of `ms_tables`); the loops are the 2025 ones (3-seed code paths), the helper is unit-tested.

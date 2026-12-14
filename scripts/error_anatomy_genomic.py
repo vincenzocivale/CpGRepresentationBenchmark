@@ -117,9 +117,10 @@ def main():
     rng = np.random.default_rng(20261022)
     rds = run_dirs(root)
     if a.v2:
-        import json
-        rds |= {(e["arm"], e["seed"]): root / e["run_dir"] for e in json.loads((root / "configs/experiments/test_ntv3_v2_v1/freeze_manifest.json").read_text())["runs"].values()}
-        ARMS, SEEDS, PAIRS = ARMS_V2, [17], PAIRS_V2
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "hal")); import r58_ms  # R58_MS=1: NTv3 2026 at seeds 17/42/97 like every other arm
+        rds |= r58_ms.v2_runs(root)
+        ARMS, SEEDS, PAIRS = ARMS_V2, list(r58_ms.SEEDS), PAIRS_V2
 
     # ---- locus annotations, aligned to the columns of the methylation matrix
     with h5py.File(root / "data/methylation/tcga_array_official_full.h5") as h:
